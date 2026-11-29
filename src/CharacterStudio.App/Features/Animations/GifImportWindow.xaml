@@ -1,0 +1,59 @@
+<Window x:Class="CharacterStudio.App.GifImportWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import animated GIF" Width="760" Height="540" MinWidth="640" MinHeight="460" WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
+        Background="#F3F5F9" FontFamily="Segoe UI" FontSize="12" ShowInTaskbar="False">
+    <Window.Resources>
+        <DrawingBrush x:Key="Checker" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute"><DrawingBrush.Drawing><DrawingGroup>
+            <GeometryDrawing Brush="White" Geometry="M0,0 H16 V16 H0 Z"/><GeometryDrawing Brush="#DCE0E6" Geometry="M0,0 H8 V8 H0 Z M8,8 H16 V16 H8 Z"/></DrawingGroup></DrawingBrush.Drawing></DrawingBrush>
+        <Style TargetType="Button"><Setter Property="Padding" Value="10,4"/><Setter Property="Margin" Value="0,0,6,0"/></Style>
+    </Window.Resources>
+    <DockPanel Margin="14">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="Choose GIF…" Click="ChooseClick" Margin="8,0,0,0" AutomationProperties.Name="Choose GIF file"/>
+            <TextBlock x:Name="FileText" Text="No GIF selected." VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="#53616B"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ImportButton" Content="Import" IsDefault="True" IsEnabled="False" Click="ImportClick" AutomationProperties.Name="Import GIF frames"/>
+                <Button Content="Cancel" IsCancel="True" Margin="0"/>
+            </StackPanel>
+            <TextBlock x:Name="ErrorText" Foreground="#A33A28" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.Name="Import error"/>
+        </DockPanel>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+            <!-- Preview of the converted frames (character palette and canvas), playing at the imported timing. -->
+            <DockPanel Margin="0,0,14,0">
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <ToggleButton x:Name="PlayToggle" DockPanel.Dock="Left" Content="▶" Width="30" IsChecked="True" Checked="PlayChanged" Unchecked="PlayChanged" AutomationProperties.Name="Play preview" ToolTip="Play or pause the converted preview"/>
+                    <TextBlock x:Name="FrameText" DockPanel.Dock="Right" Width="150" TextAlignment="Right" VerticalAlignment="Center" Foreground="#53616B"/>
+                    <Slider x:Name="FrameSlider" Minimum="0" Maximum="0" IsSnapToTickEnabled="True" TickFrequency="1" Margin="8,0" VerticalAlignment="Center" ValueChanged="FrameSliderChanged" AutomationProperties.Name="Preview frame"/>
+                </DockPanel>
+                <Border Background="{StaticResource Checker}" BorderBrush="#D5E1F0" BorderThickness="1">
+                    <Image x:Name="PreviewImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="8" AutomationProperties.Name="Converted preview"/>
+                </Border>
+            </DockPanel>
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="OptionsPanel">
+                    <TextBlock Text="Import as" FontWeight="SemiBold" Foreground="#224B90" Margin="0,0,0,4"/>
+                    <RadioButton x:Name="NewAnimationOption" GroupName="Mode" Content="New animation" IsChecked="True" Checked="ModeChanged" AutomationProperties.Name="Import as new animation"/>
+                    <TextBox x:Name="NameText" Margin="20,4,0,6" Padding="4,2" MaxLength="128" TextChanged="NameChanged" AutomationProperties.Name="New animation name"/>
+                    <RadioButton x:Name="ReplaceOption" GroupName="Mode" Checked="ModeChanged" AutomationProperties.Name="Replace frames of selected animation"
+                                 ToolTip="Replaces every frame (and its exit routes and branches) of the selected animation. Undo restores them."/>
+                    <TextBlock Text="Conversion" FontWeight="SemiBold" Foreground="#224B90" Margin="0,12,0,4"/>
+                    <CheckBox x:Name="ScaleOption" Content="Scale down to fit the character canvas" IsChecked="True" Checked="OptionChanged" Unchecked="OptionChanged" Margin="0,0,0,4"
+                              ToolTip="Nearest-neighbor downscale when the GIF is larger than the canvas; otherwise edges are cropped"/>
+                    <CheckBox x:Name="CenterOption" Content="Center on the canvas" IsChecked="True" Checked="OptionChanged" Unchecked="OptionChanged" Margin="0,0,0,4" ToolTip="Otherwise placed at the top-left corner"/>
+                    <CheckBox x:Name="BackgroundOption" Content="Make the background transparent" Checked="OptionChanged" Unchecked="OptionChanged" Margin="0,0,0,4"
+                              AutomationProperties.Name="Make background transparent" ToolTip="Removes the solid background: pixels close to the first frame's corner color and connected to the image border become transparent; enclosed areas of that color stay"/>
+                    <CheckBox x:Name="CropOption" Content="Use only the visible area" Checked="OptionChanged" Unchecked="OptionChanged" Margin="0,0,0,4" AutomationProperties.Name="Use only the visible area"
+                              ToolTip="Leaves out the empty border around what any frame shows (after background removal), so the character fills the canvas. Nothing visible is cut."/>
+                    <CheckBox x:Name="ZeroDelayOption" Content="Show zero-delay frames for 100 ms" IsChecked="True" Checked="OptionChanged" Unchecked="OptionChanged"
+                              ToolTip="Browsers show GIF frames with a 0 or 10 ms delay for 100 ms. Unchecked uses 10 ms."/>
+                    <TextBlock Text="Result" FontWeight="SemiBold" Foreground="#224B90" Margin="0,12,0,4"/>
+                    <ItemsControl x:Name="ReportList" AutomationProperties.Name="Conversion report">
+                        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4"/></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

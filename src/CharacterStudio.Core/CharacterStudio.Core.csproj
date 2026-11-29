@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Editor domain: editable character projects, persistence, Undo/Redo, editing, repair, diagnostics, comparison and the ACS compiler. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../CharacterRuntime.NET/src/CharacterRuntime.Acs/CharacterRuntime.Acs.csproj"/>
+    <ProjectReference Include="../../../CharacterRuntime.NET/src/CharacterRuntime.Core/CharacterRuntime.Core.csproj"/>
+    <ProjectReference Include="../CharacterStudio.Imaging/CharacterStudio.Imaging.csproj"/>
+  </ItemGroup>
+</Project>

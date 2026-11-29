@@ -1,0 +1,96 @@
+<Window x:Class="CharacterStudio.App.NewCharacterWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New character" Width="620" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" Background="#F3F5F9" FontFamily="Segoe UI" FontSize="12" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style TargetType="TextBox"><Setter Property="Padding" Value="5,3"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style x:Key="Label" TargetType="TextBlock"><Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,10,8"/></Style>
+        <Style x:Key="Section" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#224B90"/><Setter Property="FontSize" Value="13"/><Setter Property="Margin" Value="0,10,0,6"/></Style>
+        <Style x:Key="Hint" TargetType="TextBlock"><Setter Property="Foreground" Value="#64758C"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="11"/></Style>
+        <Style TargetType="Button"><Setter Property="Padding" Value="10,4"/></Style>
+    </Window.Resources>
+    <StackPanel Margin="18,12,18,16">
+        <TextBlock Text="Character" Style="{StaticResource Section}" Margin="0,0,0,6"/>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <TextBlock Text="Name" Style="{StaticResource Label}"/>
+            <TextBox x:Name="NameInput" Grid.Column="1" Margin="0,0,0,8" MaxLength="64" TextChanged="InputChanged" AutomationProperties.Name="Character name" ToolTip="Name shown by Microsoft Agent applications (1–64 characters)"/>
+            <TextBlock Grid.Row="1" Text="Description" Style="{StaticResource Label}" VerticalAlignment="Top" Margin="0,4,10,8"/>
+            <TextBox x:Name="DescriptionInput" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" Height="44" TextWrapping="Wrap" AcceptsReturn="False" MaxLength="1024" VerticalContentAlignment="Top"
+                     AutomationProperties.Name="Character description" ToolTip="Optional description stored in the character"/>
+            <TextBlock Grid.Row="2" Text="Project folder" Style="{StaticResource Label}"/>
+            <DockPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Content="Browse…" Click="BrowseParent" Margin="6,0,0,0"/>
+                <TextBox x:Name="FolderInput" DockPanel.Dock="Right" Width="150" Margin="6,0,0,0" TextChanged="InputChanged" AutomationProperties.Name="Project folder name" ToolTip="New folder created for the project"/>
+                <TextBox x:Name="ParentInput" TextChanged="InputChanged" AutomationProperties.Name="Parent folder" ToolTip="Existing folder that will contain the new project folder"/>
+            </DockPanel>
+        </Grid>
+        <TextBlock x:Name="DestinationText" Style="{StaticResource Hint}" Margin="110,0,0,0"/>
+
+        <TextBlock Text="First animation" Style="{StaticResource Section}"/>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <TextBlock Text="Name" Style="{StaticResource Label}"/>
+            <TextBox x:Name="AnimationInput" Grid.Column="1" Margin="0,0,0,8" MaxLength="128" TextChanged="InputChanged" AutomationProperties.Name="First animation name" ToolTip="The character starts with this one animation"/>
+            <TextBlock Grid.Row="1" Text="From GIF" Style="{StaticResource Label}"/>
+            <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" Content="Clear" Click="ClearGif" Margin="6,0,0,0" ToolTip="Start with an empty frame instead"/>
+                <Button DockPanel.Dock="Right" Content="Choose GIF…" Click="ChooseGif" Margin="6,0,0,0" AutomationProperties.Name="Choose GIF for first animation"/>
+                <TextBox x:Name="GifInput" IsReadOnly="True" Background="#F8FAFC" AutomationProperties.Name="First animation GIF"
+                         ToolTip="Optional animated GIF: its frames become the first animation, and the canvas and palette are proposed from it"/>
+            </DockPanel>
+            <CheckBox x:Name="BackgroundOption" Grid.Row="2" Grid.Column="1" Content="Make the GIF background transparent" Margin="0,0,0,4" Checked="GifOptionChanged" Unchecked="GifOptionChanged"
+                      ToolTip="Removes the solid background color connected to the image border; enclosed areas of that color (such as white fur) stay"/>
+            <CheckBox x:Name="FullCanvasOption" Grid.Row="3" Grid.Column="1" Content="Keep the GIF's full canvas and placement" Margin="0,0,0,4" Checked="GifOptionChanged" Unchecked="GifOptionChanged"
+                      AutomationProperties.Name="Keep full GIF canvas" ToolTip="Use the GIF's own width and height as the character canvas; frames keep their exact position (no cropping, no scaling)"/>
+        </Grid>
+        <TextBlock x:Name="GifText" Style="{StaticResource Hint}" Margin="110,0,0,0"/>
+
+        <TextBlock Text="Canvas and palette" Style="{StaticResource Section}"/>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <TextBlock Text="Size" Style="{StaticResource Label}"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBox x:Name="WidthInput" Width="56" TextChanged="InputChanged" AutomationProperties.Name="Canvas width" ToolTip="Width in pixels (1–2048)"/>
+                <TextBlock Text="×" Margin="6,0" VerticalAlignment="Center"/>
+                <TextBox x:Name="HeightInput" Width="56" TextChanged="InputChanged" AutomationProperties.Name="Canvas height" ToolTip="Height in pixels (1–2048)"/>
+                <TextBlock Text="px" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="#5B6A7E"/>
+            </StackPanel>
+            <TextBlock Grid.Row="1" Text="Palette" Style="{StaticResource Label}" VerticalAlignment="Top" Margin="0,2,10,8"/>
+            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,6">
+                <RadioButton x:Name="GifPaletteOption" GroupName="Palette" Content="Colors of the GIF" Margin="0,0,0,4" Checked="PaletteChanged" AutomationProperties.Name="Palette from GIF"
+                             ToolTip="The GIF's own colors (exact when there are at most 255); index 0 becomes an unused key color"/>
+                <RadioButton x:Name="StandardPaletteOption" GroupName="Palette" Content="Standard 256 colors" Margin="0,0,0,4" Checked="PaletteChanged" AutomationProperties.Name="Standard palette"
+                             ToolTip="A 6×6×6 color cube and a gray ramp, with magenta at index 0 as the transparent key"/>
+                <DockPanel Margin="0,0,0,4">
+                    <Button DockPanel.Dock="Right" Content="Choose ACS…" Click="ChooseAcs" Margin="6,0,0,0" AutomationProperties.Name="Choose ACS palette source"/>
+                    <RadioButton x:Name="AcsPaletteOption" GroupName="Palette" Content="Copy from a character" Checked="PaletteChanged" VerticalAlignment="Center" AutomationProperties.Name="Palette from ACS"
+                                 ToolTip="Use another ACS character's palette and transparent index"/>
+                </DockPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Choose file…" Click="ChoosePaletteFile" Margin="6,0,0,0" AutomationProperties.Name="Choose palette file"/>
+                    <RadioButton x:Name="FilePaletteOption" GroupName="Palette" Content="Import a palette file" Checked="PaletteChanged" VerticalAlignment="Center" AutomationProperties.Name="Palette from file"
+                                 ToolTip="JSON palette (such as GIFPalette.json with rgb_entries and transparent_index), GIMP .gpl or JASC-PAL .pal. Order and duplicate entries are kept exactly."/>
+                </DockPanel>
+            </StackPanel>
+            <TextBlock Grid.Row="2" Text="Transparent index" Style="{StaticResource Label}"/>
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBox x:Name="KeyInput" Width="56" TextChanged="InputChanged" AutomationProperties.Name="Transparent color index" ToolTip="Palette index drawn as transparent (0–255). You can also click a swatch below."/>
+                <Border x:Name="KeySwatch" Width="16" Height="16" Margin="8,0,0,0" BorderBrush="#8391A3" BorderThickness="1" ToolTip="Transparent (key) color"/>
+            </StackPanel>
+            <ItemsControl x:Name="Swatches" Grid.Row="3" Grid.Column="1" AutomationProperties.Name="Palette preview">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><Border Width="10" Height="10" Margin="0,0,1,1" Background="{Binding Brush}" BorderBrush="{Binding Outline}" BorderThickness="{Binding Thickness}"
+                    ToolTip="{Binding Tip}" Cursor="Hand" MouseLeftButtonUp="SwatchClicked"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+        <TextBlock x:Name="PaletteText" Style="{StaticResource Hint}" Margin="110,4,0,0"/>
+
+        <TextBlock x:Name="ErrorText" Foreground="#A33A28" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.Name="New character error"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0"/>
+            <Button x:Name="CreateButton" Content="Create character" IsDefault="True" Click="Create" AutomationProperties.Name="Create character"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

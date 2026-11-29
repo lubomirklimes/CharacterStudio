@@ -1,0 +1,429 @@
+<UserControl x:Class="CharacterStudio.App.EditingStripView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CharacterStudio.App"
+             AutomationProperties.Name="Editing workspace">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Margin" Value="2,0"/><Setter Property="Padding" Value="5,2"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/></Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Padding" Value="2,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Width" Value="40"/><Setter Property="Margin" Value="1,0,3,0"/></Style>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="4,0"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/></Style>
+        <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="3,0"/></Style>
+        <!-- Inside the strip toolbars, fields and options keep their ordinary look (not the flat ToolBar look). -->
+        <Style x:Key="{x:Static ToolBar.ComboBoxStyleKey}" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"/>
+        <Style x:Key="{x:Static ToolBar.TextBoxStyleKey}" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"/>
+        <Style x:Key="{x:Static ToolBar.CheckBoxStyleKey}" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"/>
+        <Style x:Key="{x:Static ToolBar.RadioButtonStyleKey}" TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}"/>
+        <!-- One command row = one ToolBar: commands that do not fit move into its overflow menu (▾) instead of wrapping or clipping. -->
+        <Style x:Key="StripBar" TargetType="ToolBar">
+            <Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,1"/><Setter Property="MinHeight" Value="28"/>
+            <Setter Property="ToolBarTray.IsLocked" Value="True"/><Setter Property="KeyboardNavigation.TabNavigation" Value="Continue"/><Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+        <Style x:Key="Group" TargetType="StackPanel"><Setter Property="Orientation" Value="Horizontal"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,2,0"/></Style>
+        <Style x:Key="Summary" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="6,0"/><Setter Property="MaxWidth" Value="420"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="Foreground" Value="#30445D"/></Style>
+    </ResourceDictionary></UserControl.Resources>
+    <StackPanel>
+        <Border x:Name="EditingStrip" Padding="3,1" Background="{StaticResource ToolbarSurfaceBrush}" BorderBrush="#C9D7EA" BorderThickness="1" CornerRadius="5"
+                Visibility="{Binding EditMode, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Editing strip">
+            <Grid>
+                <!-- ============ Tools ============ -->
+                <StackPanel x:Name="ToolsPanel" Visibility="{Binding IsToolsTab, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Tools">
+                    <ToolBar x:Name="ToolsRow" Style="{StaticResource StripBar}">
+                        <StackPanel x:Name="ToolPicker" Style="{StaticResource Group}" ToolBar.OverflowMode="Never" AutomationProperties.Name="Canvas tools">
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource MoveAllIcon}" GroupName="CanvasTools" IsChecked="{Binding IsMoveLayerActive}" AutomationProperties.Name="Move layer" ToolTip="Move layer (V): drag a layer on the canvas" IsEnabled="{Binding CanUseEditingTabs}"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource SelectRectIcon}" GroupName="CanvasTools" IsChecked="{Binding IsRectangleActive}" AutomationProperties.Name="Rectangle selection" ToolTip="Rectangle selection (M): drag; move and resize with the handles; Shift adds, Alt subtracts"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource AddMaskIcon}" GroupName="CanvasTools" IsChecked="{Binding IsAddToMaskActive}" AutomationProperties.Name="Add to mask" ToolTip="Add to mask: paint pixels into the selection"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource SubtractMaskIcon}" GroupName="CanvasTools" IsChecked="{Binding IsSubtractFromMaskActive}" AutomationProperties.Name="Subtract from mask" ToolTip="Subtract from mask: paint pixels out of the selection"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource SelectColorIcon}" GroupName="CanvasTools" IsChecked="{Binding IsSelectColorActive}" AutomationProperties.Name="Select by color"
+                                         ToolTip="Select by Color (W): click a pixel to select every matching pixel (exact index, exact RGB, similar color or transparency) inside the limit"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource MagicWandIcon}" GroupName="CanvasTools" IsChecked="{Binding IsMagicWandActive}" AutomationProperties.Name="Magic wand"
+                                         ToolTip="Magic Wand (Shift+W): click to select the connected matching pixels; Shift adds, Alt subtracts, Shift+Alt intersects"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource LassoIcon}" GroupName="CanvasTools" IsChecked="{Binding IsLassoActive}" AutomationProperties.Name="Lasso"
+                                         ToolTip="Lasso (O): drag a freehand outline to select its inside"/>
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <StackPanel x:Name="BitmapToolPicker" Orientation="Horizontal" IsEnabled="{Binding CanUseEditingTabs}" AutomationProperties.Name="Bitmap tools">
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource PencilIcon}" GroupName="CanvasTools" IsChecked="{Binding IsPencilActive}" AutomationProperties.Name="Pencil" ToolTip="Pencil (P): single pixels with the active palette index"/>
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource BrushIcon}" GroupName="CanvasTools" IsChecked="{Binding IsBrushActive}" AutomationProperties.Name="Brush" ToolTip="Brush (B): paint the brush footprint with the active palette index"/>
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource EraserIcon}" GroupName="CanvasTools" IsChecked="{Binding IsEraserActive}" AutomationProperties.Name="Eraser" ToolTip="Eraser (E): write the character's transparent index on the selected layer"/>
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource EyedropperIcon}" GroupName="CanvasTools" IsChecked="{Binding IsEyedropperActive}" AutomationProperties.Name="Eyedropper" ToolTip="Eyedropper (I): pick the palette index (Alt+click with a painting tool picks from the visible frame)"/>
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource FillIcon}" GroupName="CanvasTools" IsChecked="{Binding IsFillActive}" AutomationProperties.Name="Flood fill" ToolTip="Flood fill (G): fill the connected area of the same index on the selected layer, inside the selection"/>
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource LineIcon}" GroupName="CanvasTools" IsChecked="{Binding IsLineActive}" AutomationProperties.Name="Line" ToolTip="Line (L): drag a 1-pixel line"/>
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource RectShapeIcon}" GroupName="CanvasTools" IsChecked="{Binding IsRectangleShapeActive}" AutomationProperties.Name="Rectangle" ToolTip="Rectangle (U): drag a 1-pixel rectangle outline"/>
+                                <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource FilledRectIcon}" GroupName="CanvasTools" IsChecked="{Binding IsFilledRectangleActive}" AutomationProperties.Name="Filled rectangle" ToolTip="Filled rectangle (Shift+U)"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel x:Name="ToolBrushGroup" Style="{StaticResource Group}" Visibility="{Binding UsesBrush, Converter={StaticResource BoolToVisibility}}">
+                            <Separator Style="{StaticResource StripSeparator}"/><local:BrushSizeControl x:Name="ToolsBrushSize"/>
+                        </StackPanel>
+                        <StackPanel x:Name="ToolPaletteGroup" Style="{StaticResource Group}" Visibility="{Binding UsesPalette, Converter={StaticResource BoolToVisibility}}">
+                            <Separator Style="{StaticResource StripSeparator}"/><local:PaletteSelectorView x:Name="PaletteSelector"/>
+                            <ComboBox x:Name="SampleSourcePicker" Width="104" ItemsSource="{Binding SampleSourceOptions}" SelectedValuePath="Value" SelectedValue="{Binding SampleSource}" AutomationProperties.Name="Eyedropper source"
+                                      Visibility="{Binding IsEyedropperTool, Converter={StaticResource BoolToVisibility}}" ToolTip="Eyedropper source: the selected layer, the visible frame, or the reference (an RGBA reference is mapped to the nearest palette entry)"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SnapGroup" Style="{StaticResource Group}" Visibility="{Binding IsMoveLayerTool, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Snapping">
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <CheckBox x:Name="SnapToggle" Content="Snap" IsChecked="{Binding SnapToGrid}" ToolTip="Snap layer offsets to the grid"/>
+                            <TextBox x:Name="GridSizeInput" Width="32" Text="{Binding GridSize}" IsEnabled="{Binding SnapToGrid}" AutomationProperties.Name="Snap grid size" ToolTipService.ShowOnDisabled="True" ToolTip="Grid size in image pixels (1–256)"/>
+                            <TextBlock Text="px" Style="{StaticResource StripLabel}"/>
+                        </StackPanel>
+                    </ToolBar>
+                    <ToolBar x:Name="ToolsContextRow" Style="{StaticResource StripBar}">
+                        <!-- B5 color selection settings and Replace Color (shown for Select by Color and the Magic Wand). -->
+                        <StackPanel x:Name="ColorSelectGroup" Style="{StaticResource Group}" ToolBar.OverflowMode="Never" Visibility="{Binding IsColorSelectTool, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Color selection">
+                            <ComboBox x:Name="ColorMatchPicker" Width="104" ItemsSource="{Binding ColorMatchOptions}" SelectedValuePath="Value" SelectedValue="{Binding ColorMatchMode}" AutomationProperties.Name="Color matching"
+                                      ToolTip="Exact index: only the stored palette index (duplicate colors stay distinct). Exact RGB: every index with that color. Similar: Euclidean RGB distance up to the tolerance. Transparent: the actual transparent index."/>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding UsesColorTolerance, Converter={StaticResource BoolToVisibility}}">
+                                <Slider x:Name="ColorToleranceSlider" Width="70" Minimum="0" Maximum="255" Value="{Binding ColorTolerance}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="Color tolerance"
+                                        ToolTip="Largest Euclidean RGB distance still matching (0 exact; black to white is 442)"/>
+                                <TextBox Width="30" Text="{Binding ColorTolerance}" AutomationProperties.Name="Color tolerance value"/>
+                            </StackPanel>
+                            <ComboBox x:Name="ColorSourcePicker" Width="98" ItemsSource="{Binding ColorSourceOptions}" SelectedValuePath="Value" SelectedValue="{Binding ColorSource}" AutomationProperties.Name="Color source"
+                                      ToolTip="Evaluate the visible composited frame, or only the selected layer's own pixels"/>
+                            <ComboBox x:Name="ColorLimitPicker" Width="118" ItemsSource="{Binding ColorLimitOptions}" SelectedValuePath="Value" SelectedValue="{Binding ColorLimit}" AutomationProperties.Name="Color selection limit"
+                                      ToolTip="Where pixels may be selected and replaced: the whole canvas, the current selection, or a named region (recommended for multi-frame work: the same region is used in every frame)"/>
+                            <CheckBox x:Name="WandConnectivityToggle" Content="8-conn." IsChecked="{Binding WandEightConnected}" Visibility="{Binding IsMagicWandTool, Converter={StaticResource BoolToVisibility}}" ToolTip="Magic Wand: also connect diagonal neighbors (off: 4-connected)"/>
+                        </StackPanel>
+                        <StackPanel x:Name="ReplaceColorGroup" Style="{StaticResource Group}" ToolBar.OverflowMode="Never" Visibility="{Binding IsColorSelectTool, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Replace color">
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <Viewbox Width="15" Height="15" Margin="1,0,2,0" ToolTip="{Binding ColorRuleText}"><Path Data="{StaticResource ReplaceColorIcon}" Stroke="#30445D" StrokeThickness="1.6" Width="20" Height="20"/></Viewbox>
+                            <ComboBox x:Name="ReplaceTargetPicker" Width="104" ItemsSource="{Binding ReplaceTargetOptions}" SelectedValuePath="Value" SelectedValue="{Binding ReplaceTarget}" AutomationProperties.Name="Replace with"
+                                      ToolTip="Replace matching pixels with the active palette index (choose it in the palette selector or with the Eyedropper), the transparent index, or the corresponding reference pixels"/>
+                            <local:PaletteSelectorView x:Name="ReplacePalette"/>
+                            <ComboBox x:Name="ReplaceScopePicker" Width="104" ItemsSource="{Binding RepairScopeOptions}" SelectedValuePath="Value" SelectedValue="{Binding ReplaceScope}" AutomationProperties.Name="Replace scope"
+                                      ToolTip="Frames to evaluate: the rule is applied to each frame's own pixels inside the limit. Several frames open a review first."/>
+                            <CheckBox x:Name="ReplaceOwnLayerToggle" Content="Layer only" IsChecked="{Binding ReplaceOwnLayerOnly}" ToolTip="Change only pixels shown by the selected layer (off: each pixel is changed in the layer that shows it)"/>
+                            <Button x:Name="PreviewReplaceButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ReplaceColorIcon}" Content="Replace…" Command="{Binding PreviewReplaceColorCommand}" AutomationProperties.Name="Replace color"
+                                    ToolTip="{Binding ColorRuleText}" ToolTipService.ShowOnDisabled="True"/>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsRepairPreviewActive, Converter={StaticResource BoolToVisibility}}">
+                                <Button x:Name="ApplyReplaceButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ApplyIcon}" Content="Apply" Command="{Binding ApplyRepairCommand}" AutomationProperties.Name="Apply replacement" ToolTip="Apply the previewed replacement (one Undo step)"/>
+                                <Button Style="{StaticResource CompactAction}" Tag="{StaticResource CancelIcon}" Command="{Binding CancelRepairCommand}" AutomationProperties.Name="Cancel replacement" ToolTip="Discard the preview"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel x:Name="TargetLayerGroup" Style="{StaticResource Group}" Visibility="{Binding IsNotColorSelectTool, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Target layer">
+                            <TextBlock Text="Layer" Style="{StaticResource StripLabel}"/>
+                            <ComboBox x:Name="ToolsLayerPicker" Width="132" ItemsSource="{Binding LayerRows}" SelectedIndex="{Binding SelectedLayerIndex}" AutomationProperties.Name="Selected layer" ToolTip="Layer the tools edit (also chosen in the Frame Editor)"/>
+                            <TextBlock x:Name="PaintTargetLabel" Text="{Binding PaintTargetText}" Style="{StaticResource Summary}" MaxWidth="170" ToolTip="{Binding PaintTargetText}"/>
+                            <CheckBox x:Name="ToolsModifySharedToggle" Content="Edit all uses" IsChecked="{Binding ModifySharedImages}" Visibility="{Binding PaintTargetIsShared, Converter={StaticResource BoolToVisibility}}"
+                                      ToolTip="Off (default): a shared image is copied for this frame (copy-on-write). On: the shared image changes for every frame that uses it."/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <local:SelectionGroupView x:Name="ToolsSelection"/>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <ToggleButton x:Name="ToolsOverlayToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource OverlayIcon}" IsChecked="{Binding ShowComparisonInTools}" AutomationProperties.Name="Show comparison while editing"
+                                      ToolTip="Show the Compare view (for example onion skin against the reference) while using the tools"/>
+                    </ToolBar>
+                </StackPanel>
+                <!-- ============ Compare ============ -->
+                <StackPanel x:Name="ComparePanel" Visibility="{Binding IsCompareTab, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Compare">
+                    <ToolBar x:Name="CompareViewControls" Style="{StaticResource StripBar}">
+                        <ComboBox x:Name="CompareViewPicker" ToolBar.OverflowMode="Never" Width="136" ItemsSource="{Binding CompareViewOptions}" SelectedValuePath="Value" SelectedValue="{Binding CompareView}" AutomationProperties.Name="Comparison view" ToolTip="Comparison view"/>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel Style="{StaticResource Group}" AutomationProperties.Name="Reference">
+                            <TextBlock Text="Ref" Style="{StaticResource StripLabel}"/>
+                            <ComboBox x:Name="ReferencePicker" Width="112" ItemsSource="{Binding ReferenceChoiceOptions}" SelectedValuePath="Value" SelectedValue="{Binding ReferenceChoice}" AutomationProperties.Name="Reference" ToolTip="Reference: relative frames follow the current frame until locked"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource ReferencePinIcon}" Command="{Binding SetReferenceCommand}" AutomationProperties.Name="Set current frame as reference" ToolTip="Set Current Frame as Reference (locked)"/>
+                            <ToggleButton Style="{StaticResource IconToggle}" Tag="{StaticResource LockIcon}" IsChecked="{Binding ReferenceLocked}" AutomationProperties.Name="Lock reference" ToolTip="Lock Reference: keep the same reference frame while you navigate and switch tabs"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveEarlierIcon}" Command="{Binding PreviousReferenceCommand}" AutomationProperties.Name="Previous reference frame" ToolTip="Previous Reference Frame"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveLaterIcon}" Command="{Binding NextReferenceCommand}" AutomationProperties.Name="Next reference frame" ToolTip="Next Reference Frame"/>
+                            <Button x:Name="ReferencePngButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImportImageIcon}" Click="ReferencePngClick" AutomationProperties.Name="Load reference PNG" ToolTip="Use a PNG (such as Master.png) as a read-only reference; the character is not changed"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource DeleteIcon}" Command="{Binding ClearReferenceCommand}" AutomationProperties.Name="Clear reference" ToolTip="Clear Reference"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel Style="{StaticResource Group}" Visibility="{Binding ShowsOnionOptions, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Onion skin options">
+                            <Slider x:Name="OnionOpacitySlider" Width="70" Minimum="0" Maximum="100" Value="{Binding OnionOpacity}" IsSnapToTickEnabled="True" TickFrequency="5" VerticalAlignment="Center" AutomationProperties.Name="Onion opacity" ToolTip="Opacity of the front image"/>
+                            <TextBlock Text="{Binding OnionOpacity, StringFormat={}{0} %}" Width="34" Style="{StaticResource StripLabel}"/>
+                            <ToggleButton Style="{StaticResource IconToggle}" Tag="{StaticResource GridIcon}" IsChecked="{Binding OnionTint}" AutomationProperties.Name="Tint" ToolTip="Tint: current red, reference blue"/>
+                            <ToggleButton Style="{StaticResource IconToggle}" Tag="{StaticResource SwapIcon}" IsChecked="{Binding CompareSwap}" AutomationProperties.Name="Swap" ToolTip="Swap foreground and background"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Group}" Visibility="{Binding ShowsDifferenceOptions, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Difference options">
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowsToleranceOption, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="Tol" Style="{StaticResource StripLabel}"/>
+                                <TextBox x:Name="ToleranceInput" Width="30" Text="{Binding DifferenceTolerance}" AutomationProperties.Name="Color tolerance" ToolTip="Largest per-channel RGB difference treated as equal (0 = exact)"/>
+                            </StackPanel>
+                            <TextBlock Text="exact palette indices" Style="{StaticResource StripLabel}" Visibility="{Binding ShowsIndexModeInfo, Converter={StaticResource BoolToVisibility}}"
+                                       ToolTip="Palette index difference compares stored indices: two indices with identical colors still differ. Needs indexed artwork on both sides."/>
+                            <ToggleButton Style="{StaticResource IconToggle}" Tag="{StaticResource ImagesIcon}" IsChecked="{Binding DifferenceDimmed}" AutomationProperties.Name="Dimmed current frame" ToolTip="Show differences over a dimmed current frame (off: differences only)"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Group}" Visibility="{Binding ShowsBlinkOptions, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Blink options">
+                            <TextBox Width="38" Text="{Binding BlinkInterval}" AutomationProperties.Name="Blink interval" ToolTip="Blink interval in milliseconds (100–5000)"/>
+                            <TextBlock Text="ms" Style="{StaticResource StripLabel}"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel Style="{StaticResource Group}" AutomationProperties.Name="Mouth overlay comparison">
+                            <Viewbox Width="15" Height="15" Margin="1,0,2,0"><Path Data="{StaticResource MouthIcon}" Stroke="#B23A6B" StrokeThickness="1.7" Width="20" Height="20"/></Viewbox>
+                            <ComboBox x:Name="CompareSubjectPicker" Width="104" ItemsSource="{Binding CompareSubjectOptions}" SelectedValuePath="Value" SelectedValue="{Binding CompareSubject}" AutomationProperties.Name="Comparison subject"
+                                      ToolTip="Compare the base frame (default), one mouth overlay alone, or the frame composited with that mouth shape"/>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding UsesMouthSubject, Converter={StaticResource BoolToVisibility}}">
+                                <ComboBox x:Name="MouthShapePicker" Width="80" ItemsSource="{Binding CompareMouthShapeOptions}" SelectedValuePath="Value" SelectedValue="{Binding CompareMouthShape}" AutomationProperties.Name="Mouth shape" ToolTip="Mouth shape of the current frame"/>
+                                <TextBlock Text="vs" Style="{StaticResource StripLabel}"/>
+                                <ComboBox x:Name="ReferenceMouthPicker" Width="92" ItemsSource="{Binding ReferenceMouthOptions}" SelectedValuePath="Value" SelectedValue="{Binding ReferenceMouthShape}" AutomationProperties.Name="Reference mouth shape" ToolTip="Mouth shape of the reference frame (Same shape, or an explicit other shape)"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ToolBar>
+                    <ToolBar x:Name="CompareSelectionControls" Style="{StaticResource StripBar}">
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource PreviousDifferenceIcon}" Command="{Binding PreviousCompareFrameCommand}" AutomationProperties.Name="Previous frame" ToolTip="Previous frame (Page Up; the reference stays)"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource NextDifferenceIcon}" Command="{Binding NextCompareFrameCommand}" AutomationProperties.Name="Next frame" ToolTip="Next frame (Page Down; the reference stays)"/>
+                        <ComboBox x:Name="CompareScopePicker" Width="104" ItemsSource="{Binding CompareScopeOptions}" SelectedValuePath="Value" SelectedValue="{Binding CompareScope}" AutomationProperties.Name="Comparison scope" ToolTip="Compare the whole frame, the selected layer, or the selection"/>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel Style="{StaticResource Group}" AutomationProperties.Name="Compare canvas tools">
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource SelectRectIcon}" GroupName="CompareTools" IsChecked="{Binding IsRectangleActive}" AutomationProperties.Name="Rectangle selection (Compare)" ToolTip="Rectangle selection (M)"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource AddMaskIcon}" GroupName="CompareTools" IsChecked="{Binding IsAddToMaskActive}" AutomationProperties.Name="Add to mask (Compare)" ToolTip="Add to mask"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource SubtractMaskIcon}" GroupName="CompareTools" IsChecked="{Binding IsSubtractFromMaskActive}" AutomationProperties.Name="Subtract from mask (Compare)" ToolTip="Subtract from mask"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource PlaceReferenceIcon}" GroupName="CompareTools" IsChecked="{Binding IsPlaceReferenceActive}" AutomationProperties.Name="Place reference"
+                                         IsEnabled="{Binding HasExternalReference}" ToolTip="Place reference: drag the reference PNG to move it, drag a corner to resize it proportionally"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Group}" Visibility="{Binding UsesBrush, Converter={StaticResource BoolToVisibility}}"><local:BrushSizeControl x:Name="CompareBrushSize"/></StackPanel>
+                        <StackPanel x:Name="ExternalPlacementGroup" Style="{StaticResource Group}" Visibility="{Binding HasExternalReference, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Reference PNG placement">
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <ComboBox x:Name="ExternalPlacementPicker" Width="126" ItemsSource="{Binding ExternalPlacementOptions}" SelectedValuePath="Value" SelectedValue="{Binding ExternalPlacement}" AutomationProperties.Name="Reference PNG placement" ToolTip="Placement of the reference PNG"/>
+                            <TextBlock Text="X" Style="{StaticResource StripLabel}"/><TextBox x:Name="ExternalXInput" Text="{Binding ExternalOffsetX}" AutomationProperties.Name="Reference X" ToolTip="Canvas X of the PNG's top-left pixel"/>
+                            <TextBlock Text="Y" Style="{StaticResource StripLabel}"/><TextBox x:Name="ExternalYInput" Text="{Binding ExternalOffsetY}" AutomationProperties.Name="Reference Y" ToolTip="Canvas Y of the PNG's top-left pixel"/>
+                            <TextBox x:Name="ExternalScaleInput" Width="48" Text="{Binding ExternalScale}" AutomationProperties.Name="Reference scale percent" ToolTip="Uniform scale of the PNG in percent"/>
+                            <TextBlock Text="%" Style="{StaticResource StripLabel}"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource RestartIcon}" Command="{Binding ResetExternalPlacementCommand}" AutomationProperties.Name="Reset reference placement" ToolTip="Reset the placement (1:1 or matched to the current frame)"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <local:SelectionGroupView x:Name="CompareSelection"/>
+                    </ToolBar>
+                </StackPanel>
+                <!-- ============ Transform ============ -->
+                <StackPanel x:Name="TransformPanel" Visibility="{Binding IsTransformTab, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Transform">
+                    <ToolBar x:Name="TransformRow" Style="{StaticResource StripBar}">
+                        <StackPanel x:Name="TransformOperationGroup" Style="{StaticResource Group}" ToolBar.OverflowMode="Never" AutomationProperties.Name="Transform operation">
+                            <Button x:Name="ApplyButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ApplyIcon}" Content="Apply" FontWeight="SemiBold" Command="{Binding ApplyTransformCommand}" AutomationProperties.Name="Apply transform" ToolTip="Apply to the frames in scope as one Undo step"/>
+                            <Button x:Name="CancelTransformButton" Style="{StaticResource CompactAction}" Tag="{StaticResource CancelIcon}" Command="{Binding CancelTransformCommand}" AutomationProperties.Name="Cancel transform" ToolTip="Cancel: discard the unapplied transform and return to Compare"/>
+                            <Button x:Name="ResetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource RestartIcon}" Command="{Binding ResetTransformCommand}" AutomationProperties.Name="Reset transform" ToolTip="Reset to 100 %, no offset, no mirror (Esc)"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel x:Name="TransformScopeGroup" Style="{StaticResource Group}" ToolBar.OverflowMode="Never" AutomationProperties.Name="Transform scope">
+                            <ComboBox x:Name="TransformScopePicker" Width="126" ItemsSource="{Binding TransformScopeOptions}" SelectedValuePath="Value" SelectedValue="{Binding TransformScope}" AutomationProperties.Name="Transform scope" ToolTip="Frames that receive the transform"/>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsTransformRange, Converter={StaticResource BoolToVisibility}}">
+                                <TextBox Width="32" Text="{Binding TransformRangeFrom}" AutomationProperties.Name="First frame"/><TextBlock Text="–" Style="{StaticResource StripLabel}"/><TextBox Width="32" Text="{Binding TransformRangeTo}" AutomationProperties.Name="Last frame"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsTransformMultiAnimation, Converter={StaticResource BoolToVisibility}}">
+                                <local:AnimationScopePicker x:Name="TransformAnimations"/>
+                                <ComboBox x:Name="TransformPolicyPicker" Width="150" ItemsSource="{Binding TransformPolicyOptions}" SelectedValuePath="Value" SelectedValue="{Binding TransformPolicy}" AutomationProperties.Name="Multi-animation policy"
+                                          ToolTip="One identical transform for every animation, or each animation measured separately (its own measurement frame) for the alignment you choose"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel x:Name="GeometryGroup" Style="{StaticResource Group}" AutomationProperties.Name="Geometry">
+                            <TextBlock Text="Scale" Style="{StaticResource StripLabel}"/>
+                            <TextBox x:Name="ScaleInput" Width="48" Text="{Binding TransformScale}" AutomationProperties.Name="Scale percent" ToolTip="Uniform scale in percent, aspect ratio preserved (5–800 %). Drag a corner handle on the canvas."/>
+                            <TextBlock Text="%  X" Style="{StaticResource StripLabel}"/>
+                            <TextBox x:Name="OffsetXInput" Text="{Binding TransformOffsetX}" AutomationProperties.Name="Offset X" ToolTip="Horizontal offset in canvas pixels. Drag the artwork on the canvas."/>
+                            <TextBlock Text="Y" Style="{StaticResource StripLabel}"/>
+                            <TextBox x:Name="OffsetYInput" Text="{Binding TransformOffsetY}" AutomationProperties.Name="Offset Y" ToolTip="Vertical offset in canvas pixels"/>
+                            <ToggleButton x:Name="MirrorXToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource MirrorHIcon}" IsChecked="{Binding TransformMirrorX}" AutomationProperties.Name="Mirror horizontally" ToolTip="Mirror horizontally"/>
+                            <ToggleButton x:Name="MirrorYToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource MirrorVIcon}" IsChecked="{Binding TransformMirrorY}" AutomationProperties.Name="Mirror vertically" ToolTip="Mirror vertically"/>
+                        </StackPanel>
+                    </ToolBar>
+                    <ToolBar x:Name="TransformMeasureRow" Style="{StaticResource StripBar}">
+                        <StackPanel x:Name="AlignGroup" Style="{StaticResource Group}" AutomationProperties.Name="Align">
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource AlignCenterHIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="CenterHorizontally" AutomationProperties.Name="Center horizontally" ToolTip="Center horizontally on the canvas"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource AlignCenterVIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="CenterVertically" AutomationProperties.Name="Center vertically" ToolTip="Center vertically on the canvas"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource AlignLeftIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="Left" AutomationProperties.Name="Align left" ToolTip="Align to the left canvas edge"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource AlignRightIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="Right" AutomationProperties.Name="Align right" ToolTip="Align to the right canvas edge"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource AlignTopIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="Top" AutomationProperties.Name="Align top" ToolTip="Align to the top canvas edge"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource AlignBottomIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="Bottom" AutomationProperties.Name="Align bottom" ToolTip="Align to the bottom canvas edge"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource ReferenceCenterIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="ReferenceCenter" AutomationProperties.Name="Reference center" ToolTip="Align the measured center to the reference's center"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource ReferenceBaselineIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="ReferenceBaseline" AutomationProperties.Name="Reference baseline" ToolTip="Align the measured bottom to the reference's bottom"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource MatchHeightIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="MatchReferenceHeight" AutomationProperties.Name="Match height" ToolTip="Scale so the measured height equals the reference's"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource MatchWidthIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="MatchReferenceWidth" AutomationProperties.Name="Match width" ToolTip="Scale so the measured width equals the reference's"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource ToAnchorIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="Anchor" AutomationProperties.Name="To anchor" ToolTip="Measured bottom center to the anchor (Anchor X, Baseline Y)"/>
+                            <Button Style="{StaticResource CompactAction}" Padding="4,5" Tag="{StaticResource ToBaselineIcon}" Command="{Binding AlignTransformCommand}" CommandParameter="Baseline" AutomationProperties.Name="To baseline" ToolTip="Measured bottom to the baseline"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel x:Name="MeasureGroup" Style="{StaticResource Group}" AutomationProperties.Name="Reference and measurement">
+                            <TextBlock Text="Measure" Style="{StaticResource StripLabel}" ToolTip="Measurement frame"/>
+                            <TextBox x:Name="MeasureFrameInput" Width="32" Text="{Binding TransformMeasureFrame}" AutomationProperties.Name="Measurement frame" ToolTip="Frame whose visible bounds are measured; pick a neutral pose"/>
+                            <ToggleButton x:Name="UseSelectionToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource SelectRectIcon}" IsChecked="{Binding TransformUseSelection}" AutomationProperties.Name="Measure inside the selection"
+                                          ToolTip="Measure only inside the selection (excludes props, shadows, hats or effects)"/>
+                            <TextBlock Text="Anchor X" Style="{StaticResource StripLabel}"/><TextBox Width="38" Text="{Binding AnchorX}" AutomationProperties.Name="Anchor X"/>
+                            <TextBlock Text="Baseline" Style="{StaticResource StripLabel}"/><TextBox Width="38" Text="{Binding BaselineY}" AutomationProperties.Name="Baseline Y"/>
+                            <ComboBox x:Name="OriginPicker" Width="128" ItemsSource="{Binding TransformOriginOptions}" SelectedValuePath="Value" SelectedValue="{Binding TransformOrigin}" AutomationProperties.Name="Transformation origin" ToolTip="Pivot that stays fixed when scaling or mirroring; drag it on the canvas to make it custom"/>
+                        </StackPanel>
+                        <StackPanel x:Name="PivotGroup" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsCustomOrigin, Converter={StaticResource BoolToVisibility}}">
+                            <TextBox Width="42" Text="{Binding CustomOriginX}" AutomationProperties.Name="Pivot X"/><TextBox Width="42" Text="{Binding CustomOriginY}" AutomationProperties.Name="Pivot Y"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel x:Name="TransformOptionsGroup" Style="{StaticResource Group}" AutomationProperties.Name="Transform options">
+                            <ComboBox Width="132" ItemsSource="{Binding TransformMethodOptions}" SelectedValuePath="Value" SelectedValue="{Binding TransformMethod}" AutomationProperties.Name="Scaling method"
+                                      ToolTip="Nearest keeps exact palette indices; Smooth averages reductions, keeps dark outlines and maps to the existing palette"/>
+                            <TextBlock Text="vs" Style="{StaticResource StripLabel}"/>
+                            <RadioButton x:Name="CompareOriginalToggle" Content="Original" GroupName="TransformCompare" IsChecked="{Binding TransformCompareOriginal}" ToolTip="Compare the preview with the untransformed frame"/>
+                            <RadioButton x:Name="CompareReferenceToggle" Content="Reference" GroupName="TransformCompare" IsChecked="{Binding TransformCompareReference}" ToolTip="Compare the preview with the reference"/>
+                            <ComboBox Width="118" ItemsSource="{Binding CompareViewOptions}" SelectedValuePath="Value" SelectedValue="{Binding CompareView}" AutomationProperties.Name="Comparison view (Transform)" ToolTip="Comparison view of the preview"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <local:SelectionGroupView x:Name="TransformSelection"/>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <Viewbox x:Name="ClippingWarning" Width="15" Height="15" Margin="3,0" ToolTip="{Binding TransformWarning}" Visibility="{Binding HasTransformWarning, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Clipping warning">
+                            <Path Data="M10,2 L19,18 1,18 Z M10,8 L10,12 M10,15 L10,15.6" Stroke="#B26A00" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20"/>
+                        </Viewbox>
+                        <TextBlock x:Name="ReportText" Text="{Binding TransformReport}" Style="{StaticResource Summary}" MaxWidth="300" AutomationProperties.Name="Transform report"/>
+                        <ToggleButton x:Name="DetailsToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource InfoIcon}" AutomationProperties.Name="Transform details" ToolTip="Details: affected frames, shared images and clipping"/>
+                        <Popup IsOpen="{Binding IsChecked, ElementName=DetailsToggle}" PlacementTarget="{Binding ElementName=DetailsToggle}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                            <Border Background="White" BorderBrush="#C9D7EA" BorderThickness="1" CornerRadius="4" Padding="8,6" MaxWidth="460">
+                                <StackPanel>
+                                    <TextBlock x:Name="DetailsText" Text="{Binding TransformDetails}" TextWrapping="Wrap" AutomationProperties.Name="Transform details text"/>
+                                    <TextBlock Text="{Binding TransformOriginText}" Foreground="#64758C" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="WarningText" Text="{Binding TransformWarning}" TextWrapping="Wrap" Foreground="#7A4E00" Margin="0,4,0,0" Visibility="{Binding HasTransformWarning, Converter={StaticResource BoolToVisibility}}"/>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </ToolBar>
+                </StackPanel>
+                <!-- ============ Repair ============ -->
+                <StackPanel x:Name="RepairPanel" Visibility="{Binding IsRepairTab, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Repair">
+                    <!-- Single-frame repair: copy region, brushes and their settings, the preview. -->
+                    <ToolBar x:Name="RepairControls" Style="{StaticResource StripBar}" AutomationProperties.Name="Region repair">
+                        <StackPanel Style="{StaticResource Group}" ToolBar.OverflowMode="Never" AutomationProperties.Name="Repair tools">
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource SelectRectIcon}" GroupName="RepairTools" IsChecked="{Binding IsRectangleActive}" AutomationProperties.Name="Rectangle selection (Repair)" ToolTip="Rectangle selection (M)"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource AddMaskIcon}" GroupName="RepairTools" IsChecked="{Binding IsAddToMaskActive}" AutomationProperties.Name="Add to mask (Repair)" ToolTip="Add to mask"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource SubtractMaskIcon}" GroupName="RepairTools" IsChecked="{Binding IsSubtractFromMaskActive}" AutomationProperties.Name="Subtract from mask (Repair)" ToolTip="Subtract from mask"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource RestoreIcon}" GroupName="RepairTools" IsChecked="{Binding IsRestoreBrushActive}" AutomationProperties.Name="Restore brush" ToolTip="Restore brush: paint reference pixels at the same canvas position (one Undo step per stroke)"/>
+                            <RadioButton Style="{StaticResource ToolRadio}" Tag="{StaticResource CloneIcon}" GroupName="RepairTools" IsChecked="{Binding IsCloneBrushActive}" AutomationProperties.Name="Clone brush" ToolTip="Clone brush: Alt+click sets the source, then paint"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Group}" Visibility="{Binding UsesBrush, Converter={StaticResource BoolToVisibility}}"><local:BrushSizeControl x:Name="RepairBrushSize"/></StackPanel>
+                        <CheckBox Content="From reference" IsChecked="{Binding CloneFromReference}" Visibility="{Binding IsCloneTool, Converter={StaticResource BoolToVisibility}}" ToolTip="Clone Brush source: the reference (on) or the current frame (off)"/>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <Button x:Name="CopyRegionButton" ToolBar.OverflowMode="Never" Style="{StaticResource CompactAction}" Tag="{StaticResource RepairIcon}" Command="{Binding CopyRegionCommand}" Content="Copy Region" AutomationProperties.Name="Copy Region from Reference"
+                                ToolTip="Copy Region from Reference: preview copying the selection from the reference into the current frame (canvas-aligned, including transparent pixels unless Opaque only)"/>
+                        <ComboBox x:Name="RepairModePicker" Width="150" ItemsSource="{Binding RepairModeOptions}" SelectedValuePath="Value" SelectedValue="{Binding RepairMode}" AutomationProperties.Name="Repair pixels"
+                                  ToolTip="All pixels also copies transparent pixels (removes protrusions and halos); Opaque only never clears pixels"/>
+                        <ComboBox x:Name="RepairLayerPicker" Width="92" ItemsSource="{Binding RepairLayerOptions}" SelectedValuePath="Value" SelectedValue="{Binding RepairTargetLayer}" AutomationProperties.Name="Target layer"
+                                  ToolTip="Layer that receives the pixels; Auto picks the layer that shows most of the region"/>
+                        <CheckBox x:Name="ExactLayersToggle" Content="Exact layers" IsChecked="{Binding ExactAcrossLayers}"
+                                  ToolTip="Exact across layers: also clear the region in other layers where they would hide the repair or show through a restored transparent pixel (layers are never merged)"/>
+                        <CheckBox x:Name="ModifySharedToggle" Content="Shared everywhere" IsChecked="{Binding ModifySharedImages}"
+                                  ToolTip="Off (default): a shared image is copied for the repaired frames only. On: the shared image changes for every frame that uses it."/>
+                        <StackPanel Style="{StaticResource Group}" ToolBar.OverflowMode="Never" Visibility="{Binding IsRepairPreviewActive, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Repair preview">
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <RadioButton x:Name="RepairChangesToggle" Content="Changes" GroupName="RepairPreview" IsChecked="{Binding RepairShowsChanges}" ToolTip="Difference views: proposal against the current frame"/>
+                            <RadioButton Content="Remaining" GroupName="RepairPreview" IsChecked="{Binding RepairShowsRemaining}" ToolTip="Difference views: proposal against the reference"/>
+                            <Button x:Name="ApplyRepairButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ApplyIcon}" Content="Apply" Command="{Binding ApplyRepairCommand}" AutomationProperties.Name="Apply repair" ToolTip="Apply the previewed repair (one Undo step)"/>
+                            <Button x:Name="CancelRepairButton" Style="{StaticResource CompactAction}" Tag="{StaticResource CancelIcon}" Content="Cancel" Command="{Binding CancelRepairCommand}" AutomationProperties.Name="Cancel repair" ToolTip="Discard the preview"/>
+                        </StackPanel>
+                        <ComboBox Width="118" ItemsSource="{Binding CompareViewOptions}" SelectedValuePath="Value" SelectedValue="{Binding CompareView}" AutomationProperties.Name="Comparison view (Repair)" ToolTip="Comparison view while repairing"/>
+                    </ToolBar>
+                    <!-- Multi-frame review: a visually separate secondary row. -->
+                    <Border BorderBrush="#E3E9F2" BorderThickness="0,1,0,0" Margin="0,1,0,0">
+                        <ToolBar x:Name="MultiFrameControls" Style="{StaticResource StripBar}" AutomationProperties.Name="Multi-frame repair">
+                            <TextBlock Text="Frames" Style="{StaticResource StripLabel}" FontWeight="SemiBold"/>
+                            <ComboBox x:Name="RepairScopePicker" Width="136" ItemsSource="{Binding RepairScopeOptions}" SelectedValuePath="Value" SelectedValue="{Binding RepairScope}" AutomationProperties.Name="Repair scope"
+                                      ToolTip="Frames to analyze and repair (the reference frame itself is never changed)"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsRepairRange, Converter={StaticResource BoolToVisibility}}">
+                                <TextBox Width="32" Text="{Binding RepairRangeFrom}" AutomationProperties.Name="Repair range first frame"/><TextBlock Text="–" Style="{StaticResource StripLabel}"/>
+                                <TextBox Width="32" Text="{Binding RepairRangeTo}" AutomationProperties.Name="Repair range last frame"/>
+                            </StackPanel>
+                            <local:AnimationScopePicker x:Name="RepairAnimations" Visibility="{Binding IsRepairMultiAnimation, Converter={StaticResource BoolToVisibility}}"/>
+                            <Button x:Name="AnalyzeRegionButton" ToolBar.OverflowMode="Never" Style="{StaticResource CompactAction}" Tag="{StaticResource AnalyzeIcon}" Command="{Binding AnalyzeRegionCommand}" AutomationProperties.Name="Analyze region"
+                                    ToolTip="Analyze the selected region against the reference in every frame of the scope; results appear on the timeline"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource StopIcon}" Command="{Binding CancelAnalysisCommand}" AutomationProperties.Name="Cancel analysis" ToolTip="Cancel the analysis"/>
+                            <Button x:Name="PreviousDifferentButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PreviousDifferenceIcon}" Command="{Binding PreviousDifferentCommand}" AutomationProperties.Name="Previous different frame" ToolTip="Previous Different Frame"/>
+                            <Button x:Name="NextDifferentButton" ToolBar.OverflowMode="Never" Style="{StaticResource CompactAction}" Tag="{StaticResource NextDifferenceIcon}" Command="{Binding NextDifferentCommand}" AutomationProperties.Name="Next different frame" ToolTip="Next Different Frame (continues into the next animation of the scope)"/>
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <Button x:Name="ApplyCurrentButton" Style="{StaticResource CompactAction}" Content="Apply" Command="{Binding ApplyCurrentRepairCommand}" AutomationProperties.Name="Apply repair to current frame" ToolTip="Repair the region in the current frame (one Undo step)"/>
+                            <Button x:Name="ApplyPreviousButton" Style="{StaticResource CompactAction}" Content="&amp; Prev" Command="{Binding ApplyAndPreviousCommand}" AutomationProperties.Name="Apply and previous" ToolTip="Apply &amp; Previous: repair, then go to the previous differing frame"/>
+                            <Button x:Name="ApplyNextButton" ToolBar.OverflowMode="Never" Style="{StaticResource CompactAction}" Content="&amp; Next" Command="{Binding ApplyAndNextCommand}" AutomationProperties.Name="Apply and next" ToolTip="Apply &amp; Next: repair, then go to the next differing frame"/>
+                            <Button x:Name="SkipNextButton" Style="{StaticResource CompactAction}" Content="Skip" Command="{Binding SkipAndNextCommand}" AutomationProperties.Name="Skip and next" ToolTip="Skip &amp; Next: leave this frame and go to the next differing frame"/>
+                            <Button x:Name="ReviewBulkButton" ToolBar.OverflowMode="Never" Style="{StaticResource CompactAction}" Tag="{StaticResource ApplyFramesIcon}" Content="Review…" Command="{Binding ReviewBulkRepairCommand}" AutomationProperties.Name="Review bulk repair"
+                                    ToolTip="Review and repair the scope in one step: exclude frames, see shared images and risks first"/>
+                            <CheckBox x:Name="RegionStaticToggle" Content="Static region" IsChecked="{Binding RegionIsStatic}" ToolTip="The region should not change between frames: differences are reported as static-region inconsistencies"/>
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <!-- B4 repair propagation: reuse a completed manual repair on other frames. -->
+                            <StackPanel x:Name="PropagationGroup" Style="{StaticResource Group}" ToolBar.OverflowMode="Never" AutomationProperties.Name="Repair propagation">
+                                <ToggleButton x:Name="CaptureToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource CaptureIcon}" IsChecked="{Binding IsCapturingRepair, Mode=OneWay}" Command="{Binding ToggleCaptureCommand}"
+                                              AutomationProperties.Name="Capture repair" ToolTip="Capture a repair of several operations: click, edit the frame with any tools (for example several Restore Brush strokes), click again to finish and copy it"/>
+                                <Button x:Name="CopyRepairButton" Style="{StaticResource CompactAction}" Tag="{StaticResource CopyRepairIcon}" Command="{Binding CopyRepairCommand}" AutomationProperties.Name="Copy repair"
+                                        ToolTip="Copy Repair: the last completed edit (or the running capture) as a reusable repair"/>
+                                <Button x:Name="PasteRepairButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PasteRepairIcon}" Command="{Binding PasteRepairCommand}" AutomationProperties.Name="Paste repair"
+                                        ToolTip="{Binding CopiedRepairText}" ToolTipService.ShowOnDisabled="True"/>
+                                <Button x:Name="PasteNextButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PasteNextIcon}" Command="{Binding PasteRepairNextCommand}" AutomationProperties.Name="Paste repair to next frame"
+                                        ToolTip="Paste Repair to Next Frame: go to the next frame and preview the copied repair there (conflicts highlighted)"/>
+                                <Button x:Name="RepeatEditButton" Style="{StaticResource CompactAction}" Tag="{StaticResource RepeatIcon}" Command="{Binding RepeatLastEditCommand}" AutomationProperties.Name="Repeat last edit"
+                                        ToolTip="{Binding LastEditText}" ToolTipService.ShowOnDisabled="True"/>
+                                <Button x:Name="PropagateButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PropagateIcon}" Content="Propagate…" Command="{Binding PropagateRepairCommand}" AutomationProperties.Name="Propagate repair"
+                                        ToolTip="Propagate Repair: review the copied repair on every frame of the scope (compatible, already repaired, conflicting), then apply the confirmed frames as one Undo step"/>
+                                <Button x:Name="PropagationMenuButton" Style="{StaticResource CompactAction}" Tag="{StaticResource MoreIcon}" Click="PropagationMenuClick" AutomationProperties.Name="Repair propagation options"
+                                        ToolTip="Paste to previous frame, transfer mode, conflict policy, visual color equivalence, clear the copied repair"/>
+                                <TextBlock x:Name="CopiedRepairLabel" Text="{Binding CopiedRepairText}" Style="{StaticResource Summary}" MaxWidth="170" ToolTip="{Binding CopiedRepairText}"
+                                           Visibility="{Binding HasCopiedRepair, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Copied repair"/>
+                            </StackPanel>
+                            <Separator Style="{StaticResource StripSeparator}"/>
+                            <local:SelectionGroupView x:Name="RepairSelection"/>
+                        </ToolBar>
+                    </Border>
+                </StackPanel>
+                <!-- ============ Diagnostics (A5/A6): configures and starts the analysis; the findings are in the right-side Diagnostics panel. ============ -->
+                <StackPanel x:Name="DiagnosticsPanel" Visibility="{Binding IsDiagnosticsTab, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Diagnostics">
+                    <ToolBar x:Name="DiagnosticsRow" Style="{StaticResource StripBar}" AutomationProperties.Name="Diagnostic analysis">
+                        <StackPanel x:Name="DiagnosticRunGroup" Style="{StaticResource Group}" ToolBar.OverflowMode="Never" AutomationProperties.Name="Analysis">
+                            <Button x:Name="AnalyzeDiagnosticsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource DiagnosticsIcon}" Content="Analyze" FontWeight="SemiBold" Command="{Binding AnalyzeDiagnosticsCommand}"
+                                    AutomationProperties.Name="Analyze diagnostics" ToolTip="Analyze the scope with the profile's enabled rules; nothing in the project changes"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource StopIcon}" Command="{Binding CancelDiagnosticsCommand}" AutomationProperties.Name="Cancel diagnostics" ToolTip="Cancel the analysis"/>
+                            <ComboBox x:Name="DiagnosticScopePicker" Width="126" ItemsSource="{Binding DiagnosticScopeOptions}" SelectedValuePath="Value" SelectedValue="{Binding DiagnosticScope}" AutomationProperties.Name="Diagnostic scope"
+                                      ToolTip="Frames to analyze"/>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsDiagnosticRange, Converter={StaticResource BoolToVisibility}}">
+                                <TextBox Width="32" Text="{Binding DiagnosticRangeFrom}" AutomationProperties.Name="Diagnostic range first frame"/><TextBlock Text="–" Style="{StaticResource StripLabel}"/>
+                                <TextBox Width="32" Text="{Binding DiagnosticRangeTo}" AutomationProperties.Name="Diagnostic range last frame"/>
+                            </StackPanel>
+                            <local:AnimationScopePicker x:Name="DiagnosticAnimations" Visibility="{Binding IsDiagnosticMultiAnimation, Converter={StaticResource BoolToVisibility}}"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel x:Name="DiagnosticProfileGroup" Style="{StaticResource Group}" AutomationProperties.Name="Diagnostic profile">
+                            <Viewbox Width="15" Height="15" Margin="1,0,3,0" ToolTip="Diagnostic profile"><Path Data="{StaticResource ProfileIcon}" Stroke="#30445D" StrokeThickness="1.6" Width="20" Height="20"/></Viewbox>
+                            <ComboBox x:Name="DiagnosticProfilePicker" Width="170" ItemsSource="{Binding DiagnosticProfileItems}" SelectedValuePath="Id" SelectedValue="{Binding ActiveDiagnosticProfileId}" AutomationProperties.Name="Diagnostic profile"
+                                      ToolTip="Built-in profiles, and customized profiles saved with the project (never compiled)">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" ToolTip="{Binding Description}"/></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button x:Name="DiagnosticSettingsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource InfoIcon}" Content="Settings…" Command="{Binding EditDiagnosticProfileCommand}" AutomationProperties.Name="Diagnostic profile settings"
+                                    ToolTip="Rules, thresholds, region expectations, poses, loops, transitions and suppressions (a built-in profile is copied first)"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel x:Name="DiagnosticCategoryGroup" Style="{StaticResource Group}" AutomationProperties.Name="Diagnostic categories">
+                            <CheckBox Content="Structure" IsChecked="{Binding DiagnoseStructural}" ToolTip="Structural integrity: the existing project/ACS validation"/>
+                            <CheckBox Content="Regions" IsChecked="{Binding DiagnoseRegions}" ToolTip="Region consistency: static regions, reference mismatches, region color and silhouette"/>
+                            <CheckBox Content="Spatial" IsChecked="{Binding DiagnoseSpatial}" ToolTip="Spatial: bright contour pixels, outliers, isolated pixels, holes, halos, residue, clipping"/>
+                            <CheckBox Content="Temporal" IsChecked="{Binding DiagnoseTemporal}" ToolTip="Temporal: flicker, contour anomalies, position and scale jitter, duplicate frames, region flicker"/>
+                            <CheckBox Content="Continuity" IsChecked="{Binding DiagnoseContinuity}" ToolTip="Animation continuity: start/end poses, loop seams, transitions"/>
+                            <CheckBox Content="Mouth anchors" IsChecked="{Binding DiagnoseMouthAnchors}" AutomationProperties.Name="Mouth anchors"
+                                      ToolTip="Inspect the stored mouth anchor words against the geometric center of the mouth rectangle (Info findings; an estimate, not the correct anchor; nothing is changed). Canvas: magenta cross = stored point, cyan circle = estimate."/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <TextBlock x:Name="DiagnosticsProgress" Text="{Binding FindingsSummary}" Style="{StaticResource Summary}" MaxWidth="300" ToolTip="{Binding FindingsSummary}" AutomationProperties.Name="Diagnostics progress"/>
+                    </ToolBar>
+                    <ToolBar x:Name="DiagnosticsDisplayRow" Style="{StaticResource StripBar}" AutomationProperties.Name="Diagnostic display and expectations">
+                        <StackPanel Style="{StaticResource Group}" AutomationProperties.Name="Diagnostic display">
+                            <ToggleButton x:Name="EvidenceOverlayToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource OverlayIcon}" IsChecked="{Binding ShowDiagnosticOverlay}" AutomationProperties.Name="Show evidence"
+                                          ToolTip="Highlight the selected finding's evidence pixels and bounds on the canvas"/>
+                            <ToggleButton Style="{StaticResource IconToggle}" Tag="{StaticResource CompareIcon}" IsChecked="{Binding DiagnosticsShowComparison}" AutomationProperties.Name="Show comparison in diagnostics"
+                                          ToolTip="Show the Compare view (for example the difference to the reference) instead of the plain frame"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource PreviousDifferenceIcon}" Command="{Binding PreviousDiagnosticCommand}" AutomationProperties.Name="Previous finding" ToolTip="Previous finding"/>
+                            <Button Style="{StaticResource CompactAction}" Tag="{StaticResource NextDifferenceIcon}" Command="{Binding NextDiagnosticCommand}" AutomationProperties.Name="Next finding" ToolTip="Next finding"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel x:Name="QuickExpectationGroup" Style="{StaticResource Group}" AutomationProperties.Name="Region expectation">
+                            <Viewbox Width="15" Height="15" Margin="1,0,3,0" ToolTip="Named region"><Path Data="{StaticResource RegionIcon}" Stroke="#30445D" StrokeThickness="1.7" Width="20" Height="20"/></Viewbox>
+                            <ComboBox x:Name="ExpectationRegionPicker" Width="104" ItemsSource="{Binding RegionPresetItems}" SelectedValuePath="Id" SelectedValue="{Binding ExpectationRegionId}" AutomationProperties.Name="Expectation region"
+                                      ToolTip="A named region (create one with the selection's region menu)"/>
+                            <ComboBox x:Name="ExpectationModePicker" Width="96" ItemsSource="{Binding ExpectationModeOptions}" SelectedValuePath="Value" SelectedValue="{Binding ExpectationMode}" AutomationProperties.Name="Expectation mode"
+                                      ToolTip="Static: compared with the first frame (or the locked reference). Reference: compared with the locked reference frame. Silhouette / Color: only alpha or only colors. May change: exempt from temporal checks. Excluded: ignored."/>
+                            <Button x:Name="AddExpectationButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PlusIcon}" Content="Expect" Command="{Binding AddRegionExpectationCommand}" AutomationProperties.Name="Add region expectation"
+                                    ToolTip="Add the expectation for the shown animation to the profile (a built-in profile is copied first; one Undo step)"/>
+                            <Button x:Name="ExpectEndPoseButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ReturnIcon}" Command="{Binding AddEndPoseExpectationCommand}" AutomationProperties.Name="Expect end pose"
+                                    ToolTip="The shown animation should end in the pose of the locked reference frame"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <StackPanel Style="{StaticResource Group}" AutomationProperties.Name="Contour contamination sensitivity">
+                            <TextBlock Text="Contour" Style="{StaticResource StripLabel}" ToolTip="Bright pixels in dark contours: luminance contrast to the neighborhood"/>
+                            <Slider x:Name="ContourContrastSlider" Width="70" Minimum="30" Maximum="200" Value="{Binding ContourContrast, Delay=500}" IsSnapToTickEnabled="True" TickFrequency="5" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Contour contrast" ToolTip="Luminance contrast a candidate needs against its neighborhood median (lower finds more, with more false positives)"/>
+                            <TextBlock Text="{Binding ContourContrast}" Width="26" Style="{StaticResource StripLabel}"/>
+                        </StackPanel>
+                        <Separator Style="{StaticResource StripSeparator}"/>
+                        <local:SelectionGroupView x:Name="DiagnosticsSelection"/>
+                    </ToolBar>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

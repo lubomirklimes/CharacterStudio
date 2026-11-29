@@ -1,0 +1,52 @@
+<UserControl x:Class="CharacterStudio.App.PaletteSelectorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="Palette selector">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+        <!-- One palette swatch: the actual color, or a checker with a red diagonal for the transparent index. -->
+        <DataTemplate x:Key="Swatch">
+            <Grid Width="15" Height="15" ToolTip="{Binding ToolTip}" AutomationProperties.Name="{Binding}">
+                <Border Background="{StaticResource Checkerboard}" BorderBrush="#7D8A9B" BorderThickness="1"/>
+                <Border Background="{Binding Swatch}" BorderBrush="#7D8A9B" BorderThickness="1"/>
+                <Line X1="2" Y1="13" X2="13" Y2="2" Stroke="#C0392B" StrokeThickness="1.4">
+                    <Line.Style><Style TargetType="Line"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsTransparent}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Line.Style>
+                </Line>
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="SwatchItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="1"/><Setter Property="Margin" Value="0"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="Ring" BorderThickness="1.5" BorderBrush="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="2"><ContentPresenter/></Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#96B3E7"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#224B90"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </ResourceDictionary></UserControl.Resources>
+    <!-- B2: compact palette selector. The palette is never reordered, deduplicated or extended; indices are chosen, not colors. -->
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <ToggleButton x:Name="PaletteToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource PaletteIcon}" AutomationProperties.Name="Active palette index"
+                      ToolTip="Active palette index; click to open the full indexed palette">
+            <StackPanel Orientation="Horizontal">
+                <ContentPresenter Content="{Binding ActivePaletteEntry}" ContentTemplate="{StaticResource Swatch}" Margin="0,0,4,0"/>
+                <TextBlock x:Name="ActiveText" Text="{Binding ActivePaletteText}" VerticalAlignment="Center" Width="96" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </ToggleButton>
+        <Popup IsOpen="{Binding IsChecked, ElementName=PaletteToggle}" PlacementTarget="{Binding ElementName=PaletteToggle}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+            <Border Background="White" BorderBrush="#C9D7EA" BorderThickness="1" CornerRadius="4" Padding="8,6">
+                <StackPanel>
+                    <TextBlock Text="Character palette · index order · the crossed swatch is the transparent index" Foreground="#64758C" Margin="0,0,0,5"/>
+                    <ListBox x:Name="PaletteList" ItemsSource="{Binding PaletteEntries}" SelectedValuePath="Index" SelectedValue="{Binding ActivePaletteIndex}" ItemTemplate="{StaticResource Swatch}"
+                             ItemContainerStyle="{StaticResource SwatchItem}" BorderThickness="0" Width="324" MaxHeight="340" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Palette"
+                             SelectionChanged="PaletteChosen">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <ListBox x:Name="RecentList" ItemsSource="{Binding RecentPaletteEntries}" SelectedValuePath="Index" SelectedValue="{Binding ActivePaletteIndex}" ItemTemplate="{StaticResource Swatch}"
+                 ItemContainerStyle="{StaticResource SwatchItem}" BorderThickness="0" Background="Transparent" VerticalAlignment="Center" AutomationProperties.Name="Recent palette indices"
+                 ToolTip="Recently used palette indices" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        </ListBox>
+    </StackPanel>
+</UserControl>

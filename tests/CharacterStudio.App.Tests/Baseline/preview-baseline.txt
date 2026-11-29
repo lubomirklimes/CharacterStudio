@@ -1,0 +1,1288 @@
+# compiled ACS
+  sequential Layers canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 / 431 ms · Stopped | Ready — press Play.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 / 431 ms · Playing | Playing sequential preview.
+    5 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 5 / 431 ms · Playing | Playing sequential preview.
+    10 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 10 / 431 ms · Playing | Playing sequential preview.
+    15 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 15 / 431 ms · Playing | Playing sequential preview.
+    20 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 20 / 431 ms · Playing | Playing sequential preview.
+    25 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 25 / 431 ms · Playing | Playing sequential preview.
+    30 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 30 / 431 ms · Playing | Playing sequential preview.
+    35 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 35 / 431 ms · Playing | Playing sequential preview.
+    40 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 40 / 431 ms · Playing | Playing sequential preview.
+    45 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 45 / 431 ms · Playing | Playing sequential preview.
+    50 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 50 / 431 ms · Playing | Playing sequential preview.
+    55 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 55 / 431 ms · Playing | Playing sequential preview.
+    60 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 60 / 431 ms · Playing | Playing sequential preview.
+    65 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 65 / 431 ms · Playing | Playing sequential preview.
+    70 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 70 / 431 ms · Playing | Playing sequential preview.
+    75 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 75 / 431 ms · Playing | Playing sequential preview.
+    80 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 80 / 431 ms · Playing | Playing sequential preview.
+    85 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 85 / 431 ms · Playing | Playing sequential preview.
+    90 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 90 / 431 ms · Playing | Playing sequential preview.
+    95 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 95 / 431 ms · Playing | Playing sequential preview.
+    100 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 100 / 431 ms · Playing | Playing sequential preview.
+    105 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 105 / 431 ms · Playing | Playing sequential preview.
+    110 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 110 / 431 ms · Playing | Playing sequential preview.
+    115 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 115 / 431 ms · Playing | Playing sequential preview.
+    120 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 120 / 431 ms · Playing | Playing sequential preview.
+    125 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 125 / 431 ms · Playing | Playing sequential preview.
+    130 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 130 / 431 ms · Playing | Playing sequential preview.
+    135 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 135 / 431 ms · Playing | Playing sequential preview.
+    140 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 140 / 431 ms · Playing | Playing sequential preview.
+    145 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 145 / 431 ms · Playing | Playing sequential preview.
+    150 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 150 / 431 ms · Playing | Playing sequential preview.
+    155 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 155 / 431 ms · Playing | Playing sequential preview.
+    160 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 160 / 431 ms · Playing | Playing sequential preview.
+    165 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 165 / 431 ms · Playing | Playing sequential preview.
+    170 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 170 / 431 ms · Playing | Playing sequential preview.
+    175 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 175 / 431 ms · Playing | Playing sequential preview.
+    180 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 180 / 431 ms · Playing | Playing sequential preview.
+    185 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 185 / 431 ms · Playing | Playing sequential preview.
+    190 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 190 / 431 ms · Playing | Playing sequential preview.
+    195 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 195 / 431 ms · Playing | Playing sequential preview.
+    200 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 200 / 431 ms · Playing | Playing sequential preview.
+    205 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 205 / 431 ms · Playing | Playing sequential preview.
+    210 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 210 / 431 ms · Playing | Playing sequential preview.
+    215 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 215 / 431 ms · Playing | Playing sequential preview.
+    220 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 220 / 431 ms · Playing | Playing sequential preview.
+    225 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 225 / 431 ms · Playing | Playing sequential preview.
+    230 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 230 / 431 ms · Playing | Playing sequential preview.
+    235 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 235 / 431 ms · Playing | Playing sequential preview.
+    240 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 240 / 431 ms · Playing | Playing sequential preview.
+    245 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 245 / 431 ms · Playing | Playing sequential preview.
+    250 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 250 / 431 ms · Playing | Playing sequential preview.
+    255 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 255 / 431 ms · Playing | Playing sequential preview.
+    260 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 260 / 431 ms · Playing | Playing sequential preview.
+    265 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 265 / 431 ms · Playing | Playing sequential preview.
+    270 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 270 / 431 ms · Playing | Playing sequential preview.
+    275 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 275 / 431 ms · Playing | Playing sequential preview.
+    280 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 280 / 431 ms · Playing | Playing sequential preview.
+    285 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 285 / 431 ms · Playing | Playing sequential preview.
+    290 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 290 / 431 ms · Playing | Playing sequential preview.
+    295 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 295 / 431 ms · Playing | Playing sequential preview.
+    300 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 300 / 431 ms · Playing | Playing sequential preview.
+    305 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 305 / 431 ms · Playing | Playing sequential preview.
+    310 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 310 / 431 ms · Playing | Playing sequential preview.
+    315 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 315 / 431 ms · Playing | Playing sequential preview.
+    320 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 320 / 431 ms · Playing | Playing sequential preview.
+    325 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 325 / 431 ms · Playing | Playing sequential preview.
+    330 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 330 / 431 ms · Playing | Playing sequential preview.
+    335 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 335 / 431 ms · Playing | Playing sequential preview.
+    340 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 340 / 431 ms · Playing | Playing sequential preview.
+    345 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 345 / 431 ms · Playing | Playing sequential preview.
+    350 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 350 / 431 ms · Playing | Playing sequential preview.
+    355 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 355 / 431 ms · Playing | Playing sequential preview.
+    360 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 360 / 431 ms · Playing | Playing sequential preview.
+    365 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 365 / 431 ms · Playing | Playing sequential preview.
+    370 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 370 / 431 ms · Playing | Playing sequential preview.
+    375 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 375 / 431 ms · Playing | Playing sequential preview.
+    380 img=24x20:61F0CF2607BBC3CA pos=Layers · Frame 5 / 6 · 380 / 431 ms · Playing | Playing sequential preview.
+    385 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 385 / 431 ms · Playing | Playing sequential preview.
+    390 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 390 / 431 ms · Playing | Playing sequential preview.
+    395 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 395 / 431 ms · Playing | Playing sequential preview.
+    400 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 400 / 431 ms · Playing | Playing sequential preview.
+    405 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 405 / 431 ms · Playing | Playing sequential preview.
+    410 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 410 / 431 ms · Playing | Playing sequential preview.
+    415 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 415 / 431 ms · Playing | Playing sequential preview.
+    420 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 420 / 431 ms · Playing | Playing sequential preview.
+    425 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 425 / 431 ms · Playing | Playing sequential preview.
+    430 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 430 / 431 ms · Playing | Playing sequential preview.
+    435 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 431 / 431 ms · Ended | End of sequential preview.
+  sequential Branchy canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 / 180 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 / 180 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 5 / 180 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 10 / 180 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 15 / 180 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 20 / 180 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 25 / 180 ms · Playing | Playing sequential preview.
+    30 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 30 / 180 ms · Playing | Playing sequential preview.
+    35 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 35 / 180 ms · Playing | Playing sequential preview.
+    40 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 40 / 180 ms · Playing | Playing sequential preview.
+    45 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 45 / 180 ms · Playing | Playing sequential preview.
+    50 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 50 / 180 ms · Playing | Playing sequential preview.
+    55 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 55 / 180 ms · Playing | Playing sequential preview.
+    60 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 60 / 180 ms · Playing | Playing sequential preview.
+    65 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 65 / 180 ms · Playing | Playing sequential preview.
+    70 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 70 / 180 ms · Playing | Playing sequential preview.
+    75 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 75 / 180 ms · Playing | Playing sequential preview.
+    80 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 80 / 180 ms · Playing | Playing sequential preview.
+    85 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 85 / 180 ms · Playing | Playing sequential preview.
+    90 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 90 / 180 ms · Playing | Playing sequential preview.
+    95 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 95 / 180 ms · Playing | Playing sequential preview.
+    100 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 100 / 180 ms · Playing | Playing sequential preview.
+    105 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 105 / 180 ms · Playing | Playing sequential preview.
+    110 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 110 / 180 ms · Playing | Playing sequential preview.
+    115 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 115 / 180 ms · Playing | Playing sequential preview.
+    120 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 120 / 180 ms · Playing | Playing sequential preview.
+    125 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 125 / 180 ms · Playing | Playing sequential preview.
+    130 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 130 / 180 ms · Playing | Playing sequential preview.
+    135 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 135 / 180 ms · Playing | Playing sequential preview.
+    140 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 140 / 180 ms · Playing | Playing sequential preview.
+    145 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 145 / 180 ms · Playing | Playing sequential preview.
+    150 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 150 / 180 ms · Playing | Playing sequential preview.
+    155 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 155 / 180 ms · Playing | Playing sequential preview.
+    160 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 160 / 180 ms · Playing | Playing sequential preview.
+    165 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 165 / 180 ms · Playing | Playing sequential preview.
+    170 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 170 / 180 ms · Playing | Playing sequential preview.
+    175 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 175 / 180 ms · Playing | Playing sequential preview.
+    180 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 180 / 180 ms · Ended | End of sequential preview.
+  sequential ExitMinus2 canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 / 151 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 / 151 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 5 / 151 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 10 / 151 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 15 / 151 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 20 / 151 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 25 / 151 ms · Playing | Playing sequential preview.
+    30 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 30 / 151 ms · Playing | Playing sequential preview.
+    35 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 35 / 151 ms · Playing | Playing sequential preview.
+    40 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 40 / 151 ms · Playing | Playing sequential preview.
+    45 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 45 / 151 ms · Playing | Playing sequential preview.
+    50 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 2 / 4 · 50 / 151 ms · Playing | Playing sequential preview.
+    55 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 55 / 151 ms · Playing | Playing sequential preview.
+    60 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 60 / 151 ms · Playing | Playing sequential preview.
+    65 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 65 / 151 ms · Playing | Playing sequential preview.
+    70 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 70 / 151 ms · Playing | Playing sequential preview.
+    75 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 75 / 151 ms · Playing | Playing sequential preview.
+    80 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 80 / 151 ms · Playing | Playing sequential preview.
+    85 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 85 / 151 ms · Playing | Playing sequential preview.
+    90 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 90 / 151 ms · Playing | Playing sequential preview.
+    95 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 95 / 151 ms · Playing | Playing sequential preview.
+    100 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 100 / 151 ms · Playing | Playing sequential preview.
+    105 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 105 / 151 ms · Playing | Playing sequential preview.
+    110 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 110 / 151 ms · Playing | Playing sequential preview.
+    115 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 115 / 151 ms · Playing | Playing sequential preview.
+    120 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 120 / 151 ms · Playing | Playing sequential preview.
+    125 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 125 / 151 ms · Playing | Playing sequential preview.
+    130 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 130 / 151 ms · Playing | Playing sequential preview.
+    135 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 135 / 151 ms · Playing | Playing sequential preview.
+    140 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 140 / 151 ms · Playing | Playing sequential preview.
+    145 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 145 / 151 ms · Playing | Playing sequential preview.
+    150 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 150 / 151 ms · Playing | Playing sequential preview.
+    155 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 151 / 151 ms · Ended | End of sequential preview.
+  sequential NamedReturn canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 / 80 ms · Stopped | Ready — press Play.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 / 80 ms · Playing | Playing sequential preview.
+    5 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 5 / 80 ms · Playing | Playing sequential preview.
+    10 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 10 / 80 ms · Playing | Playing sequential preview.
+    15 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 15 / 80 ms · Playing | Playing sequential preview.
+    20 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 20 / 80 ms · Playing | Playing sequential preview.
+    25 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 25 / 80 ms · Playing | Playing sequential preview.
+    30 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 30 / 80 ms · Playing | Playing sequential preview.
+    35 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 35 / 80 ms · Playing | Playing sequential preview.
+    40 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 40 / 80 ms · Playing | Playing sequential preview.
+    45 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 45 / 80 ms · Playing | Playing sequential preview.
+    50 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 50 / 80 ms · Playing | Playing sequential preview.
+    55 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 55 / 80 ms · Playing | Playing sequential preview.
+    60 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 60 / 80 ms · Playing | Playing sequential preview.
+    65 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 65 / 80 ms · Playing | Playing sequential preview.
+    70 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 70 / 80 ms · Playing | Playing sequential preview.
+    75 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 75 / 80 ms · Playing | Playing sequential preview.
+    80 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 80 / 80 ms · Ended | End of sequential preview.
+  sequential Rest canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 / 220 ms · Stopped | Ready — press Play.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 / 220 ms · Playing | Playing sequential preview.
+    5 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 5 / 220 ms · Playing | Playing sequential preview.
+    10 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 10 / 220 ms · Playing | Playing sequential preview.
+    15 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 15 / 220 ms · Playing | Playing sequential preview.
+    20 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 20 / 220 ms · Playing | Playing sequential preview.
+    25 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 25 / 220 ms · Playing | Playing sequential preview.
+    30 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 30 / 220 ms · Playing | Playing sequential preview.
+    35 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 35 / 220 ms · Playing | Playing sequential preview.
+    40 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 40 / 220 ms · Playing | Playing sequential preview.
+    45 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 45 / 220 ms · Playing | Playing sequential preview.
+    50 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 50 / 220 ms · Playing | Playing sequential preview.
+    55 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 55 / 220 ms · Playing | Playing sequential preview.
+    60 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 60 / 220 ms · Playing | Playing sequential preview.
+    65 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 65 / 220 ms · Playing | Playing sequential preview.
+    70 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 70 / 220 ms · Playing | Playing sequential preview.
+    75 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 75 / 220 ms · Playing | Playing sequential preview.
+    80 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 80 / 220 ms · Playing | Playing sequential preview.
+    85 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 85 / 220 ms · Playing | Playing sequential preview.
+    90 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 90 / 220 ms · Playing | Playing sequential preview.
+    95 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 95 / 220 ms · Playing | Playing sequential preview.
+    100 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 100 / 220 ms · Playing | Playing sequential preview.
+    105 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 105 / 220 ms · Playing | Playing sequential preview.
+    110 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 110 / 220 ms · Playing | Playing sequential preview.
+    115 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 115 / 220 ms · Playing | Playing sequential preview.
+    120 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 120 / 220 ms · Playing | Playing sequential preview.
+    125 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 125 / 220 ms · Playing | Playing sequential preview.
+    130 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 130 / 220 ms · Playing | Playing sequential preview.
+    135 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 135 / 220 ms · Playing | Playing sequential preview.
+    140 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 140 / 220 ms · Playing | Playing sequential preview.
+    145 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 145 / 220 ms · Playing | Playing sequential preview.
+    150 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 150 / 220 ms · Playing | Playing sequential preview.
+    155 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 155 / 220 ms · Playing | Playing sequential preview.
+    160 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 160 / 220 ms · Playing | Playing sequential preview.
+    165 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 165 / 220 ms · Playing | Playing sequential preview.
+    170 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 170 / 220 ms · Playing | Playing sequential preview.
+    175 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 175 / 220 ms · Playing | Playing sequential preview.
+    180 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 180 / 220 ms · Playing | Playing sequential preview.
+    185 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 185 / 220 ms · Playing | Playing sequential preview.
+    190 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 190 / 220 ms · Playing | Playing sequential preview.
+    195 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 195 / 220 ms · Playing | Playing sequential preview.
+    200 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 200 / 220 ms · Playing | Playing sequential preview.
+    205 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 205 / 220 ms · Playing | Playing sequential preview.
+    210 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 210 / 220 ms · Playing | Playing sequential preview.
+    215 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 215 / 220 ms · Playing | Playing sequential preview.
+    220 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 220 / 220 ms · Ended | End of sequential preview.
+  sequential Sounds canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 / 400 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 / 400 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 5 / 400 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 10 / 400 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 15 / 400 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 20 / 400 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 25 / 400 ms · Playing | Playing sequential preview.
+    30 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 30 / 400 ms · Playing | Playing sequential preview.
+    35 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 35 / 400 ms · Playing | Playing sequential preview.
+    40 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 40 / 400 ms · Playing | Playing sequential preview.
+    45 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 45 / 400 ms · Playing | Playing sequential preview.
+    50 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 50 / 400 ms · Playing | Playing sequential preview.
+    55 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 55 / 400 ms · Playing | Playing sequential preview.
+    60 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 60 / 400 ms · Playing | Playing sequential preview.
+    65 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 65 / 400 ms · Playing | Playing sequential preview.
+    70 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 70 / 400 ms · Playing | Playing sequential preview.
+    75 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 75 / 400 ms · Playing | Playing sequential preview.
+    80 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 80 / 400 ms · Playing | Playing sequential preview.
+    85 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 85 / 400 ms · Playing | Playing sequential preview.
+    90 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 90 / 400 ms · Playing | Playing sequential preview.
+    95 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 95 / 400 ms · Playing | Playing sequential preview.
+    100 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 100 / 400 ms · Playing | Playing sequential preview.
+    105 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 105 / 400 ms · Playing | Playing sequential preview.
+    110 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 110 / 400 ms · Playing | Playing sequential preview.
+    115 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 115 / 400 ms · Playing | Playing sequential preview.
+    120 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 120 / 400 ms · Playing | Playing sequential preview.
+    125 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 125 / 400 ms · Playing | Playing sequential preview.
+    130 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 130 / 400 ms · Playing | Playing sequential preview.
+    135 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 135 / 400 ms · Playing | Playing sequential preview.
+    140 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 140 / 400 ms · Playing | Playing sequential preview.
+    145 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 145 / 400 ms · Playing | Playing sequential preview.
+    150 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 150 / 400 ms · Playing | Playing sequential preview.
+    155 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 155 / 400 ms · Playing | Playing sequential preview.
+    160 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 160 / 400 ms · Playing | Playing sequential preview.
+    165 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 165 / 400 ms · Playing | Playing sequential preview.
+    170 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 170 / 400 ms · Playing | Playing sequential preview.
+    175 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 175 / 400 ms · Playing | Playing sequential preview.
+    180 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 180 / 400 ms · Playing | Playing sequential preview.
+    185 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 185 / 400 ms · Playing | Playing sequential preview.
+    190 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 190 / 400 ms · Playing | Playing sequential preview.
+    195 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 195 / 400 ms · Playing | Playing sequential preview.
+    200 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 200 / 400 ms · Playing | Playing sequential preview.
+    205 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 205 / 400 ms · Playing | Playing sequential preview.
+    210 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 210 / 400 ms · Playing | Playing sequential preview.
+    215 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 215 / 400 ms · Playing | Playing sequential preview.
+    220 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 220 / 400 ms · Playing | Playing sequential preview.
+    225 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 225 / 400 ms · Playing | Playing sequential preview.
+    230 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 230 / 400 ms · Playing | Playing sequential preview.
+    235 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 235 / 400 ms · Playing | Playing sequential preview.
+    240 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 240 / 400 ms · Playing | Playing sequential preview.
+    245 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 245 / 400 ms · Playing | Playing sequential preview.
+    250 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 250 / 400 ms · Playing | Playing sequential preview.
+    255 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 255 / 400 ms · Playing | Playing sequential preview.
+    260 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 260 / 400 ms · Playing | Playing sequential preview.
+    265 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 265 / 400 ms · Playing | Playing sequential preview.
+    270 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 270 / 400 ms · Playing | Playing sequential preview.
+    275 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 275 / 400 ms · Playing | Playing sequential preview.
+    280 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 280 / 400 ms · Playing | Playing sequential preview.
+    285 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 285 / 400 ms · Playing | Playing sequential preview.
+    290 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 290 / 400 ms · Playing | Playing sequential preview.
+    295 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 295 / 400 ms · Playing | Playing sequential preview.
+    300 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 300 / 400 ms · Playing | Playing sequential preview.
+    305 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 305 / 400 ms · Playing | Playing sequential preview.
+    310 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 310 / 400 ms · Playing | Playing sequential preview.
+    315 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 315 / 400 ms · Playing | Playing sequential preview.
+    320 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 320 / 400 ms · Playing | Playing sequential preview.
+    325 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 325 / 400 ms · Playing | Playing sequential preview.
+    330 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 330 / 400 ms · Playing | Playing sequential preview.
+    335 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 335 / 400 ms · Playing | Playing sequential preview.
+    340 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 340 / 400 ms · Playing | Playing sequential preview.
+    345 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 345 / 400 ms · Playing | Playing sequential preview.
+    350 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 350 / 400 ms · Playing | Playing sequential preview.
+    355 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 355 / 400 ms · Playing | Playing sequential preview.
+    360 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 360 / 400 ms · Playing | Playing sequential preview.
+    365 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 365 / 400 ms · Playing | Playing sequential preview.
+    370 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 370 / 400 ms · Playing | Playing sequential preview.
+    375 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 375 / 400 ms · Playing | Playing sequential preview.
+    380 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 380 / 400 ms · Playing | Playing sequential preview.
+    385 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 385 / 400 ms · Playing | Playing sequential preview.
+    390 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 390 / 400 ms · Playing | Playing sequential preview.
+    395 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 395 / 400 ms · Playing | Playing sequential preview.
+    400 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 400 / 400 ms · Ended | End of sequential preview.
+  sequential Hold canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 / 201 ms · Stopped | Ready — press Play.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 / 201 ms · Playing | Playing sequential preview.
+    5 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 5 / 201 ms · Playing | Playing sequential preview.
+    10 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 10 / 201 ms · Playing | Playing sequential preview.
+    15 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 15 / 201 ms · Playing | Playing sequential preview.
+    20 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 20 / 201 ms · Playing | Playing sequential preview.
+    25 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 25 / 201 ms · Playing | Playing sequential preview.
+    30 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 30 / 201 ms · Playing | Playing sequential preview.
+    35 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 35 / 201 ms · Playing | Playing sequential preview.
+    40 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 40 / 201 ms · Playing | Playing sequential preview.
+    45 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 45 / 201 ms · Playing | Playing sequential preview.
+    50 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 50 / 201 ms · Playing | Playing sequential preview.
+    55 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 55 / 201 ms · Playing | Playing sequential preview.
+    60 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 60 / 201 ms · Playing | Playing sequential preview.
+    65 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 65 / 201 ms · Playing | Playing sequential preview.
+    70 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 70 / 201 ms · Playing | Playing sequential preview.
+    75 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 75 / 201 ms · Playing | Playing sequential preview.
+    80 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 80 / 201 ms · Playing | Playing sequential preview.
+    85 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 85 / 201 ms · Playing | Playing sequential preview.
+    90 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 90 / 201 ms · Playing | Playing sequential preview.
+    95 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 95 / 201 ms · Playing | Playing sequential preview.
+    100 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 100 / 201 ms · Playing | Playing sequential preview.
+    105 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 105 / 201 ms · Playing | Playing sequential preview.
+    110 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 110 / 201 ms · Playing | Playing sequential preview.
+    115 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 115 / 201 ms · Playing | Playing sequential preview.
+    120 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 120 / 201 ms · Playing | Playing sequential preview.
+    125 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 125 / 201 ms · Playing | Playing sequential preview.
+    130 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 130 / 201 ms · Playing | Playing sequential preview.
+    135 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 135 / 201 ms · Playing | Playing sequential preview.
+    140 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 140 / 201 ms · Playing | Playing sequential preview.
+    145 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 145 / 201 ms · Playing | Playing sequential preview.
+    150 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 4 / 5 · 150 / 201 ms · Playing | Playing sequential preview.
+    155 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 155 / 201 ms · Playing | Playing sequential preview.
+    160 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 160 / 201 ms · Playing | Playing sequential preview.
+    165 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 165 / 201 ms · Playing | Playing sequential preview.
+    170 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 170 / 201 ms · Playing | Playing sequential preview.
+    175 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 175 / 201 ms · Playing | Playing sequential preview.
+    180 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 180 / 201 ms · Playing | Playing sequential preview.
+    185 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 185 / 201 ms · Playing | Playing sequential preview.
+    190 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 190 / 201 ms · Playing | Playing sequential preview.
+    195 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 195 / 201 ms · Playing | Playing sequential preview.
+    200 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 200 / 201 ms · Playing | Playing sequential preview.
+    205 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 201 / 201 ms · Ended | End of sequential preview.
+  sequential Looping canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 / 60 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 / 60 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 5 / 60 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 10 / 60 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 15 / 60 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 20 / 60 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 25 / 60 ms · Playing | Playing sequential preview.
+    30 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 30 / 60 ms · Playing | Playing sequential preview.
+    35 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 35 / 60 ms · Playing | Playing sequential preview.
+    40 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 40 / 60 ms · Playing | Playing sequential preview.
+    45 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 45 / 60 ms · Playing | Playing sequential preview.
+    50 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 50 / 60 ms · Playing | Playing sequential preview.
+    55 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 55 / 60 ms · Playing | Playing sequential preview.
+    60 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 60 / 60 ms · Ended | End of sequential preview.
+  branch Layers canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 100 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Branchy canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 2; the next step follows its exit route.
+    45 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 100 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    105 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 105 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    110 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 110 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    115 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 115 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    120 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 120 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    125 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 125 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    130 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 130 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    135 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 135 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    140 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 140 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    145 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 145 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    150 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 150 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch ExitMinus2 canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 100 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch NamedReturn canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 2; the next step follows its exit route.
+    45 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 80 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Rest canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 60 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Sounds canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 100 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Hold canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 50 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Looping canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 2; the next step follows its exit route.
+    45 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 60 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  requests
+    0 request Layers: #1 queued  · #1 started  · #1 transition animation · #1 frame animation | 
+    0 request Branchy: #2 queued  | 
+    0 request NamedReturn: #3 queued  | 
+    0 img=24x20:4A62ADA3F444FFC4 pos=Requests · #1 · Layers · source frame 1 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    100 img=null pos=Requests · #1 · Layers · source frame 2 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    200 img=24x20:6721A2858132653C pos=Requests · #1 · Layers · source frame 3 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    280 img=24x20:A1F47694E7A4677D pos=Requests · #1 · Layers · source frame 4 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    380 img=24x20:2F66BC9A5F61BAC4 pos=Requests · #1 · Layers · source frame 6 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    430 img=24x20:61F0CF2607BBC3CA pos=Requests · #2 · Branchy · source frame 1 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    470 img=24x20:2DD771435555D7D7 pos=Requests · #2 · Branchy · source frame 2 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    530 img=24x20:4EE7B767B5449940 pos=Requests · #2 · Branchy · source frame 3 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    580 img=24x20:4D5DC33C82A04F58 pos=Requests · #2 · Branchy · source frame 4 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    610 img=24x20:91C58E5BEB57504A pos=Requests · #3 · NamedReturn · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    650 img=24x20:F6736E32050C66C0 pos=Requests · #3 · NamedReturn · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    690 img=24x20:F6736E32050C66C0 pos=Requests · #0 · NamedReturn · source frame 2 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    905 request Sounds: #4 queued  · #4 started  · #4 transition named-return · #4 frame return | 
+    905 img=24x20:6303A696B1235DA4 pos=Requests · #4 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    965 img=24x20:91C58E5BEB57504A pos=Requests · #4 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1025 img=24x20:CA042E08DD6683E7 pos=Requests · #4 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1085 img=null pos=Requests · #4 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1125
+    sink play PCM 150ms offset=0 at=1125
+    1125 img=24x20:61F0CF2607BBC3CA pos=Requests · #4 · Sounds · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1225
+    sink play Microsoft ADPCM 200ms offset=0 at=1225
+    1225 img=24x20:30B294016B6663D7 pos=Requests · #4 · Sounds · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1325
+    sink play IMA ADPCM 135ms offset=0 at=1325
+    1325 img=24x20:21256C533370060C pos=Requests · #4 · Sounds · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1425
+    sink play PCM 150ms offset=0 at=1425
+    1425 img=24x20:4D5DC33C82A04F58 pos=Requests · #4 · Sounds · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1505 request Branchy: #5 queued  | 
+    1525 img=24x20:4D5DC33C82A04F58 pos=Requests · #4 · Sounds · source frame 4 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1530
+    1530 interrupt Rest: #4 cancelled  · #5 cancelled  · #6 queued  · #6 started  · #6 transition animation · #6 frame animation | 
+    1530 img=24x20:6303A696B1235DA4 pos=Requests · #6 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1590 img=24x20:91C58E5BEB57504A pos=Requests · #6 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1650 img=24x20:CA042E08DD6683E7 pos=Requests · #6 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1710 img=null pos=Requests · #6 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1750 img=null pos=Requests · #0 · Rest · source frame 4 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2205 request ExitMinus2: #7 queued  · #7 started  · #7 transition animation · #7 frame animation | 
+    2205 request Hold: #8 queued  | 
+    2205 img=24x20:61F0CF2607BBC3CA pos=Requests · #7 · ExitMinus2 · source frame 1 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2255 img=24x20:0DFCA5B870AF6F73 pos=Requests · #7 · ExitMinus2 · source frame 4 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2305 img=null pos=Requests · #8 · Hold · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2355 img=24x20:8993AFC634AECCB9 pos=Requests · #8 · Hold · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2405 img=null pos=Requests · #8 · Hold · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2455 img=24x20:61F0CF2607BBC3CA pos=Requests · #8 · Hold · source frame 5 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2505 img=24x20:61F0CF2607BBC3CA pos=Requests · #0 · Hold · source frame 5 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    live=
+    state IDLINGLEVEL1: Plays Rest canPlay=True
+    2805 IDLINGLEVEL1 → Rest · Running | 
+    2805 img=24x20:6303A696B1235DA4 pos=Requests · #9 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2865 img=24x20:91C58E5BEB57504A pos=Requests · #9 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2925 img=24x20:CA042E08DD6683E7 pos=Requests · #9 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2985 img=null pos=Requests · #9 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3025 img=null pos=Requests · #0 · Rest · source frame 4 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    state SPEAKING: Plays Rest · mapped: Rest, Layers · Ignored invalid references: Missing canPlay=True
+    3110 SPEAKING → Rest · Running | 
+    3110 img=24x20:6303A696B1235DA4 pos=Requests · #10 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3170 img=24x20:91C58E5BEB57504A pos=Requests · #10 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3230 img=24x20:CA042E08DD6683E7 pos=Requests · #10 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3290 img=null pos=Requests · #10 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3330 img=null pos=Requests · #0 · Rest · source frame 4 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    state SHOWING: Plays Hold canPlay=True
+    3415 SHOWING → Hold · Running | 
+    3415 img=null pos=Requests · #11 · Hold · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3465 img=24x20:8993AFC634AECCB9 pos=Requests · #11 · Hold · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3515 img=null pos=Requests · #11 · Hold · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3565 img=24x20:61F0CF2607BBC3CA pos=Requests · #11 · Hold · source frame 5 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3615 img=24x20:61F0CF2607BBC3CA pos=Requests · #0 · Hold · source frame 5 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    state GESTURINGDOWN: State has no usable animation references. canPlay=True
+    3720 Cannot play state GESTURINGDOWN: State has no usable animation references. | Cannot play state GESTURINGDOWN: State has no usable animation references.
+    sink stop at=4025
+    4025 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 / 431 ms · Stopped | Ready — press Play.
+    history 0.00 s #1 Layers requested / 0.00 s #1 Layers started / 0.00 s #2 Branchy requested / 0.00 s #3 NamedReturn requested / 0.43 s #1 Layers completed / 0.43 s #2 Branchy started / 0.61 s #2 Branchy completed / 0.61 s #3 NamedReturn started / 0.69 s #3 NamedReturn completed / 0.91 s #4 Sounds requested / 0.91 s #4 Sounds started / 0.91 s #4 return animation Rest / 1.51 s #5 Branchy requested / 1.53 s #4 Sounds cancelled / 1.53 s #5 Branchy cancelled / 1.53 s #6 Rest requested / 1.53 s #6 Rest started / 1.75 s #6 Rest completed / 2.21 s #7 ExitMinus2 requested / 2.21 s #7 ExitMinus2 started / 2.21 s #8 Hold requested / 2.31 s #7 ExitMinus2 completed / 2.31 s #8 Hold started / 2.51 s #8 Hold completed / 2.81 s #9 Rest requested / 2.81 s #9 state IDLINGLEVEL1 → Rest / 2.81 s #9 Rest started / 3.03 s #9 Rest completed / 3.11 s #10 Rest requested / 3.11 s #10 state SPEAKING → Rest / 3.11 s #10 Rest started / 3.33 s #10 Rest completed / 3.42 s #11 Hold requested / 3.42 s #11 state SHOWING → Hold / 3.42 s #11 Hold started / 3.62 s #11 Hold completed
+    audio Effect request #4 at 1425 ms; catch-up 0 ms. 
+    sink stop at=4025
+    sink stop at=4025
+  mouth
+    frame 0 reason= poses=Closed:y,Wide1:y,Wide2:y,Wide3:y,Wide4:y,Medium:y,Narrow:y
+      Closed img=24x20:4E50DDAD554513F7 Showing mouth pose Closed on frame 1.
+      Wide1 img=24x20:1BF936E1108FBBD0 Showing mouth pose Wide1 on frame 1.
+      Wide2 img=24x20:D29DD5A83C11AB76 Showing mouth pose Wide2 on frame 1.
+      Wide3 img=24x20:9227A9A856242DFA Showing mouth pose Wide3 on frame 1.
+      Wide4 img=24x20:CB730FE648E08047 Showing mouth pose Wide4 on frame 1.
+      Medium img=24x20:BBCA803FAF22A8C1 Showing mouth pose Medium on frame 1.
+      Narrow img=24x20:C207359D54642427 Showing mouth pose Narrow on frame 1.
+      cleared img=24x20:6303A696B1235DA4
+    frame 1 reason= poses=Closed:y,Wide1:y,Wide2:y,Wide3:n,Wide4:n,Medium:n,Narrow:n
+      Closed img=24x20:FBCFC7045DDB47DD Showing mouth pose Closed on frame 2.
+      Wide1 img=24x20:D8BEEEA6E3B4F7D2 Showing mouth pose Wide1 on frame 2.
+      Wide2 img=24x20:91C58E5BEB57504A Showing mouth pose Wide2 on frame 2.
+      cleared img=24x20:91C58E5BEB57504A
+    frame 2 reason=Frame 3's mouth overlays use features the preview cannot show. poses=Closed:n,Wide1:n,Wide2:n,Wide3:n,Wide4:n,Medium:n,Narrow:n
+      cleared img=24x20:CA042E08DD6683E7
+    frame 3 reason=Frame 4 has no image layer; mouth poses need a frame with at least one. poses=Closed:n,Wide1:n,Wide2:n,Wide3:n,Wide4:n,Medium:n,Narrow:n
+      cleared img=24x20:CA042E08DD6683E7
+# editable project
+  sequential Layers canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 / 431 ms · Stopped | Ready — press Play.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 / 431 ms · Playing | Playing sequential preview.
+    5 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 5 / 431 ms · Playing | Playing sequential preview.
+    10 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 10 / 431 ms · Playing | Playing sequential preview.
+    15 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 15 / 431 ms · Playing | Playing sequential preview.
+    20 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 20 / 431 ms · Playing | Playing sequential preview.
+    25 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 25 / 431 ms · Playing | Playing sequential preview.
+    30 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 30 / 431 ms · Playing | Playing sequential preview.
+    35 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 35 / 431 ms · Playing | Playing sequential preview.
+    40 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 40 / 431 ms · Playing | Playing sequential preview.
+    45 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 45 / 431 ms · Playing | Playing sequential preview.
+    50 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 50 / 431 ms · Playing | Playing sequential preview.
+    55 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 55 / 431 ms · Playing | Playing sequential preview.
+    60 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 60 / 431 ms · Playing | Playing sequential preview.
+    65 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 65 / 431 ms · Playing | Playing sequential preview.
+    70 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 70 / 431 ms · Playing | Playing sequential preview.
+    75 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 75 / 431 ms · Playing | Playing sequential preview.
+    80 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 80 / 431 ms · Playing | Playing sequential preview.
+    85 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 85 / 431 ms · Playing | Playing sequential preview.
+    90 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 90 / 431 ms · Playing | Playing sequential preview.
+    95 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 95 / 431 ms · Playing | Playing sequential preview.
+    100 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 100 / 431 ms · Playing | Playing sequential preview.
+    105 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 105 / 431 ms · Playing | Playing sequential preview.
+    110 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 110 / 431 ms · Playing | Playing sequential preview.
+    115 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 115 / 431 ms · Playing | Playing sequential preview.
+    120 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 120 / 431 ms · Playing | Playing sequential preview.
+    125 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 125 / 431 ms · Playing | Playing sequential preview.
+    130 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 130 / 431 ms · Playing | Playing sequential preview.
+    135 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 135 / 431 ms · Playing | Playing sequential preview.
+    140 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 140 / 431 ms · Playing | Playing sequential preview.
+    145 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 145 / 431 ms · Playing | Playing sequential preview.
+    150 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 150 / 431 ms · Playing | Playing sequential preview.
+    155 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 155 / 431 ms · Playing | Playing sequential preview.
+    160 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 160 / 431 ms · Playing | Playing sequential preview.
+    165 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 165 / 431 ms · Playing | Playing sequential preview.
+    170 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 170 / 431 ms · Playing | Playing sequential preview.
+    175 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 175 / 431 ms · Playing | Playing sequential preview.
+    180 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 180 / 431 ms · Playing | Playing sequential preview.
+    185 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 185 / 431 ms · Playing | Playing sequential preview.
+    190 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 190 / 431 ms · Playing | Playing sequential preview.
+    195 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 2 / 6 · 195 / 431 ms · Playing | Playing sequential preview.
+    200 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 200 / 431 ms · Playing | Playing sequential preview.
+    205 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 205 / 431 ms · Playing | Playing sequential preview.
+    210 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 210 / 431 ms · Playing | Playing sequential preview.
+    215 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 215 / 431 ms · Playing | Playing sequential preview.
+    220 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 220 / 431 ms · Playing | Playing sequential preview.
+    225 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 225 / 431 ms · Playing | Playing sequential preview.
+    230 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 230 / 431 ms · Playing | Playing sequential preview.
+    235 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 235 / 431 ms · Playing | Playing sequential preview.
+    240 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 240 / 431 ms · Playing | Playing sequential preview.
+    245 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 245 / 431 ms · Playing | Playing sequential preview.
+    250 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 250 / 431 ms · Playing | Playing sequential preview.
+    255 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 255 / 431 ms · Playing | Playing sequential preview.
+    260 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 260 / 431 ms · Playing | Playing sequential preview.
+    265 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 265 / 431 ms · Playing | Playing sequential preview.
+    270 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 270 / 431 ms · Playing | Playing sequential preview.
+    275 img=24x20:6721A2858132653C pos=Layers · Frame 3 / 6 · 275 / 431 ms · Playing | Playing sequential preview.
+    280 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 280 / 431 ms · Playing | Playing sequential preview.
+    285 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 285 / 431 ms · Playing | Playing sequential preview.
+    290 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 290 / 431 ms · Playing | Playing sequential preview.
+    295 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 295 / 431 ms · Playing | Playing sequential preview.
+    300 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 300 / 431 ms · Playing | Playing sequential preview.
+    305 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 305 / 431 ms · Playing | Playing sequential preview.
+    310 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 310 / 431 ms · Playing | Playing sequential preview.
+    315 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 315 / 431 ms · Playing | Playing sequential preview.
+    320 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 320 / 431 ms · Playing | Playing sequential preview.
+    325 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 325 / 431 ms · Playing | Playing sequential preview.
+    330 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 330 / 431 ms · Playing | Playing sequential preview.
+    335 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 335 / 431 ms · Playing | Playing sequential preview.
+    340 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 340 / 431 ms · Playing | Playing sequential preview.
+    345 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 345 / 431 ms · Playing | Playing sequential preview.
+    350 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 350 / 431 ms · Playing | Playing sequential preview.
+    355 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 355 / 431 ms · Playing | Playing sequential preview.
+    360 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 360 / 431 ms · Playing | Playing sequential preview.
+    365 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 365 / 431 ms · Playing | Playing sequential preview.
+    370 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 370 / 431 ms · Playing | Playing sequential preview.
+    375 img=24x20:A1F47694E7A4677D pos=Layers · Frame 4 / 6 · 375 / 431 ms · Playing | Playing sequential preview.
+    380 img=24x20:61F0CF2607BBC3CA pos=Layers · Frame 5 / 6 · 380 / 431 ms · Playing | Playing sequential preview.
+    385 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 385 / 431 ms · Playing | Playing sequential preview.
+    390 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 390 / 431 ms · Playing | Playing sequential preview.
+    395 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 395 / 431 ms · Playing | Playing sequential preview.
+    400 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 400 / 431 ms · Playing | Playing sequential preview.
+    405 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 405 / 431 ms · Playing | Playing sequential preview.
+    410 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 410 / 431 ms · Playing | Playing sequential preview.
+    415 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 415 / 431 ms · Playing | Playing sequential preview.
+    420 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 420 / 431 ms · Playing | Playing sequential preview.
+    425 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 425 / 431 ms · Playing | Playing sequential preview.
+    430 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 430 / 431 ms · Playing | Playing sequential preview.
+    435 img=24x20:2F66BC9A5F61BAC4 pos=Layers · Frame 6 / 6 · 431 / 431 ms · Ended | End of sequential preview.
+  sequential Branchy canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 / 180 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 / 180 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 5 / 180 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 10 / 180 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 15 / 180 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 20 / 180 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 25 / 180 ms · Playing | Playing sequential preview.
+    30 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 30 / 180 ms · Playing | Playing sequential preview.
+    35 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 35 / 180 ms · Playing | Playing sequential preview.
+    40 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 40 / 180 ms · Playing | Playing sequential preview.
+    45 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 45 / 180 ms · Playing | Playing sequential preview.
+    50 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 50 / 180 ms · Playing | Playing sequential preview.
+    55 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 55 / 180 ms · Playing | Playing sequential preview.
+    60 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 60 / 180 ms · Playing | Playing sequential preview.
+    65 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 65 / 180 ms · Playing | Playing sequential preview.
+    70 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 70 / 180 ms · Playing | Playing sequential preview.
+    75 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 75 / 180 ms · Playing | Playing sequential preview.
+    80 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 80 / 180 ms · Playing | Playing sequential preview.
+    85 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 85 / 180 ms · Playing | Playing sequential preview.
+    90 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 90 / 180 ms · Playing | Playing sequential preview.
+    95 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 95 / 180 ms · Playing | Playing sequential preview.
+    100 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 100 / 180 ms · Playing | Playing sequential preview.
+    105 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 105 / 180 ms · Playing | Playing sequential preview.
+    110 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 110 / 180 ms · Playing | Playing sequential preview.
+    115 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 115 / 180 ms · Playing | Playing sequential preview.
+    120 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 120 / 180 ms · Playing | Playing sequential preview.
+    125 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 125 / 180 ms · Playing | Playing sequential preview.
+    130 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 130 / 180 ms · Playing | Playing sequential preview.
+    135 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 135 / 180 ms · Playing | Playing sequential preview.
+    140 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 140 / 180 ms · Playing | Playing sequential preview.
+    145 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 145 / 180 ms · Playing | Playing sequential preview.
+    150 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 150 / 180 ms · Playing | Playing sequential preview.
+    155 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 155 / 180 ms · Playing | Playing sequential preview.
+    160 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 160 / 180 ms · Playing | Playing sequential preview.
+    165 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 165 / 180 ms · Playing | Playing sequential preview.
+    170 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 170 / 180 ms · Playing | Playing sequential preview.
+    175 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 175 / 180 ms · Playing | Playing sequential preview.
+    180 img=24x20:4D5DC33C82A04F58 pos=Branchy · Frame 4 / 4 · 180 / 180 ms · Ended | End of sequential preview.
+  sequential ExitMinus2 canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 / 151 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 / 151 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 5 / 151 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 10 / 151 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 15 / 151 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 20 / 151 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 25 / 151 ms · Playing | Playing sequential preview.
+    30 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 30 / 151 ms · Playing | Playing sequential preview.
+    35 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 35 / 151 ms · Playing | Playing sequential preview.
+    40 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 40 / 151 ms · Playing | Playing sequential preview.
+    45 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 45 / 151 ms · Playing | Playing sequential preview.
+    50 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 2 / 4 · 50 / 151 ms · Playing | Playing sequential preview.
+    55 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 55 / 151 ms · Playing | Playing sequential preview.
+    60 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 60 / 151 ms · Playing | Playing sequential preview.
+    65 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 65 / 151 ms · Playing | Playing sequential preview.
+    70 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 70 / 151 ms · Playing | Playing sequential preview.
+    75 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 75 / 151 ms · Playing | Playing sequential preview.
+    80 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 80 / 151 ms · Playing | Playing sequential preview.
+    85 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 85 / 151 ms · Playing | Playing sequential preview.
+    90 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 90 / 151 ms · Playing | Playing sequential preview.
+    95 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 95 / 151 ms · Playing | Playing sequential preview.
+    100 img=24x20:30B294016B6663D7 pos=ExitMinus2 · Frame 3 / 4 · 100 / 151 ms · Playing | Playing sequential preview.
+    105 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 105 / 151 ms · Playing | Playing sequential preview.
+    110 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 110 / 151 ms · Playing | Playing sequential preview.
+    115 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 115 / 151 ms · Playing | Playing sequential preview.
+    120 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 120 / 151 ms · Playing | Playing sequential preview.
+    125 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 125 / 151 ms · Playing | Playing sequential preview.
+    130 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 130 / 151 ms · Playing | Playing sequential preview.
+    135 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 135 / 151 ms · Playing | Playing sequential preview.
+    140 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 140 / 151 ms · Playing | Playing sequential preview.
+    145 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 145 / 151 ms · Playing | Playing sequential preview.
+    150 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 150 / 151 ms · Playing | Playing sequential preview.
+    155 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 151 / 151 ms · Ended | End of sequential preview.
+  sequential NamedReturn canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 / 80 ms · Stopped | Ready — press Play.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 / 80 ms · Playing | Playing sequential preview.
+    5 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 5 / 80 ms · Playing | Playing sequential preview.
+    10 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 10 / 80 ms · Playing | Playing sequential preview.
+    15 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 15 / 80 ms · Playing | Playing sequential preview.
+    20 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 20 / 80 ms · Playing | Playing sequential preview.
+    25 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 25 / 80 ms · Playing | Playing sequential preview.
+    30 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 30 / 80 ms · Playing | Playing sequential preview.
+    35 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 35 / 80 ms · Playing | Playing sequential preview.
+    40 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 40 / 80 ms · Playing | Playing sequential preview.
+    45 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 45 / 80 ms · Playing | Playing sequential preview.
+    50 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 50 / 80 ms · Playing | Playing sequential preview.
+    55 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 55 / 80 ms · Playing | Playing sequential preview.
+    60 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 60 / 80 ms · Playing | Playing sequential preview.
+    65 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 65 / 80 ms · Playing | Playing sequential preview.
+    70 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 70 / 80 ms · Playing | Playing sequential preview.
+    75 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 75 / 80 ms · Playing | Playing sequential preview.
+    80 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 80 / 80 ms · Ended | End of sequential preview.
+  sequential Rest canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 / 220 ms · Stopped | Ready — press Play.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 / 220 ms · Playing | Playing sequential preview.
+    5 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 5 / 220 ms · Playing | Playing sequential preview.
+    10 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 10 / 220 ms · Playing | Playing sequential preview.
+    15 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 15 / 220 ms · Playing | Playing sequential preview.
+    20 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 20 / 220 ms · Playing | Playing sequential preview.
+    25 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 25 / 220 ms · Playing | Playing sequential preview.
+    30 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 30 / 220 ms · Playing | Playing sequential preview.
+    35 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 35 / 220 ms · Playing | Playing sequential preview.
+    40 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 40 / 220 ms · Playing | Playing sequential preview.
+    45 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 45 / 220 ms · Playing | Playing sequential preview.
+    50 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 50 / 220 ms · Playing | Playing sequential preview.
+    55 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 55 / 220 ms · Playing | Playing sequential preview.
+    60 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 60 / 220 ms · Playing | Playing sequential preview.
+    65 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 65 / 220 ms · Playing | Playing sequential preview.
+    70 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 70 / 220 ms · Playing | Playing sequential preview.
+    75 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 75 / 220 ms · Playing | Playing sequential preview.
+    80 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 80 / 220 ms · Playing | Playing sequential preview.
+    85 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 85 / 220 ms · Playing | Playing sequential preview.
+    90 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 90 / 220 ms · Playing | Playing sequential preview.
+    95 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 95 / 220 ms · Playing | Playing sequential preview.
+    100 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 100 / 220 ms · Playing | Playing sequential preview.
+    105 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 105 / 220 ms · Playing | Playing sequential preview.
+    110 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 110 / 220 ms · Playing | Playing sequential preview.
+    115 img=24x20:91C58E5BEB57504A pos=Rest · Frame 2 / 4 · 115 / 220 ms · Playing | Playing sequential preview.
+    120 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 120 / 220 ms · Playing | Playing sequential preview.
+    125 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 125 / 220 ms · Playing | Playing sequential preview.
+    130 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 130 / 220 ms · Playing | Playing sequential preview.
+    135 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 135 / 220 ms · Playing | Playing sequential preview.
+    140 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 140 / 220 ms · Playing | Playing sequential preview.
+    145 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 145 / 220 ms · Playing | Playing sequential preview.
+    150 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 150 / 220 ms · Playing | Playing sequential preview.
+    155 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 155 / 220 ms · Playing | Playing sequential preview.
+    160 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 160 / 220 ms · Playing | Playing sequential preview.
+    165 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 165 / 220 ms · Playing | Playing sequential preview.
+    170 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 170 / 220 ms · Playing | Playing sequential preview.
+    175 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 3 / 4 · 175 / 220 ms · Playing | Playing sequential preview.
+    180 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 180 / 220 ms · Playing | Playing sequential preview.
+    185 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 185 / 220 ms · Playing | Playing sequential preview.
+    190 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 190 / 220 ms · Playing | Playing sequential preview.
+    195 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 195 / 220 ms · Playing | Playing sequential preview.
+    200 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 200 / 220 ms · Playing | Playing sequential preview.
+    205 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 205 / 220 ms · Playing | Playing sequential preview.
+    210 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 210 / 220 ms · Playing | Playing sequential preview.
+    215 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 215 / 220 ms · Playing | Playing sequential preview.
+    220 img=24x20:CA042E08DD6683E7 pos=Rest · Frame 4 / 4 · 220 / 220 ms · Ended | End of sequential preview.
+  sequential Sounds canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 / 400 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 / 400 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 5 / 400 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 10 / 400 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 15 / 400 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 20 / 400 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 25 / 400 ms · Playing | Playing sequential preview.
+    30 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 30 / 400 ms · Playing | Playing sequential preview.
+    35 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 35 / 400 ms · Playing | Playing sequential preview.
+    40 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 40 / 400 ms · Playing | Playing sequential preview.
+    45 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 45 / 400 ms · Playing | Playing sequential preview.
+    50 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 50 / 400 ms · Playing | Playing sequential preview.
+    55 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 55 / 400 ms · Playing | Playing sequential preview.
+    60 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 60 / 400 ms · Playing | Playing sequential preview.
+    65 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 65 / 400 ms · Playing | Playing sequential preview.
+    70 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 70 / 400 ms · Playing | Playing sequential preview.
+    75 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 75 / 400 ms · Playing | Playing sequential preview.
+    80 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 80 / 400 ms · Playing | Playing sequential preview.
+    85 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 85 / 400 ms · Playing | Playing sequential preview.
+    90 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 90 / 400 ms · Playing | Playing sequential preview.
+    95 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 95 / 400 ms · Playing | Playing sequential preview.
+    100 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 100 / 400 ms · Playing | Playing sequential preview.
+    105 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 105 / 400 ms · Playing | Playing sequential preview.
+    110 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 110 / 400 ms · Playing | Playing sequential preview.
+    115 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 115 / 400 ms · Playing | Playing sequential preview.
+    120 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 120 / 400 ms · Playing | Playing sequential preview.
+    125 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 125 / 400 ms · Playing | Playing sequential preview.
+    130 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 130 / 400 ms · Playing | Playing sequential preview.
+    135 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 135 / 400 ms · Playing | Playing sequential preview.
+    140 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 140 / 400 ms · Playing | Playing sequential preview.
+    145 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 145 / 400 ms · Playing | Playing sequential preview.
+    150 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 150 / 400 ms · Playing | Playing sequential preview.
+    155 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 155 / 400 ms · Playing | Playing sequential preview.
+    160 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 160 / 400 ms · Playing | Playing sequential preview.
+    165 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 165 / 400 ms · Playing | Playing sequential preview.
+    170 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 170 / 400 ms · Playing | Playing sequential preview.
+    175 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 175 / 400 ms · Playing | Playing sequential preview.
+    180 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 180 / 400 ms · Playing | Playing sequential preview.
+    185 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 185 / 400 ms · Playing | Playing sequential preview.
+    190 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 190 / 400 ms · Playing | Playing sequential preview.
+    195 img=24x20:30B294016B6663D7 pos=Sounds · Frame 2 / 4 · 195 / 400 ms · Playing | Playing sequential preview.
+    200 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 200 / 400 ms · Playing | Playing sequential preview.
+    205 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 205 / 400 ms · Playing | Playing sequential preview.
+    210 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 210 / 400 ms · Playing | Playing sequential preview.
+    215 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 215 / 400 ms · Playing | Playing sequential preview.
+    220 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 220 / 400 ms · Playing | Playing sequential preview.
+    225 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 225 / 400 ms · Playing | Playing sequential preview.
+    230 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 230 / 400 ms · Playing | Playing sequential preview.
+    235 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 235 / 400 ms · Playing | Playing sequential preview.
+    240 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 240 / 400 ms · Playing | Playing sequential preview.
+    245 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 245 / 400 ms · Playing | Playing sequential preview.
+    250 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 250 / 400 ms · Playing | Playing sequential preview.
+    255 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 255 / 400 ms · Playing | Playing sequential preview.
+    260 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 260 / 400 ms · Playing | Playing sequential preview.
+    265 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 265 / 400 ms · Playing | Playing sequential preview.
+    270 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 270 / 400 ms · Playing | Playing sequential preview.
+    275 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 275 / 400 ms · Playing | Playing sequential preview.
+    280 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 280 / 400 ms · Playing | Playing sequential preview.
+    285 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 285 / 400 ms · Playing | Playing sequential preview.
+    290 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 290 / 400 ms · Playing | Playing sequential preview.
+    295 img=24x20:21256C533370060C pos=Sounds · Frame 3 / 4 · 295 / 400 ms · Playing | Playing sequential preview.
+    300 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 300 / 400 ms · Playing | Playing sequential preview.
+    305 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 305 / 400 ms · Playing | Playing sequential preview.
+    310 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 310 / 400 ms · Playing | Playing sequential preview.
+    315 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 315 / 400 ms · Playing | Playing sequential preview.
+    320 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 320 / 400 ms · Playing | Playing sequential preview.
+    325 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 325 / 400 ms · Playing | Playing sequential preview.
+    330 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 330 / 400 ms · Playing | Playing sequential preview.
+    335 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 335 / 400 ms · Playing | Playing sequential preview.
+    340 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 340 / 400 ms · Playing | Playing sequential preview.
+    345 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 345 / 400 ms · Playing | Playing sequential preview.
+    350 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 350 / 400 ms · Playing | Playing sequential preview.
+    355 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 355 / 400 ms · Playing | Playing sequential preview.
+    360 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 360 / 400 ms · Playing | Playing sequential preview.
+    365 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 365 / 400 ms · Playing | Playing sequential preview.
+    370 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 370 / 400 ms · Playing | Playing sequential preview.
+    375 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 375 / 400 ms · Playing | Playing sequential preview.
+    380 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 380 / 400 ms · Playing | Playing sequential preview.
+    385 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 385 / 400 ms · Playing | Playing sequential preview.
+    390 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 390 / 400 ms · Playing | Playing sequential preview.
+    395 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 395 / 400 ms · Playing | Playing sequential preview.
+    400 img=24x20:4D5DC33C82A04F58 pos=Sounds · Frame 4 / 4 · 400 / 400 ms · Ended | End of sequential preview.
+  sequential Hold canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 / 201 ms · Stopped | Ready — press Play.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 / 201 ms · Playing | Playing sequential preview.
+    5 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 5 / 201 ms · Playing | Playing sequential preview.
+    10 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 10 / 201 ms · Playing | Playing sequential preview.
+    15 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 15 / 201 ms · Playing | Playing sequential preview.
+    20 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 20 / 201 ms · Playing | Playing sequential preview.
+    25 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 25 / 201 ms · Playing | Playing sequential preview.
+    30 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 30 / 201 ms · Playing | Playing sequential preview.
+    35 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 35 / 201 ms · Playing | Playing sequential preview.
+    40 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 40 / 201 ms · Playing | Playing sequential preview.
+    45 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 45 / 201 ms · Playing | Playing sequential preview.
+    50 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 50 / 201 ms · Playing | Playing sequential preview.
+    55 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 55 / 201 ms · Playing | Playing sequential preview.
+    60 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 60 / 201 ms · Playing | Playing sequential preview.
+    65 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 65 / 201 ms · Playing | Playing sequential preview.
+    70 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 70 / 201 ms · Playing | Playing sequential preview.
+    75 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 75 / 201 ms · Playing | Playing sequential preview.
+    80 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 80 / 201 ms · Playing | Playing sequential preview.
+    85 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 85 / 201 ms · Playing | Playing sequential preview.
+    90 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 90 / 201 ms · Playing | Playing sequential preview.
+    95 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 2 / 5 · 95 / 201 ms · Playing | Playing sequential preview.
+    100 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 100 / 201 ms · Playing | Playing sequential preview.
+    105 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 105 / 201 ms · Playing | Playing sequential preview.
+    110 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 110 / 201 ms · Playing | Playing sequential preview.
+    115 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 115 / 201 ms · Playing | Playing sequential preview.
+    120 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 120 / 201 ms · Playing | Playing sequential preview.
+    125 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 125 / 201 ms · Playing | Playing sequential preview.
+    130 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 130 / 201 ms · Playing | Playing sequential preview.
+    135 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 135 / 201 ms · Playing | Playing sequential preview.
+    140 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 140 / 201 ms · Playing | Playing sequential preview.
+    145 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 3 / 5 · 145 / 201 ms · Playing | Playing sequential preview.
+    150 img=24x20:8993AFC634AECCB9 pos=Hold · Frame 4 / 5 · 150 / 201 ms · Playing | Playing sequential preview.
+    155 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 155 / 201 ms · Playing | Playing sequential preview.
+    160 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 160 / 201 ms · Playing | Playing sequential preview.
+    165 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 165 / 201 ms · Playing | Playing sequential preview.
+    170 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 170 / 201 ms · Playing | Playing sequential preview.
+    175 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 175 / 201 ms · Playing | Playing sequential preview.
+    180 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 180 / 201 ms · Playing | Playing sequential preview.
+    185 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 185 / 201 ms · Playing | Playing sequential preview.
+    190 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 190 / 201 ms · Playing | Playing sequential preview.
+    195 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 195 / 201 ms · Playing | Playing sequential preview.
+    200 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 200 / 201 ms · Playing | Playing sequential preview.
+    205 img=24x20:61F0CF2607BBC3CA pos=Hold · Frame 5 / 5 · 201 / 201 ms · Ended | End of sequential preview.
+  sequential Looping canPreview=True features=Partial sequential preview: branches, returns, states, audio and mouth overlays are not executed.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 / 60 ms · Stopped | Ready — press Play.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 / 60 ms · Playing | Playing sequential preview.
+    5 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 5 / 60 ms · Playing | Playing sequential preview.
+    10 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 10 / 60 ms · Playing | Playing sequential preview.
+    15 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 15 / 60 ms · Playing | Playing sequential preview.
+    20 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 20 / 60 ms · Playing | Playing sequential preview.
+    25 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 25 / 60 ms · Playing | Playing sequential preview.
+    30 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 30 / 60 ms · Playing | Playing sequential preview.
+    35 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 35 / 60 ms · Playing | Playing sequential preview.
+    40 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 40 / 60 ms · Playing | Playing sequential preview.
+    45 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 45 / 60 ms · Playing | Playing sequential preview.
+    50 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 50 / 60 ms · Playing | Playing sequential preview.
+    55 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 55 / 60 ms · Playing | Playing sequential preview.
+    60 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 60 / 60 ms · Ended | End of sequential preview.
+  branch Layers canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 100 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Branchy canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:61F0CF2607BBC3CA pos=Branchy · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 2; the next step follows its exit route.
+    45 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:2DD771435555D7D7 pos=Branchy · Frame 2 / 4 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 100 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    105 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 105 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    110 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 110 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    115 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 115 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    120 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 120 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    125 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 125 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    130 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 130 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    135 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 135 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    140 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 140 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    145 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 145 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    150 img=24x20:4EE7B767B5449940 pos=Branchy · Frame 3 / 4 · 150 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch ExitMinus2 canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:61F0CF2607BBC3CA pos=ExitMinus2 · Frame 1 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:0DFCA5B870AF6F73 pos=ExitMinus2 · Frame 4 / 4 · 100 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch NamedReturn canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:91C58E5BEB57504A pos=NamedReturn · Frame 1 / 2 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 2; the next step follows its exit route.
+    45 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:F6736E32050C66C0 pos=NamedReturn · Frame 2 / 2 · 80 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Rest canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:6303A696B1235DA4 pos=Rest · Frame 1 / 4 · 60 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Sounds canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 60 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    65 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 65 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    70 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 70 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    75 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 75 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    80 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 80 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    85 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 85 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    90 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 90 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    95 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 95 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    100 img=24x20:61F0CF2607BBC3CA pos=Sounds · Frame 1 / 4 · 100 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Hold canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 1; the next step follows its exit route.
+    45 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:155E437B946AC82A pos=Hold · Frame 1 / 5 · 50 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  branch Looping canPreview=True features=Branch/exit diagnostic · seed 0 · exact zero durations · bounded loops. Exit is explicit; selection cancels immediately. Named returns, automatic transitions, states, audio and mouth overlays are unsupported. Loop/Next apply to sequential preview only.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 ms · Stopped · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    0 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 0 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    5 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 5 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    10 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 10 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    15 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 15 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    20 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 20 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    25 img=24x20:61F0CF2607BBC3CA pos=Looping · Frame 1 / 2 · 25 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    30 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 30 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    35 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 35 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    40 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 40 ms · Playing · None | Branch/exit diagnostic (seed 0) · normal branching · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    45 exit Exit requested at frame 2; the next step follows its exit route.
+    45 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 45 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    50 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 50 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    55 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 55 ms · Playing · None | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+    60 img=24x20:21256C533370060C pos=Looping · Frame 2 / 2 · 60 ms · Ended · Completed | Branch/exit diagnostic (seed 0) · exit requested · limits 1,024/update, 100,000 total. Not verified native fidelity.
+  requests
+    0 request Layers: #1 queued  · #1 started  · #1 transition animation · #1 frame animation | 
+    0 request Branchy: #2 queued  | 
+    0 request NamedReturn: #3 queued  | 
+    0 img=24x20:4A62ADA3F444FFC4 pos=Requests · #1 · Layers · source frame 1 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    100 img=null pos=Requests · #1 · Layers · source frame 2 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    200 img=24x20:6721A2858132653C pos=Requests · #1 · Layers · source frame 3 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    280 img=24x20:A1F47694E7A4677D pos=Requests · #1 · Layers · source frame 4 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    380 img=24x20:2F66BC9A5F61BAC4 pos=Requests · #1 · Layers · source frame 6 · queued 2 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    430 img=24x20:61F0CF2607BBC3CA pos=Requests · #2 · Branchy · source frame 1 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    470 img=24x20:2DD771435555D7D7 pos=Requests · #2 · Branchy · source frame 2 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    530 img=24x20:4EE7B767B5449940 pos=Requests · #2 · Branchy · source frame 3 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    580 img=24x20:4D5DC33C82A04F58 pos=Requests · #2 · Branchy · source frame 4 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    610 img=24x20:91C58E5BEB57504A pos=Requests · #3 · NamedReturn · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    650 img=24x20:F6736E32050C66C0 pos=Requests · #3 · NamedReturn · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    690 img=24x20:F6736E32050C66C0 pos=Requests · #0 · NamedReturn · source frame 2 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    905 request Sounds: #4 queued  · #4 started  · #4 transition named-return · #4 frame return | 
+    905 img=24x20:6303A696B1235DA4 pos=Requests · #4 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    965 img=24x20:91C58E5BEB57504A pos=Requests · #4 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1025 img=24x20:CA042E08DD6683E7 pos=Requests · #4 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1085 img=null pos=Requests · #4 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1125
+    sink play PCM 150ms offset=0 at=1125
+    1125 img=24x20:61F0CF2607BBC3CA pos=Requests · #4 · Sounds · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1225
+    sink play Microsoft ADPCM 200ms offset=0 at=1225
+    1225 img=24x20:30B294016B6663D7 pos=Requests · #4 · Sounds · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1325
+    sink play IMA ADPCM 135ms offset=0 at=1325
+    1325 img=24x20:21256C533370060C pos=Requests · #4 · Sounds · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1425
+    sink play PCM 150ms offset=0 at=1425
+    1425 img=24x20:4D5DC33C82A04F58 pos=Requests · #4 · Sounds · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1505 request Branchy: #5 queued  | 
+    1525 img=24x20:4D5DC33C82A04F58 pos=Requests · #4 · Sounds · source frame 4 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    sink stop at=1530
+    1530 interrupt Rest: #4 cancelled  · #5 cancelled  · #6 queued  · #6 started  · #6 transition animation · #6 frame animation | 
+    1530 img=24x20:6303A696B1235DA4 pos=Requests · #6 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1590 img=24x20:91C58E5BEB57504A pos=Requests · #6 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1650 img=24x20:CA042E08DD6683E7 pos=Requests · #6 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1710 img=null pos=Requests · #6 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    1750 img=null pos=Requests · #0 · Rest · source frame 4 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2205 request ExitMinus2: #7 queued  · #7 started  · #7 transition animation · #7 frame animation | 
+    2205 request Hold: #8 queued  | 
+    2205 img=24x20:61F0CF2607BBC3CA pos=Requests · #7 · ExitMinus2 · source frame 1 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2255 img=24x20:0DFCA5B870AF6F73 pos=Requests · #7 · ExitMinus2 · source frame 4 · queued 1 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2305 img=null pos=Requests · #8 · Hold · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2355 img=24x20:8993AFC634AECCB9 pos=Requests · #8 · Hold · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2405 img=null pos=Requests · #8 · Hold · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2455 img=24x20:61F0CF2607BBC3CA pos=Requests · #8 · Hold · source frame 5 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2505 img=24x20:61F0CF2607BBC3CA pos=Requests · #0 · Hold · source frame 5 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    live=
+    state IDLINGLEVEL1: Plays Rest canPlay=True
+    2805 IDLINGLEVEL1 → Rest · Running | 
+    2805 img=24x20:6303A696B1235DA4 pos=Requests · #9 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2865 img=24x20:91C58E5BEB57504A pos=Requests · #9 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2925 img=24x20:CA042E08DD6683E7 pos=Requests · #9 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    2985 img=null pos=Requests · #9 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3025 img=null pos=Requests · #0 · Rest · source frame 4 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    state SPEAKING: Plays Rest · mapped: Rest, Layers · Ignored invalid references: Missing canPlay=True
+    3110 SPEAKING → Rest · Running | 
+    3110 img=24x20:6303A696B1235DA4 pos=Requests · #10 · Rest · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3170 img=24x20:91C58E5BEB57504A pos=Requests · #10 · Rest · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3230 img=24x20:CA042E08DD6683E7 pos=Requests · #10 · Rest · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3290 img=null pos=Requests · #10 · Rest · source frame 4 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3330 img=null pos=Requests · #0 · Rest · source frame 4 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    state SHOWING: Plays Hold canPlay=True
+    3415 SHOWING → Hold · Running | 
+    3415 img=null pos=Requests · #11 · Hold · source frame 1 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3465 img=24x20:8993AFC634AECCB9 pos=Requests · #11 · Hold · source frame 2 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3515 img=null pos=Requests · #11 · Hold · source frame 3 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3565 img=24x20:61F0CF2607BBC3CA pos=Requests · #11 · Hold · source frame 5 · queued 0 · Playing | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    3615 img=24x20:61F0CF2607BBC3CA pos=Requests · #0 · Hold · source frame 5 · queued 0 · Idle | Request scheduler: immediate exit on interruption; returns before the next request. Stop cancels all. Raw export uses the left selection.
+    state GESTURINGDOWN: State has no usable animation references. canPlay=True
+    3720 Cannot play state GESTURINGDOWN: State has no usable animation references. | Cannot play state GESTURINGDOWN: State has no usable animation references.
+    sink stop at=4025
+    4025 img=24x20:4A62ADA3F444FFC4 pos=Layers · Frame 1 / 6 · 0 / 431 ms · Stopped | Ready — press Play.
+    history 0.00 s #1 Layers requested / 0.00 s #1 Layers started / 0.00 s #2 Branchy requested / 0.00 s #3 NamedReturn requested / 0.43 s #1 Layers completed / 0.43 s #2 Branchy started / 0.61 s #2 Branchy completed / 0.61 s #3 NamedReturn started / 0.69 s #3 NamedReturn completed / 0.91 s #4 Sounds requested / 0.91 s #4 Sounds started / 0.91 s #4 return animation Rest / 1.51 s #5 Branchy requested / 1.53 s #4 Sounds cancelled / 1.53 s #5 Branchy cancelled / 1.53 s #6 Rest requested / 1.53 s #6 Rest started / 1.75 s #6 Rest completed / 2.21 s #7 ExitMinus2 requested / 2.21 s #7 ExitMinus2 started / 2.21 s #8 Hold requested / 2.31 s #7 ExitMinus2 completed / 2.31 s #8 Hold started / 2.51 s #8 Hold completed / 2.81 s #9 Rest requested / 2.81 s #9 state IDLINGLEVEL1 → Rest / 2.81 s #9 Rest started / 3.03 s #9 Rest completed / 3.11 s #10 Rest requested / 3.11 s #10 state SPEAKING → Rest / 3.11 s #10 Rest started / 3.33 s #10 Rest completed / 3.42 s #11 Hold requested / 3.42 s #11 state SHOWING → Hold / 3.42 s #11 Hold started / 3.62 s #11 Hold completed
+    audio Effect request #4 at 1425 ms; catch-up 0 ms. 
+    sink stop at=4025
+    sink stop at=4025
+  mouth
+    frame 0 reason= poses=Closed:y,Wide1:y,Wide2:y,Wide3:y,Wide4:y,Medium:y,Narrow:y
+      Closed img=24x20:4E50DDAD554513F7 Showing mouth pose Closed on frame 1.
+      Wide1 img=24x20:1BF936E1108FBBD0 Showing mouth pose Wide1 on frame 1.
+      Wide2 img=24x20:D29DD5A83C11AB76 Showing mouth pose Wide2 on frame 1.
+      Wide3 img=24x20:9227A9A856242DFA Showing mouth pose Wide3 on frame 1.
+      Wide4 img=24x20:CB730FE648E08047 Showing mouth pose Wide4 on frame 1.
+      Medium img=24x20:BBCA803FAF22A8C1 Showing mouth pose Medium on frame 1.
+      Narrow img=24x20:C207359D54642427 Showing mouth pose Narrow on frame 1.
+      cleared img=24x20:6303A696B1235DA4
+    frame 1 reason= poses=Closed:y,Wide1:y,Wide2:y,Wide3:n,Wide4:n,Medium:n,Narrow:n
+      Closed img=24x20:FBCFC7045DDB47DD Showing mouth pose Closed on frame 2.
+      Wide1 img=24x20:D8BEEEA6E3B4F7D2 Showing mouth pose Wide1 on frame 2.
+      Wide2 img=24x20:91C58E5BEB57504A Showing mouth pose Wide2 on frame 2.
+      cleared img=24x20:91C58E5BEB57504A
+    frame 2 reason=Frame 3's mouth overlays use features the preview cannot show. poses=Closed:n,Wide1:n,Wide2:n,Wide3:n,Wide4:n,Medium:n,Narrow:n
+      cleared img=24x20:CA042E08DD6683E7
+    frame 3 reason=Frame 4 has no image layer; mouth poses need a frame with at least one. poses=Closed:n,Wide1:n,Wide2:n,Wide3:n,Wide4:n,Medium:n,Narrow:n
+      cleared img=24x20:CA042E08DD6683E7

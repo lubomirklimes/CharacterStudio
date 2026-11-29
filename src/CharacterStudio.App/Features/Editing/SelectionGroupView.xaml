@@ -1,0 +1,39 @@
+<UserControl x:Class="CharacterStudio.App.SelectionGroupView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="Selection and region presets">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Width" Value="44"/><Setter Property="Padding" Value="2,0"/><Setter Property="Margin" Value="2,0,6,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    </ResourceDictionary></UserControl.Resources>
+    <!-- The shared selection (one for every tab) and the named region presets of the project. -->
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource SelectAllIcon}" Command="{Binding SelectAllCommand}" AutomationProperties.Name="Select all" ToolTip="Select all (Ctrl+A on the canvas)"/>
+        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource ClearSelectionIcon}" Command="{Binding ClearSelectionCommand}" AutomationProperties.Name="Clear selection" ToolTip="Select none (Ctrl+Shift+A)"/>
+        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource InvertSelectionIcon}" Command="{Binding InvertSelectionCommand}" AutomationProperties.Name="Invert selection" ToolTip="Invert selection (Ctrl+Shift+I)"/>
+        <ToggleButton Style="{StaticResource IconToggle}" Tag="{StaticResource OutlineIcon}" IsChecked="{Binding ShowSelectionOutline}" AutomationProperties.Name="Show selection outline"
+                      ToolTip="Show the selection outline and mask tint on the canvas (off: the selection stays active but nothing is drawn over the artwork)"/>
+        <ToggleButton x:Name="DetailsToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource SelectRectIcon}" IsEnabled="{Binding HasSelection}" AutomationProperties.Name="Selection coordinates"
+                      ToolTip="Selection in canvas pixels; click to enter its position and size">
+            <TextBlock x:Name="SelectionLabel" Text="{Binding SelectionShortText}" ToolTip="{Binding SelectionText}" AutomationProperties.Name="Selection" AutomationProperties.HelpText="{Binding SelectionText}"/>
+        </ToggleButton>
+        <Popup IsOpen="{Binding IsChecked, ElementName=DetailsToggle}" PlacementTarget="{Binding ElementName=DetailsToggle}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+            <Border Background="White" BorderBrush="#C9D7EA" BorderThickness="1" CornerRadius="4" Padding="8,6">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="X" Style="{StaticResource StripLabel}"/><TextBox x:Name="SelectionXInput" Text="{Binding SelectionX}" AutomationProperties.Name="Selection X"/>
+                    <TextBlock Text="Y" Style="{StaticResource StripLabel}"/><TextBox Text="{Binding SelectionY}" AutomationProperties.Name="Selection Y"/>
+                    <TextBlock Text="W" Style="{StaticResource StripLabel}"/><TextBox Text="{Binding SelectionWidth}" AutomationProperties.Name="Selection width"/>
+                    <TextBlock Text="H" Style="{StaticResource StripLabel}"/><TextBox Text="{Binding SelectionHeight}" AutomationProperties.Name="Selection height"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <Separator Style="{StaticResource StripSeparator}"/>
+        <Viewbox Width="15" Height="15" Margin="1,0,3,0" ToolTip="Named regions of this project"><Path Data="{StaticResource RegionIcon}" Stroke="#30445D" StrokeThickness="1.7" Width="20" Height="20"/></Viewbox>
+        <ComboBox x:Name="PresetPicker" Width="104" ItemsSource="{Binding RegionPresetItems}" SelectedValuePath="Id" SelectedValue="{Binding ActiveRegionPresetId}" VerticalAlignment="Center" Padding="5,2"
+                  AutomationProperties.Name="Region preset" ToolTip="Named region: choosing one selects its region in every tab. Saved with the project (never compiled).">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" ToolTip="{Binding ToolTip}"/></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock x:Name="PresetModifiedMark" Text="edited" Foreground="#8A5A00" FontSize="11" VerticalAlignment="Center" Margin="0,0,3,0" Visibility="{Binding IsRegionPresetModified, Converter={StaticResource BoolToVisibility}}"
+                   ToolTip="The selection was changed after the region was loaded; the saved region is unchanged until Update Region from Selection"/>
+        <Button x:Name="PresetMenuButton" Style="{StaticResource CompactAction}" Tag="{StaticResource MoreIcon}" Click="PresetMenuClick" AutomationProperties.Name="Region preset commands"
+                ToolTip="Save the selection as a named region, update, rename, duplicate or delete the chosen region"/>
+    </StackPanel>
+</UserControl>

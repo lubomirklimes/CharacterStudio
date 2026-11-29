@@ -1,0 +1,48 @@
+<Window x:Class="CharacterStudio.App.MouthOverlayApplyWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Apply mouth overlay set" Width="760" Height="600" MinWidth="620" MinHeight="460" WindowStartupLocation="CenterOwner" Background="#F2F4F7"
+        AutomationProperties.Name="Apply mouth overlay set">
+  <Window.Resources><Style TargetType="Button"><Setter Property="Padding" Value="10,5"/><Setter Property="Margin" Value="0,0,6,0"/></Style></Window.Resources>
+  <DockPanel Margin="14">
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock Text="Apply mouth overlay set" FontSize="20" FontWeight="SemiBold"/>
+      <TextBlock x:Name="SourceText" TextWrapping="Wrap" Foreground="#526071" Margin="0,4,0,10"/>
+      <WrapPanel Margin="0,0,0,6">
+        <TextBlock Text="Targets" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0"/>
+        <RadioButton x:Name="CurrentOption" Content="Current frame" GroupName="Scope" Checked="ScopeChanged" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <RadioButton x:Name="NextOption" Content="Next frame" GroupName="Scope" Checked="ScopeChanged" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <RadioButton x:Name="SelectedOption" Content="Selected frames" GroupName="Scope" Checked="ScopeChanged" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <RadioButton x:Name="RangeOption" Content="Frames" GroupName="Scope" Checked="ScopeChanged" VerticalAlignment="Center"/>
+        <TextBox x:Name="FromText" Width="40" Margin="6,0,4,0" Padding="2" TextChanged="ScopeChanged" AutomationProperties.Name="First frame"/>
+        <TextBlock Text="to" VerticalAlignment="Center"/>
+        <TextBox x:Name="ToText" Width="40" Margin="4,0,10,0" Padding="2" TextChanged="ScopeChanged" AutomationProperties.Name="Last frame"/>
+        <RadioButton x:Name="AllOption" Content="Entire animation" GroupName="Scope" Checked="ScopeChanged" VerticalAlignment="Center"/>
+      </WrapPanel>
+      <WrapPanel Margin="0,0,0,8">
+        <TextBlock Text="Existing overlays" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0"/>
+        <RadioButton x:Name="ReplaceModeOption" Content="Replace them with the set" IsChecked="True" GroupName="Mode" Checked="ScopeChanged" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <RadioButton x:Name="MergeModeOption" Content="Keep shapes the set does not define" GroupName="Mode" Checked="ScopeChanged" Margin="0,0,16,0" VerticalAlignment="Center"/>
+        <TextBlock Text="Shift X" VerticalAlignment="Center" Margin="0,0,4,0"/><TextBox x:Name="ShiftXText" Text="0" Width="40" Padding="2" TextChanged="ScopeChanged" AutomationProperties.Name="Shift X"/>
+        <TextBlock Text="Y" VerticalAlignment="Center" Margin="8,0,4,0"/><TextBox x:Name="ShiftYText" Text="0" Width="40" Padding="2" TextChanged="ScopeChanged" AutomationProperties.Name="Shift Y"/>
+      </WrapPanel>
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button x:Name="ApplyButton" Content="Apply" IsDefault="True" Click="ApplyClick" AutomationProperties.Name="Apply overlay set to frames"/>
+        <Button Content="Cancel" IsCancel="True" Margin="0"/>
+      </StackPanel>
+      <StackPanel>
+        <CheckBox x:Name="ConfirmCheck" Content="I reviewed the frames marked for attention" Visibility="Collapsed" Click="ConfirmClick" Margin="0,0,0,4"/>
+        <TextBlock x:Name="SummaryText" TextWrapping="Wrap" AutomationProperties.Name="Apply summary"/>
+      </StackPanel>
+    </DockPanel>
+    <ListView x:Name="TargetList" AutomationProperties.Name="Target frames">
+      <ListView.View><GridView>
+        <GridViewColumn Header="Frame" Width="56" DisplayMemberBinding="{Binding FrameText}"/>
+        <GridViewColumn Header="Layers" Width="70" DisplayMemberBinding="{Binding LayersText}"/>
+        <GridViewColumn Header="Geometry" Width="150" DisplayMemberBinding="{Binding GeometryText}"/>
+        <GridViewColumn Header="Existing overlays" Width="150" DisplayMemberBinding="{Binding ExistingText}"/>
+        <GridViewColumn Header="Result" Width="250"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ResultText}" Foreground="{Binding ResultBrush}" TextWrapping="Wrap" MaxWidth="240"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+      </GridView></ListView.View>
+    </ListView>
+  </DockPanel>
+</Window>

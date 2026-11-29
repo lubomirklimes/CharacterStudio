@@ -1,0 +1,320 @@
+<UserControl x:Class="CharacterStudio.App.PlaybackView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CharacterStudio.App"
+             AutomationProperties.Name="Playback">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <local:OneBasedConverter x:Key="OneBased"/>
+            <!-- Every section is an independently collapsible block with the same header treatment. -->
+            <Style x:Key="Section" TargetType="Expander">
+                <Setter Property="Margin" Value="0,0,0,10"/><Setter Property="Padding" Value="2,6,2,2"/>
+                <Setter Property="BorderBrush" Value="#DCE2EB"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
+            </Style>
+            <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#224B90"/><Setter Property="FontSize" Value="13"/></Style>
+            <Style x:Key="SubTitle" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#53616B"/><Setter Property="Margin" Value="0,10,0,4"/></Style>
+            <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource StatusText}"><Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="Margin" Value="0,4,0,0"/></Style>
+            <Style x:Key="ErrorText" TargetType="TextBlock" BasedOn="{StaticResource StatusText}"><Setter Property="Foreground" Value="#A33A28"/></Style>
+            <Style x:Key="LabeledAction" TargetType="Button" BasedOn="{StaticResource CompactAction}">
+                <Setter Property="BorderBrush" Value="#C9D3E0"/><Setter Property="Padding" Value="7,4"/><Setter Property="Margin" Value="0,0,4,0"/>
+            </Style>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+            <Style x:Key="RowLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="Margin" Value="0,0,10,4"/><Setter Property="VerticalAlignment" Value="Top"/></Style>
+            <Style x:Key="RowGlyph" TargetType="ContentControl" BasedOn="{StaticResource FrameMarker}"><Setter Property="Width" Value="13"/><Setter Property="Height" Value="13"/><Setter Property="Margin" Value="0,2,5,0"/><Setter Property="VerticalAlignment" Value="Top"/></Style>
+            <!-- A frame number that selects that frame in the timeline. -->
+            <Style x:Key="FrameLinkButton" TargetType="Button">
+                <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#1F5FBF"/><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="Padding" Value="0"/>
+                <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}"><TextBlock x:Name="Label" Text="{TemplateBinding Content}" TextDecorations="Underline"/></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#0E3F8A"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Label" Property="Background" Value="#E3ECF9"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#8391A3"/><Setter TargetName="Label" Property="TextDecorations" Value="{x:Null}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value></Setter>
+            </Style>
+            <!-- Segmented choice between the two preview kinds. -->
+            <Style x:Key="ModeToggle" TargetType="RadioButton">
+                <Setter Property="Margin" Value="0,0,4,0"/><Setter Property="Foreground" Value="#30445D"/>
+                <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Box" Background="White" BorderBrush="#C9D3E0" BorderThickness="1" CornerRadius="4" Padding="9,4">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#DFEAFE"/><Setter TargetName="Box" Property="BorderBrush" Value="#5A86D6"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#224B90"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#96B3E7"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#224B90"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value></Setter>
+            </Style>
+            <Style x:Key="StatusBadge" TargetType="Border">
+                <Setter Property="CornerRadius" Value="3"/><Setter Property="Padding" Value="5,0"/><Setter Property="Margin" Value="6,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Background" Value="#EEF1F5"/><Setter Property="TextElement.Foreground" Value="#53616B"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RunStatus}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                    <DataTrigger Binding="{Binding RunStatus}" Value="Playing"><Setter Property="Background" Value="#D6F0DF"/><Setter Property="TextElement.Foreground" Value="#1D6338"/></DataTrigger>
+                    <DataTrigger Binding="{Binding RunStatus}" Value="Done"><Setter Property="Background" Value="#E3ECF9"/><Setter Property="TextElement.Foreground" Value="#224B90"/></DataTrigger>
+                    <DataTrigger Binding="{Binding RunStatus}" Value="Interrupted"><Setter Property="Background" Value="#FCEBC7"/><Setter Property="TextElement.Foreground" Value="#7A4E00"/></DataTrigger>
+                    <DataTrigger Binding="{Binding RunStatus}" Value="Failed"><Setter Property="Background" Value="#F8DDD8"/><Setter Property="TextElement.Foreground" Value="#A33A28"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer x:Name="PlaybackViewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12"><StackPanel>
+
+        <!-- 1. Animation requests: immediate test actions, the reusable sequence, the live scheduler queue and its history. -->
+        <Expander x:Name="RequestsSection" Style="{StaticResource Section}" IsExpanded="True" AutomationProperties.Name="Animation requests section">
+            <Expander.Header><TextBlock Text="Animation requests" Style="{StaticResource SectionTitle}"/></Expander.Header>
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0">
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource PlayIcon}" Command="{Binding RequestCommand}" AutomationProperties.Name="Request animation now"
+                                ToolTip="Request: play this animation as an application would. It starts now if nothing is playing, otherwise it waits its turn; the previous animation's return plays first."/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource InterruptIcon}" Command="{Binding InterruptCommand}" AutomationProperties.Name="Interrupt with animation"
+                                ToolTip="Interrupt: stop what is playing and everything waiting, let it leave through its exit route, then play this animation."/>
+                    </StackPanel>
+                    <!-- Alphabetical, editable picker: typing filters by case-insensitive substring; the ACS order is unchanged. -->
+                    <ComboBox x:Name="RequestPicker" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" AutomationProperties.Name="Request animation" VerticalAlignment="Center"
+                              SelectionChanged="RequestPickerSelectionChanged" DropDownClosed="RequestPickerClosed" LostKeyboardFocus="RequestPickerLostFocus"
+                              ToolTip="Animation to request or add to the sequence. Type to filter; independent of the animation selected on the left."/>
+                </DockPanel>
+                <TextBlock x:Name="RequestErrorLine" Text="{Binding RequestErrorText}" Style="{StaticResource ErrorText}" AutomationProperties.Name="Request error"/>
+
+                <TextBlock Text="Sequence" Style="{StaticResource SubTitle}"/>
+                <Border Background="{StaticResource ToolbarSurfaceBrush}" BorderBrush="#D5DDE8" BorderThickness="1,1,1,0" CornerRadius="4,4,0,0" Padding="2">
+                    <WrapPanel x:Name="SequenceEditActions" AutomationProperties.Name="Sequence editing actions">
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource PlusIcon}" Content="Add" Command="{Binding AddRequestStepCommand}" AutomationProperties.Name="Add sequence step"
+                                ToolTip="Add the chosen animation as a step that plays after the previous one"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource InterruptIcon}" Content="Interrupt" Command="{Binding AddInterruptStepCommand}" AutomationProperties.Name="Add interrupting sequence step"
+                                ToolTip="Add the chosen animation as a step that interrupts the previous one after a delay"/>
+                        <Separator Margin="3,3" Width="1" Background="#DCE2EB"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveUpIcon}" Command="{Binding MoveStepUpCommand}" AutomationProperties.Name="Move step earlier" ToolTip="Move the selected step earlier (or drag it)"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveDownIcon}" Command="{Binding MoveStepDownCommand}" AutomationProperties.Name="Move step later" ToolTip="Move the selected step later (or drag it)"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource DeleteIcon}" Command="{Binding RemoveStepCommand}" AutomationProperties.Name="Remove step" ToolTip="Remove the selected step (Del)"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource ClearAllIcon}" Command="{Binding ClearSequenceCommand}" AutomationProperties.Name="Clear sequence" ToolTip="Remove every step"/>
+                    </WrapPanel>
+                </Border>
+                <ListBox x:Name="SequenceList" ItemsSource="{Binding RequestSequence}" SelectedIndex="{Binding SelectedSequenceIndex}" AlternationCount="1000" MinHeight="58" MaxHeight="190"
+                         HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AllowDrop="True" AutomationProperties.Name="Sequence steps"
+                         PreviewMouseLeftButtonDown="SequencePointerDown" PreviewMouseMove="SequencePointerMove" DragOver="SequenceDragOver" Drop="SequenceDrop"
+                         ToolTip="The configured sequence. It is kept after playback, so you can replay it or edit it. Drag steps to reorder.">
+                    <ListBox.InputBindings><KeyBinding Key="Delete" Command="{Binding RemoveStepCommand}"/></ListBox.InputBindings>
+                    <ListBox.ItemTemplate><DataTemplate>
+                        <DockPanel ToolTip="{Binding ToolTip}">
+                            <TextBlock DockPanel.Dock="Left" Width="20" Foreground="#8391A3" VerticalAlignment="Center"
+                                       Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource OneBased}}"/>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StatusBadge}"><TextBlock Text="{Binding RunStatus}" FontSize="11"/></Border>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding ModeText}" FontSize="11" Foreground="#64758C">
+                                    <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding Interrupt}" Value="True"><Setter Property="Foreground" Value="#7A4E00"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <WrapPanel x:Name="SelectedStepEditor" Margin="0,6,0,0" IsEnabled="{Binding DataContext.CanEditSequenceSteps, RelativeSource={RelativeSource AncestorType=UserControl}}" DataContext="{Binding SelectedSequenceStep}"
+                           AutomationProperties.Name="Selected step options">
+                    <WrapPanel.Style><Style TargetType="WrapPanel"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></WrapPanel.Style>
+                    <CheckBox Content="Interrupt previous step after" IsChecked="{Binding Interrupt}" VerticalAlignment="Center" AutomationProperties.Name="Step interrupts previous"
+                              ToolTip="When checked, this step stops the previous one once it has played for the delay; otherwise it waits for the previous one to finish."/>
+                    <TextBox Text="{Binding DelayMs, UpdateSourceTrigger=PropertyChanged}" Width="56" Padding="4,2" Margin="6,0,4,0" IsEnabled="{Binding Interrupt}" AutomationProperties.Name="Interrupt delay milliseconds"
+                             ToolTip="Milliseconds after the previous step starts (0–60000)"/>
+                    <TextBlock Text="ms" VerticalAlignment="Center"/>
+                </WrapPanel>
+                <WrapPanel x:Name="SequenceRunActions" Margin="0,8,0,0" AutomationProperties.Name="Sequence playback actions">
+                    <Button Style="{StaticResource LabeledAction}" Tag="{StaticResource PlayIcon}" Content="Play sequence" Command="{Binding PlaySequenceCommand}" AutomationProperties.Name="Play sequence"
+                            ToolTip="Stop any current requests and play the steps from the beginning"/>
+                    <Button Style="{StaticResource LabeledAction}" Tag="{StaticResource StopIcon}" Content="Stop" Command="{Binding StopRequestsCommand}" AutomationProperties.Name="Stop requests"
+                            ToolTip="Stop the sequence and all requests; the configured steps are kept"/>
+                    <Button Style="{StaticResource LabeledAction}" Tag="{StaticResource RestartIcon}" Content="Replay" Command="{Binding ReplaySequenceCommand}" AutomationProperties.Name="Replay sequence from beginning"
+                            ToolTip="Restart the same sequence from its first step"/>
+                </WrapPanel>
+
+                <TextBlock Text="Live queue" Style="{StaticResource SubTitle}" ToolTip="What the scheduler is doing now: the playing request and requests waiting behind it, from the sequence or the buttons above."/>
+                <ItemsControl x:Name="LiveQueueList" ItemsSource="{Binding LiveQueueRows}" AutomationProperties.Name="Live request queue">
+                    <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Idle — nothing playing or waiting." Foreground="#8391A3">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding HasItems, ElementName=LiveQueueList}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+
+                <Expander x:Name="HistorySection" Margin="0,8,0,0" IsExpanded="True" AutomationProperties.Name="Request history">
+                    <Expander.Header><TextBlock Text="History" FontWeight="SemiBold" Foreground="#53616B" ToolTip="What actually happened: requests, starts, exit routes, returns, interruptions and failures."/></Expander.Header>
+                    <DockPanel Margin="0,4,0,0">
+                        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="4,0,0,0" Style="{StaticResource CompactAction}" Tag="{StaticResource ClearAllIcon}" Command="{Binding ClearHistoryCommand}" AutomationProperties.Name="Clear history" ToolTip="Clear the history"/>
+                        <ListBox x:Name="HistoryList" ItemsSource="{Binding RequestHistory}" MaxHeight="170" MinHeight="40" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Request history entries" BorderBrush="#E1E6EE">
+                            <ListBox.ItemTemplate><DataTemplate>
+                                <DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding Time}" Width="54" Foreground="#8391A3" FontSize="11" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}">
+                                        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                                            <DataTrigger Binding="{Binding Kind}" Value="failed"><Setter Property="Foreground" Value="#A33A28"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="cancelled"><Setter Property="Foreground" Value="#7A4E00"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="transition"><Setter Property="Foreground" Value="#7A4E00"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="sequence"><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                                        </Style.Triggers></Style></TextBlock.Style>
+                                    </TextBlock></DockPanel>
+                            </DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Expander>
+            </StackPanel>
+        </Expander>
+
+        <!-- Character runtime: the shared CharacterRuntime services (visibility, idle, speech, balloon, movement) on the same request queue. -->
+        <Expander x:Name="RuntimeSection" Style="{StaticResource Section}" AutomationProperties.Name="Character runtime section">
+            <Expander.Header><TextBlock Text="Character runtime" Style="{StaticResource SectionTitle}"
+                                       ToolTip="Show/Hide, idle, Speak/Think with lip-sync and balloon, Move and Gesture through the shared runtime. Session settings only: the character's TTS and balloon data are not changed."/></Expander.Header>
+            <StackPanel>
+                <WrapPanel Margin="0,0,0,4">
+                    <Button x:Name="RuntimeShowButton" Style="{StaticResource LabeledAction}" Content="Show" Command="{Binding RuntimeShowCommand}" AutomationProperties.Name="Show character" ToolTip="Show: plays the Showing state (if any), then the character is visible"/>
+                    <Button x:Name="RuntimeHideButton" Style="{StaticResource LabeledAction}" Content="Hide" Command="{Binding RuntimeHideCommand}" AutomationProperties.Name="Hide character" ToolTip="Hide: plays the Hiding state (if any), then the preview shows nothing"/>
+                    <CheckBox x:Name="RuntimeIdleBox" Content="Idle" IsChecked="{Binding RuntimeIdleEnabled}" VerticalAlignment="Center" Margin="6,0,10,0" AutomationProperties.Name="Idle animations"
+                              ToolTip="Idle: while visible and quiet, play IdlingLevel1, 2 and 3 animations (CharacterRuntime timing: first after 5 s, then every 3 s)"/>
+                    <CheckBox x:Name="RuntimeBalloonBox" Content="Balloon" IsChecked="{Binding RuntimeBalloonEnabled}" VerticalAlignment="Center" AutomationProperties.Name="Word balloon"
+                              ToolTip="Show the word balloon for Speak and Think in this session (default: the character's Style)"/>
+                </WrapPanel>
+                <TextBox x:Name="RuntimeSpeechTextBox" Text="{Binding RuntimeSpeechText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="4096" MinHeight="40" MaxHeight="90"
+                         VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Speech text" ToolTip="Text for Speak and Think (Unicode, line breaks allowed)"/>
+                <DockPanel Margin="0,4,0,0">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button x:Name="RuntimeSpeakButton" Style="{StaticResource LabeledAction}" Content="Speak" Command="{Binding RuntimeSpeakCommand}" AutomationProperties.Name="Speak text" ToolTip="Speak: voice (if chosen), lip-sync on mouth frames or the Speaking state, and the speech balloon"/>
+                        <Button x:Name="RuntimeThinkButton" Style="{StaticResource LabeledAction}" Content="Think" Command="{Binding RuntimeThinkCommand}" AutomationProperties.Name="Think text" ToolTip="Think: thought balloon only (no voice, no lip-sync)"/>
+                        <Button x:Name="RuntimeStopSpeechButton" Style="{StaticResource LabeledAction}" Content="Stop speech" Command="{Binding RuntimeStopSpeechCommand}" AutomationProperties.Name="Stop speech" ToolTip="Stop Speak and Think requests and close the balloon"/>
+                    </StackPanel>
+                    <ComboBox x:Name="RuntimeVoicePicker" ItemsSource="{Binding RuntimeVoices}" SelectedIndex="{Binding SelectedRuntimeVoiceIndex}" Margin="4,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Voice"
+                              ToolTip="Voice for this session. Installed Windows voices; the character's historical TTS engine is reported, never changed."/>
+                </DockPanel>
+                <TextBlock Text="{Binding RuntimeVoiceSummaryText}" ToolTip="{Binding RuntimeVoiceDecisionText}" Style="{StaticResource Hint}" TextWrapping="Wrap" AutomationProperties.Name="Voice decision"/>
+                <!-- Balloon preview: the runtime's logical balloon (text progression, style colors and font) while it speaks or thinks. -->
+                <Border x:Name="RuntimeBalloonPreview" Margin="0,6,0,0" Padding="8,5" BorderThickness="1" HorizontalAlignment="Left" MaxWidth="320"
+                        Background="{Binding RuntimeBalloonBackground}" BorderBrush="{Binding RuntimeBalloonBorder}" AutomationProperties.Name="Balloon preview"
+                        Visibility="{Binding RuntimeBalloonVisible, Converter={StaticResource BoolToVisibility}}">
+                    <Border.Style><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding RuntimeBalloonThought}" Value="True"><Setter Property="CornerRadius" Value="14"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                    <TextBlock x:Name="RuntimeBalloonTextBlock" Text="{Binding RuntimeBalloonText}" Foreground="{Binding RuntimeBalloonForeground}" FontFamily="{Binding RuntimeBalloonFont}"
+                               FontSize="{Binding RuntimeBalloonFontSize}" FontWeight="{Binding RuntimeBalloonWeight}" TextWrapping="NoWrap"/>
+                </Border>
+                <WrapPanel Margin="0,8,0,0">
+                    <TextBlock Text="Gesture" Style="{StaticResource RowLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <Button Style="{StaticResource LabeledAction}" Width="34" Padding="0,4" Content="←" Command="{Binding RuntimeGestureLeftCommand}" AutomationProperties.Name="Gesture left" ToolTip="GestureAt a point to the left of the character (the character's right: GesturingRight)"/>
+                    <Button Style="{StaticResource LabeledAction}" Width="34" Padding="0,4" Content="→" Command="{Binding RuntimeGestureRightCommand}" AutomationProperties.Name="Gesture right" ToolTip="GestureAt a point to the right of the character (GesturingLeft)"/>
+                    <Button Style="{StaticResource LabeledAction}" Width="34" Padding="0,4" Content="↑" Command="{Binding RuntimeGestureUpCommand}" AutomationProperties.Name="Gesture up" ToolTip="GestureAt a point above the character (GesturingUp)"/>
+                    <Button Style="{StaticResource LabeledAction}" Width="34" Padding="0,4" Content="↓" Command="{Binding RuntimeGestureDownCommand}" AutomationProperties.Name="Gesture down" ToolTip="GestureAt a point below the character (GesturingDown)"/>
+                    <TextBlock Text="Move" Style="{StaticResource RowLabel}" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                    <Button Style="{StaticResource LabeledAction}" Width="34" Padding="0,4" Content="←" Command="{Binding RuntimeMoveLeftCommand}" AutomationProperties.Name="Move left" ToolTip="MoveTo one character width to the left (plays MovingRight). The preview stays centred; the position is shown below."/>
+                    <Button Style="{StaticResource LabeledAction}" Width="34" Padding="0,4" Content="→" Command="{Binding RuntimeMoveRightCommand}" AutomationProperties.Name="Move right" ToolTip="MoveTo one character width to the right (plays MovingLeft)"/>
+                </WrapPanel>
+                <TextBlock x:Name="RuntimeStatusLine" Text="{Binding RuntimeStatusText}" Style="{StaticResource Hint}" TextWrapping="Wrap" AutomationProperties.Name="Runtime status"/>
+                <DockPanel Margin="0,8,0,2">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LabeledAction}" Content="Clear" Command="{Binding ClearRuntimeEventsCommand}" Margin="0" AutomationProperties.Name="Clear runtime events"/>
+                    <TextBlock Text="Runtime events" Style="{StaticResource SubTitle}" Margin="0" VerticalAlignment="Center" ToolTip="Typed CharacterRuntime events (requests, animations, visibility, movement, speech, mouth, balloon, idle)"/>
+                </DockPanel>
+                <ListBox x:Name="RuntimeEventList" ItemsSource="{Binding RuntimeEvents}" MaxHeight="140" MinHeight="40" FontFamily="Consolas" FontSize="11" AutomationProperties.Name="Runtime events"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            </StackPanel>
+        </Expander>
+
+        <!-- 2. Lip-sync preview: ACS mouth overlays on the frame in the preview. Nothing is simulated for frames without supported mouth data. -->
+        <Expander x:Name="MouthSection" Style="{StaticResource Section}" AutomationProperties.Name="Mouth poses section">
+            <Expander.Header><TextBlock Text="Lip-sync preview" Style="{StaticResource SectionTitle}" ToolTip="Show the character's ACS mouth overlays on the frame in the preview. No text-to-speech."/></Expander.Header>
+            <StackPanel>
+                <TextBlock Text="{Binding MouthSourceText}" Style="{StaticResource SubTitle}" Margin="0,2,0,4" AutomationProperties.Name="Lip-sync frame"
+                           ToolTip="Mouth poses apply to the frame shown in the preview."/>
+                <!-- The previewed frame cannot show mouth poses: say why, and offer the nearest frame that can. -->
+                <Border x:Name="MouthUnavailablePanel" Background="#F4F6FA" BorderBrush="#DCE2EB" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,6"
+                        Visibility="{Binding HasMouthFrameReason, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource LabeledAction}" Margin="6,0,0,0" Tag="{StaticResource MouthIcon}" Content="Find mouth frame" Command="{Binding FindMouthFrameCommand}"
+                                AutomationProperties.Name="Find mouth frame" AutomationProperties.HelpText="{Binding FindMouthFrameHint}" ToolTip="{Binding FindMouthFrameHint}" ToolTipService.ShowOnDisabled="True" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding MouthFrameReason}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#30445D" AutomationProperties.Name="Mouth unavailable reason"/>
+                    </DockPanel>
+                </Border>
+                <ItemsControl x:Name="MouthShapeList" ItemsSource="{Binding MouthPoses}" AutomationProperties.Name="Mouth pose">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                        <!-- ToolTip shows even when disabled, explaining what must change to enable the pose. -->
+                        <Button Content="{Binding Shape}" Tag="{Binding Shape}" Click="MouthPoseClick" IsEnabled="{Binding Available}" Margin="0,0,4,4" Padding="8,3" MinWidth="58"
+                                ToolTip="{Binding ToolTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding Shape}" AutomationProperties.HelpText="{Binding ToolTip}">
+                            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers>
+                                <DataTrigger Binding="{Binding Active}" Value="True"><Setter Property="Background" Value="#CDEFD9"/><Setter Property="BorderBrush" Value="#1D6338"/><Setter Property="BorderThickness" Value="2"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                            </Style.Triggers></Style></Button.Style>
+                        </Button>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="0,2,0,0">
+                    <Button Style="{StaticResource LabeledAction}" Tag="{StaticResource LoopIcon}" Content="Cycle" Command="{Binding MouthDemoCommand}" AutomationProperties.Name="Cycle mouth poses"
+                            ToolTip="Show each available pose for 300 ms, then clear"/>
+                    <Button Style="{StaticResource LabeledAction}" Tag="{StaticResource RestartIcon}" Content="Reset" Command="{Binding ClearMouthCommand}" AutomationProperties.Name="Reset mouth pose"
+                            ToolTip="Remove the mouth overlay and show the frame unchanged"/>
+                    <Button x:Name="EditMouthOverlaysButton" Style="{StaticResource LabeledAction}" Tag="{StaticResource RenameIcon}" Content="Edit overlays…" Click="EditMouthOverlaysClick"
+                            IsEnabled="{Binding CanEditMouthOverlaysFromPlayback}" ToolTip="{Binding EditMouthOverlaysHint}" ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.Name="Edit mouth overlays" AutomationProperties.HelpText="{Binding EditMouthOverlaysHint}"/>
+                </WrapPanel>
+                <TextBlock x:Name="MouthStatusLine" Text="{Binding MouthStatusText}" Style="{StaticResource Hint}" AutomationProperties.Name="Mouth status"/>
+            </StackPanel>
+        </Expander>
+
+        <!-- 3. Branch and exit: which preview runs, what the selected frame does next in each kind of playback, and runtime feedback. -->
+        <Expander x:Name="BranchSection" Style="{StaticResource Section}" AutomationProperties.Name="Branch and exit section">
+            <Expander.Header><TextBlock Text="Branch &amp; exit" Style="{StaticResource SectionTitle}"/></Expander.Header>
+            <StackPanel>
+                <WrapPanel x:Name="BranchModeChoice" Margin="0,2,0,0" AutomationProperties.Name="Preview kind">
+                    <RadioButton Style="{StaticResource ModeToggle}" Content="Sequential" IsChecked="{Binding SequentialPreview}" AutomationProperties.Name="Sequential preview"
+                                 ToolTip="Play frames one after another in source order. Branches, exit routes and returns are ignored."/>
+                    <RadioButton Style="{StaticResource ModeToggle}" Content="Preview with branching" IsChecked="{Binding SemanticPreview}" AutomationProperties.Name="Preview with branching"
+                                 ToolTip="Play the selected animation taking its weighted branches (fixed seed 0, so every run repeats). Press Play below the preview."/>
+                </WrapPanel>
+                <WrapPanel Margin="0,6,0,0">
+                    <Button x:Name="TestExitButton" Style="{StaticResource LabeledAction}" Tag="{StaticResource ExitRouteIcon}" Content="Test exit route" Command="{Binding ExitCommand}"
+                            AutomationProperties.Name="Test exit route" AutomationProperties.HelpText="{Binding ExitTestHint}" ToolTip="{Binding ExitTestHint}" ToolTipService.ShowOnDisabled="True"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding BranchTestStatus}" Style="{StaticResource Hint}" AutomationProperties.Name="Branch test status"/>
+                <TextBlock x:Name="LastTransitionLine" Text="{Binding LastTransitionText}" Style="{StaticResource Hint}" Foreground="#7A4E00" FontWeight="SemiBold" AutomationProperties.Name="Last transition"
+                           Visibility="{Binding HasLastTransition, Converter={StaticResource BoolToVisibility}}" ToolTip="The latest branch or exit transition the preview actually took"/>
+
+                <TextBlock Text="{Binding SelectedFrameLabel}" Style="{StaticResource SubTitle}" Margin="0,12,0,4"
+                           ToolTip="Transitions of the frame selected in the timeline. Click a frame number to select it."/>
+                <Grid x:Name="FrameTransitions">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource NextFrameIcon}" Foreground="#64758C"/>
+                    <TextBlock Grid.Column="1" Text="In order" Style="{StaticResource RowLabel}" ToolTip="Sequential playback always continues here; with branching, whatever the branches leave over does too."/>
+                    <TextBlock Grid.Column="2" Text="{Binding SelectedFrameNextText}" Margin="0,0,0,4" AutomationProperties.Name="Sequential continuation"/>
+
+                    <ContentControl Grid.Row="1" Style="{StaticResource RowGlyph}" Tag="{StaticResource BranchIcon}" Foreground="#7A4E00" Visibility="{Binding HasSelectedFrameBranches, Converter={StaticResource BoolToVisibility}}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Branches" Style="{StaticResource RowLabel}" Visibility="{Binding HasSelectedFrameBranches, Converter={StaticResource BoolToVisibility}}"
+                               ToolTip="Weighted random jumps taken after this frame, only with branching"/>
+                    <WrapPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,4" Visibility="{Binding HasSelectedFrameBranches, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Configured branches">
+                        <ItemsControl ItemsSource="{Binding SelectedFrameBranchLinks}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate><DataTemplate>
+                                <Button Style="{StaticResource FrameLinkButton}" Content="{Binding Text}" Command="{Binding Go}" ToolTip="{Binding ToolTip}" AutomationProperties.Name="{Binding Text}"/>
+                            </DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding SelectedFrameBranchRemainderText}" Foreground="#5B6A7E" VerticalAlignment="Center"/>
+                    </WrapPanel>
+
+                    <ContentControl Grid.Row="2" Style="{StaticResource RowGlyph}" Tag="{StaticResource ExitRouteIcon}" Foreground="#1D6338"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="Exit route" Style="{StaticResource RowLabel}" ToolTip="Where this frame goes when the animation is interrupted or asked to exit (Test exit route)"/>
+                    <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,4" AutomationProperties.Name="Configured exit route">
+                        <Button x:Name="ExitRouteLink" Style="{StaticResource FrameLinkButton}" DataContext="{Binding SelectedFrameExitLink}" Content="{Binding Text}" Command="{Binding Go}" ToolTip="{Binding ToolTip}" AutomationProperties.Name="Exit route target"
+                                Visibility="{Binding DataContext.HasSelectedFrameExitLink, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}"/>
+                        <TextBlock Text="{Binding SelectedFrameExitNote}" Foreground="#5B6A7E" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+                <Button x:Name="EditFrameControlsButton" Style="{StaticResource LabeledAction}" Tag="{StaticResource RenameIcon}" Content="Edit transitions…" Click="EditFrameControlsClick" HorizontalAlignment="Left" Margin="0,4,0,0"
+                        IsEnabled="{Binding CanEditFrameControls}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Edit frame controls"
+                        ToolTip="Open Frame Editor › Sound &amp; transitions for this frame (editable projects only; Decompile an ACS to edit)"/>
+
+                <DockPanel Margin="0,12,0,4">
+                    <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource ReturnIcon}" Foreground="#224B90"/>
+                    <TextBlock Text="After the animation" Style="{StaticResource SubTitle}" Margin="0" ToolTip="Animation-level return: what Agent playback plays when this animation finishes, before the next request"/>
+                </DockPanel>
+                <TextBlock Text="{Binding AnimationReturnText}" TextWrapping="Wrap" AutomationProperties.Name="Configured animation return"/>
+                <Button x:Name="EditReturnButton" Style="{StaticResource LabeledAction}" Tag="{StaticResource RenameIcon}" Content="Edit return…" Click="EditReturnClick" HorizontalAlignment="Left" Margin="0,6,0,0"
+                        IsEnabled="{Binding CanEditAnimationReturn}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Edit animation return"
+                        ToolTip="Open Properties › Animation return for this animation (editable projects only; Decompile an ACS to edit)"/>
+            </StackPanel>
+        </Expander>
+    </StackPanel></ScrollViewer>
+</UserControl>

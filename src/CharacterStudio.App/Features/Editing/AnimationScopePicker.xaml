@@ -1,0 +1,25 @@
+<UserControl x:Class="CharacterStudio.App.AnimationScopePicker" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="Animations in scope">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <!-- B3: the animations of the "Selected animations" scope, chosen without changing the main navigation. -->
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <ToggleButton x:Name="ScopeToggle" Style="{StaticResource IconToggle}" Tag="{StaticResource AnimationsIcon}" AutomationProperties.Name="Choose animations" ToolTip="Choose the animations of the scope">
+            <TextBlock Text="{Binding AnimationScopeText}" MaxWidth="130" TextTrimming="CharacterEllipsis"/>
+        </ToggleButton>
+        <Popup IsOpen="{Binding IsChecked, ElementName=ScopeToggle}" PlacementTarget="{Binding ElementName=ScopeToggle}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+            <Border Background="White" BorderBrush="#C9D7EA" BorderThickness="1" CornerRadius="4" Padding="8,6">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <Button Content="All" Padding="8,1" Margin="0,0,4,0" Click="AllClick"/><Button Content="None" Padding="8,1" Margin="0,0,4,0" Click="NoneClick"/>
+                        <TextBlock Text="Animations of the scope" Foreground="#64758C" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="ScopeList" ItemsSource="{Binding AnimationScopeItems}" AutomationProperties.Name="Scope animations">
+                            <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </StackPanel>
+</UserControl>

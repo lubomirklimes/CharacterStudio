@@ -1,0 +1,271 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Geometry x:Key="OpenIcon">M1,5 L7,5 9,3 15,3 15,7 M1,5 L1,14 16,14 19,7 5,7 2,14</Geometry>
+    <Geometry x:Key="DecompileIcon">M3,1 L11,1 15,5 15,9 M11,1 L11,5 15,5 M3,1 L3,17 8,17 M10,11 L7,14 10,17 M15,11 L18,14 15,17</Geometry>
+    <Geometry x:Key="SaveIcon">M2,2 L15,2 18,5 18,18 2,18 Z M6,2 L6,8 13,8 13,2 M6,18 L6,12 14,12 14,18</Geometry>
+    <Geometry x:Key="CompileIcon">M3,2 L11,2 15,6 15,18 3,18 Z M11,2 L11,6 15,6 M8,8 L6,12 10,12 8,16</Geometry>
+    <Geometry x:Key="ExportIcon">M2,8 L2,18 18,18 18,8 M10,13 L10,1 M6,5 L10,1 14,5 M2,14 L18,14 M6,14 L6,18 M14,14 L14,18</Geometry>
+    <Geometry x:Key="UndoIcon">M7,3 L2,8 7,13 M2,8 L12,8 C19,8 19,17 12,17</Geometry>
+    <Geometry x:Key="RedoIcon">M13,3 L18,8 13,13 M18,8 L8,8 C1,8 1,17 8,17</Geometry>
+    <Geometry x:Key="NewAnimationIcon">M4,1 L12,1 16,5 16,19 4,19 Z M12,1 L12,5 16,5 M10,8 L10,16 M6,12 L14,12</Geometry>
+    <Geometry x:Key="DuplicateIcon">M6,6 L18,6 18,19 6,19 Z M3,15 L2,15 2,1 14,1 14,3</Geometry>
+    <Geometry x:Key="RenameIcon">M2,18 L4,12 14,2 18,6 8,16 Z M12,4 L16,8 M2,18 L8,16</Geometry>
+    <Geometry x:Key="DeleteIcon">M2,4 L18,4 M7,4 L7,1 13,1 13,4 M4,4 L5,19 15,19 16,4 M8,8 L8,15 M12,8 L12,15</Geometry>
+    <Geometry x:Key="PlayIcon">M5,2 L17,10 5,18 Z</Geometry>
+    <Geometry x:Key="PauseIcon">M6,3 L6,17 M14,3 L14,17</Geometry>
+    <Geometry x:Key="StopIcon">M4,4 L16,4 16,16 4,16 Z</Geometry>
+    <Geometry x:Key="RestartIcon">M5,5 A7,7 0 1 1 3,12 M1,5 L5,5 5,1</Geometry>
+    <Geometry x:Key="StepIcon">M3,3 L13,10 3,17 Z M17,3 L17,17</Geometry>
+    <Geometry x:Key="LoopIcon">M3,7 L15,7 12,4 M15,7 L12,10 M17,13 L5,13 8,16 M5,13 L8,10</Geometry>
+    <Geometry x:Key="GridIcon">M2,2 L18,2 18,18 2,18 Z M2,10 L18,10 M10,2 L10,18 M2,6 L18,6 M2,14 L18,14 M6,2 L6,18 M14,2 L14,18</Geometry>
+    <Geometry x:Key="FrameAddBeforeIcon">M10,3 L18,3 18,17 10,17 Z M1,10 L7,10 M4,7 L4,13</Geometry>
+    <Geometry x:Key="FrameAddAfterIcon">M2,3 L10,3 10,17 2,17 Z M13,10 L19,10 M16,7 L16,13</Geometry>
+    <Geometry x:Key="MoveEarlierIcon">M8,4 L2,10 8,16 M2,10 L18,10</Geometry>
+    <Geometry x:Key="MoveLaterIcon">M12,4 L18,10 12,16 M18,10 L2,10</Geometry>
+    <Geometry x:Key="MoveUpIcon">M4,8 L10,2 16,8 M10,2 L10,18</Geometry>
+    <Geometry x:Key="MoveDownIcon">M4,12 L10,18 16,12 M10,18 L10,2</Geometry>
+    <Geometry x:Key="LayerAddIcon">M1,11 L9,15 17,11 M1,7 L9,11 17,7 9,3 Z M16,13 L16,19 M13,16 L19,16</Geometry>
+    <Geometry x:Key="ImagesIcon">M2,3 L18,3 18,17 2,17 Z M2,14 L7,9 11,13 14,10 18,14 M13,6 L14,6 14,7 13,7 Z</Geometry>
+    <Geometry x:Key="GifImportIcon">M2,4 L18,4 18,18 2,18 Z M10,1 L10,12 M6,8 L10,12 14,8</Geometry>
+    <Geometry x:Key="GifExportIcon">M2,4 L18,4 18,18 2,18 Z M10,15 L10,7 M6,10 L10,6 14,10</Geometry>
+    <Geometry x:Key="SoundIcon">M2,7 L6,7 11,3 11,17 6,13 2,13 Z M14,7 C16,9 16,11 14,13 M16,4 C20,8 20,12 16,16</Geometry>
+    <Geometry x:Key="PlusIcon">M10,3 L10,17 M3,10 L17,10</Geometry>
+    <!-- Timeline frame indicators (also used as section glyphs in Playback). -->
+    <Geometry x:Key="MouthIcon">M1,10 C4,5 7,6 10,8 C13,6 16,5 19,10 C16,16 4,16 1,10 Z M1,10 C7,11 13,11 19,10</Geometry>
+    <Geometry x:Key="BranchIcon">M4,18 L4,2 M4,12 C4,8 9,7 14,6 M10,2 L15,6 11,10</Geometry>
+    <Geometry x:Key="ExitRouteIcon">M9,2 L2,2 2,18 9,18 M7,10 L18,10 M14,6 L18,10 14,14</Geometry>
+    <Geometry x:Key="ReturnIcon">M17,4 L17,10 C17,14 14,15 11,15 L3,15 M7,11 L3,15 7,19</Geometry>
+    <Geometry x:Key="NextFrameIcon">M2,10 L17,10 M12,5 L17,10 12,15</Geometry>
+    <!-- 12-px stroked glyph for a frame indicator; Tag is the geometry, Foreground the color. -->
+    <Style x:Key="FrameMarker" TargetType="ContentControl">
+        <Setter Property="Width" Value="12"/><Setter Property="Height" Value="12"/><Setter Property="Margin" Value="0,0,0,1"/><Setter Property="Focusable" Value="False"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="150"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContentControl">
+            <Border Background="#F7FFFFFF" CornerRadius="2" Padding="1">
+                <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.2" Stretch="Uniform" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Geometry x:Key="FolderImportIcon">M1,4 L7,4 9,6 18,6 18,17 1,17 Z M9.5,8 L9.5,15 M6.5,12 L9.5,15 12.5,12</Geometry>
+    <Geometry x:Key="InterruptIcon">M11,1 L4,11 10,11 8,19 16,8 10,8 Z</Geometry>
+    <Geometry x:Key="ImageLibraryIcon">M5,1 L19,1 19,13 M2,4 L16,4 16,18 2,18 Z M2,15 L6,11 9,14 11,12 16,16 M11,7 L12,7 12,8 11,8 Z</Geometry>
+    <Geometry x:Key="ImportImageIcon">M2,9 L2,18 18,18 18,9 M10,1 L10,13 M6,9 L10,13 14,9</Geometry>
+    <Geometry x:Key="ImportSetIcon">M1,8 L1,18 13,18 M4,5 L4,15 19,15 19,5 M11.5,1 L11.5,11 M8.5,8 L11.5,11 14.5,8</Geometry>
+    <Geometry x:Key="PasteIcon">M5,3 L2,3 2,19 16,19 16,3 13,3 M6,1 L12,1 12,5 6,5 Z M6,10 L12,10 M6,14 L12,14</Geometry>
+    <Geometry x:Key="ApplyFramesIcon">M1,4 L7,4 7,16 1,16 Z M10,4 L13,4 M15,4 L18,4 18,16 15,16 M13,16 L10,16 M9,10 L17,10 M14,7 L17,10 14,13</Geometry>
+    <Geometry x:Key="MoveAllIcon">M10,1 L10,19 M1,10 L19,10 M7,4 L10,1 13,4 M7,16 L10,19 13,16 M4,7 L1,10 4,13 M16,7 L19,10 16,13</Geometry>
+    <Geometry x:Key="PlaceIcon">M3,3 L16,8 10,10 8,16 Z M11,11 L17,17</Geometry>
+    <Geometry x:Key="ClearAllIcon">M2,5 L14,5 M2,10 L14,10 M2,15 L9,15 M12,12 L18,18 M18,12 L12,18</Geometry>
+    <!-- Comparison and repair (A1–A4). -->
+    <Geometry x:Key="CompareIcon">M1,3 L12,3 12,14 1,14 Z M8,6 L19,6 19,17 8,17 Z</Geometry>
+    <Geometry x:Key="ReferencePinIcon">M10,1 L10,11 M5,6 L15,6 M6,11 L14,11 14,13 6,13 Z M10,13 L10,19</Geometry>
+    <Geometry x:Key="LockIcon">M4,9 L16,9 16,18 4,18 Z M6,9 L6,6 C6,1 14,1 14,6 L14,9 M10,12 L10,15</Geometry>
+    <Geometry x:Key="SwapIcon">M3,6 L15,6 12,3 M15,6 L12,9 M17,14 L5,14 8,11 M5,14 L8,17</Geometry>
+    <Geometry x:Key="FitIcon">M1,6 L1,1 6,1 M14,1 L19,1 19,6 M19,14 L19,19 14,19 M6,19 L1,19 1,14 M6,6 L14,6 14,14 6,14 Z</Geometry>
+    <Geometry x:Key="ZoomInIcon">M8.5,2 A6.5,6.5 0 1 1 8.49,2 M13.2,13.2 L18.5,18.5 M5.5,8.5 L11.5,8.5 M8.5,5.5 L8.5,11.5</Geometry>
+    <Geometry x:Key="ZoomOutIcon">M8.5,2 A6.5,6.5 0 1 1 8.49,2 M13.2,13.2 L18.5,18.5 M5.5,8.5 L11.5,8.5</Geometry>
+    <Geometry x:Key="ActualSizeIcon">M2,2 L18,2 18,18 2,18 Z M6,6 L6,14 M10,7 L10,8 M10,12 L10,13 M14,6 L14,14</Geometry>
+    <Geometry x:Key="SelectAllIcon">M2,2 L5,2 M8,2 L12,2 M15,2 L18,2 18,5 M18,8 L18,12 M18,15 L18,18 15,18 M12,18 L8,18 M5,18 L2,18 2,15 M2,12 L2,8 M2,5 L2,2</Geometry>
+    <Geometry x:Key="ClearSelectionIcon">M2,2 L5,2 M8,2 L11,2 M2,2 L2,5 M2,8 L2,11 M12,12 L18,18 M18,12 L12,18</Geometry>
+    <Geometry x:Key="RestoreIcon">M3,17 C3,13 6,12 8,12 L13,7 15,9 10,14 C10,16 9,19 3,17 Z M12,6 L16,2 18,4 14,8</Geometry>
+    <Geometry x:Key="CloneIcon">M2,9 A3,3 0 1 1 8,9 A3,3 0 1 1 2,9 M5,6 L5,1 M11,15 C11,13 13,12 14,12 L17,9 18,10 15,13 C15,15 14,18 11,15 Z M8,11 L12,13</Geometry>
+    <Geometry x:Key="TransformIcon">M2,2 L9,2 9,9 2,9 Z M11,11 L18,11 18,18 11,18 Z M9,9 L11,11 M12,4 L17,4 17,9 M15,2 L17,4 15,6</Geometry>
+    <Geometry x:Key="RepairIcon">M3,17 L11,9 M9,7 C9,3 13,1 16,3 L13,6 14,8 16,9 19,6 C21,9 18,13 13,11 M2,16 L4,18</Geometry>
+    <Geometry x:Key="AnalyzeIcon">M2,18 L2,2 M2,18 L18,18 M5,14 L5,11 M9,14 L9,6 M13,14 L13,9 M17,14 L17,4</Geometry>
+    <Geometry x:Key="NextDifferenceIcon">M2,4 L8,10 2,16 M10,4 L16,10 10,16 M18,3 L18,17</Geometry>
+    <Geometry x:Key="PreviousDifferenceIcon">M18,4 L12,10 18,16 M10,4 L4,10 10,16 M2,3 L2,17</Geometry>
+    <!-- Edit workspace (B1–B3): canvas tools, alignment and operation glyphs. -->
+    <Geometry x:Key="SelectRectIcon">M2,2 L5,2 M8,2 L11,2 M14,2 L14,5 M2,5 L2,8 M2,11 L2,14 5,14 M10,10 L18,13 14.5,14.5 13,18 Z</Geometry>
+    <Geometry x:Key="AddMaskIcon">M1,8 A6,6 0 1 1 13,8 A6,6 0 1 1 1,8 M15,12 L15,19 M11.5,15.5 L18.5,15.5</Geometry>
+    <Geometry x:Key="SubtractMaskIcon">M1,8 A6,6 0 1 1 13,8 A6,6 0 1 1 1,8 M11.5,15.5 L18.5,15.5</Geometry>
+    <Geometry x:Key="PencilIcon">M3,17 L4,13 14,3 17,6 7,16 Z M12,5 L15,8 M3,17 L7,16</Geometry>
+    <Geometry x:Key="BrushIcon">M11,9 L17,2 19,4 13,11 M13,11 C13,15 9,18 3,17 C5,15 4,11 9,9 C10,9 12,9 13,11 Z</Geometry>
+    <Geometry x:Key="EraserIcon">M8,18 L2,12 11,3 18,10 10,18 Z M6,8 L13,15 M10,18 L18,18</Geometry>
+    <Geometry x:Key="EyedropperIcon">M13,3 C14,1 17,1 18,2 C19,3 19,6 17,7 L15,9 11,5 Z M12,6 L4,14 3,18 7,17 15,9 M4,14 L7,17</Geometry>
+    <Geometry x:Key="FillIcon">M3,10 L10,3 17,10 10,17 Z M10,3 L10,8 M18,12 C18,14 19.5,16 18.5,17 C17.5,18 16.5,17 16.5,16 C16.5,15 18,13 18,12</Geometry>
+    <Geometry x:Key="LineIcon">M3,17 L17,3</Geometry>
+    <Geometry x:Key="RectShapeIcon">M3,5 L17,5 17,15 3,15 Z</Geometry>
+    <Geometry x:Key="FilledRectIcon">M3,5 L17,5 17,15 3,15 Z M3,8.5 L17,8.5 M3,11.5 L17,11.5 M6.5,5 L6.5,15 M10,5 L10,15 M13.5,5 L13.5,15</Geometry>
+    <Geometry x:Key="PaletteIcon">M10,2 C5,2 2,6 2,10 C2,15 6,18 10,18 C12,18 12,16 11,15 C10,14 11,12 13,12 L15,12 C17,12 18,11 18,9 C18,5 14,2 10,2 Z M6,10 L6,10.6 M8,6 L8,6.6 M12.5,6 L12.5,6.6</Geometry>
+    <Geometry x:Key="RegionIcon">M3,3 L8,3 M12,3 L17,3 17,8 M17,12 L17,17 12,17 M8,17 L3,17 3,12 M3,8 L3,3 M7,8 L13,8 13,12 7,12 Z</Geometry>
+    <Geometry x:Key="MirrorHIcon">M10,1 L10,19 M8,5 L2,10 8,15 Z M12,5 L18,10 12,15 Z</Geometry>
+    <Geometry x:Key="MirrorVIcon">M1,10 L19,10 M5,8 L10,2 15,8 Z M5,12 L10,18 15,12 Z</Geometry>
+    <Geometry x:Key="AlignLeftIcon">M2,1 L2,19 M5,5 L16,5 16,9 5,9 Z M5,12 L12,12 12,16 5,16 Z</Geometry>
+    <Geometry x:Key="AlignRightIcon">M18,1 L18,19 M15,5 L4,5 4,9 15,9 Z M15,12 L8,12 8,16 15,16 Z</Geometry>
+    <Geometry x:Key="AlignTopIcon">M1,2 L19,2 M5,5 L5,16 9,16 9,5 Z M12,5 L12,12 16,12 16,5 Z</Geometry>
+    <Geometry x:Key="AlignBottomIcon">M1,18 L19,18 M5,15 L5,4 9,4 9,15 Z M12,15 L12,8 16,8 16,15 Z</Geometry>
+    <Geometry x:Key="AlignCenterHIcon">M10,1 L10,19 M4,5 L16,5 16,9 4,9 Z M6,12 L14,12 14,16 6,16 Z</Geometry>
+    <Geometry x:Key="AlignCenterVIcon">M1,10 L19,10 M5,4 L9,4 9,16 5,16 Z M12,6 L16,6 16,14 12,14 Z</Geometry>
+    <Geometry x:Key="ReferenceCenterIcon">M10,3 A7,7 0 1 1 9.99,3 M10,7 A3,3 0 1 1 9.99,7 M10,0 L10,4 M10,16 L10,20 M0,10 L4,10 M16,10 L20,10</Geometry>
+    <Geometry x:Key="ReferenceBaselineIcon">M1,17 L19,17 M6,14 L6,4 14,4 14,14 Z M3,17 L3,19.5 M17,17 L17,19.5</Geometry>
+    <Geometry x:Key="MatchHeightIcon">M4,2 L4,18 M2,4 L4,2 6,4 M2,16 L4,18 6,16 M9,5 L17,5 17,15 9,15 Z</Geometry>
+    <Geometry x:Key="MatchWidthIcon">M2,16 L18,16 M4,14 L2,16 4,18 M16,14 L18,16 16,18 M5,3 L15,3 15,11 5,11 Z</Geometry>
+    <Geometry x:Key="ToAnchorIcon">M10,1 L10,13 M6,9 L10,13 14,9 M4,17 L16,17 M10,15 L10,19</Geometry>
+    <Geometry x:Key="ToBaselineIcon">M10,1 L10,13 M6,9 L10,13 14,9 M2,17 L18,17</Geometry>
+    <Geometry x:Key="ApplyIcon">M3,10 L8,15 17,4</Geometry>
+    <Geometry x:Key="CancelIcon">M4,4 L16,16 M16,4 L4,16</Geometry>
+    <Geometry x:Key="PlaceReferenceIcon">M2,6 L12,6 12,15 2,15 Z M2,13 L5,10 8,13 M15,2 L15,18 M12.5,4.5 L15,2 17.5,4.5 M12.5,15.5 L15,18 17.5,15.5</Geometry>
+    <Geometry x:Key="RoundBrushIcon">M3,10 A7,7 0 1 1 17,10 A7,7 0 1 1 3,10</Geometry>
+    <Geometry x:Key="SquareBrushIcon">M4,4 L16,4 16,16 4,16 Z</Geometry>
+    <Geometry x:Key="MoreIcon">M4,10 L4.6,10 M10,10 L10.6,10 M16,10 L16.6,10</Geometry>
+    <Geometry x:Key="OverlayIcon">M1,10 A5,5 0 1 1 11,10 A5,5 0 1 1 1,10 M9,10 A5,5 0 1 1 19,10 A5,5 0 1 1 9,10</Geometry>
+    <Geometry x:Key="AnimationsIcon">M2,4 L18,4 18,16 2,16 Z M6,4 L6,16 M14,4 L14,16 M2,8 L6,8 M2,12 L6,12 M14,8 L18,8 M14,12 L18,12</Geometry>
+    <Geometry x:Key="InfoIcon">M10,2 A8,8 0 1 1 9.99,2 M10,9 L10,15 M10,5.5 L10,6.3</Geometry>
+    <!-- B4/B5/A5/A6: repair propagation, color selection and diagnostics glyphs. -->
+    <Geometry x:Key="CopyRepairIcon">M6,2 L15,2 15,13 6,13 Z M3,6 L3,17 12,17 M8,10 L10,8 C10,6 12,5 13,6 L12,7 12.5,8 13.5,8.5 14,7.5 C15,9 13,11 11,10 Z</Geometry>
+    <Geometry x:Key="PasteRepairIcon">M5,3 L3,3 3,18 15,18 15,3 13,3 M6,1.5 L12,1.5 12,4.5 6,4.5 Z M6,14 L10,10 C10,8 12,7 13,8 L12,9 12.5,10 13.5,10.5 14,9.5 C15,11 13,13 11,12</Geometry>
+    <Geometry x:Key="PasteNextIcon">M4,3 L2,3 2,18 12,18 12,3 10,3 M4.5,1.5 L9.5,1.5 9.5,4.5 4.5,4.5 Z M5,11 L9,11 M14,7 L18,11 14,15 M10,11 L18,11</Geometry>
+    <Geometry x:Key="RepeatIcon">M4,9 C4,5 7,3 10,3 C13,3 15,5 16,7 M16,2 L16,7 11,7 M16,11 C16,15 13,17 10,17 C7,17 5,15 4,13 M4,18 L4,13 9,13</Geometry>
+    <Geometry x:Key="PropagateIcon">M2,3 L7,3 7,8 2,8 Z M2,12 L7,12 7,17 2,17 Z M13,3 L18,3 18,8 13,8 Z M13,12 L18,12 18,17 13,17 Z M7,5.5 L13,5.5 M7,5.5 L13,14.5 M10.5,4 L13,5.5 10.5,7</Geometry>
+    <Geometry x:Key="CaptureIcon">M10,3 A7,7 0 1 1 9.99,3 M10,7 A3,3 0 1 1 9.99,7</Geometry>
+    <Geometry x:Key="SelectColorIcon">M2,2 L5,2 M8,2 L11,2 M2,2 L2,5 M2,8 L2,11 M12,7 C14,5 17,5 18,7 C19,9 18,12 16,12 L14,12 C13,12 12.5,13 13,14 C13.5,15 13,16 12,16 C9,16 8,13 9,10 C9.5,9 10.5,8 12,7 Z M14.5,8.5 L14.5,9</Geometry>
+    <Geometry x:Key="MagicWandIcon">M3,17 L13,7 M11,5 L15,9 M15,2 L15,4 M18,5 L16,5 M17.5,2.5 L16.2,3.8 M9,2 L9,4 M18,11 L16,11</Geometry>
+    <Geometry x:Key="LassoIcon">M10,3 C15,3 18,5.5 18,8.5 C18,11.5 14,13 10,13 C6,13 2,11.5 2,8.5 C2,5.5 5,3 10,3 Z M5,12 C4,14 5,16 7,16 C8.5,16 9,17 8,19</Geometry>
+    <Geometry x:Key="InvertSelectionIcon">M2,2 L18,2 18,18 2,18 Z M6,6 L14,6 14,14 6,14 Z M2,2 L6,6 M18,2 L14,6 M2,18 L6,14 M18,18 L14,14</Geometry>
+    <Geometry x:Key="ReplaceColorIcon">M2,3 L8,3 8,9 2,9 Z M12,11 L18,11 18,17 12,17 Z M10,5 C14,5 15,6 15,9 M13,7.5 L15,9.5 17,7.5 M10,15 C6,15 5,14 5,11 M3,12.5 L5,10.5 7,12.5</Geometry>
+    <Geometry x:Key="DiagnosticsIcon">M10,2 A8,8 0 1 1 9.99,2 M6,10 L8.5,12.5 14,7 M10,0 L10,2 M10,18 L10,20</Geometry>
+    <Geometry x:Key="OutlineIcon">M2,2 L6,2 M9,2 L11,2 M14,2 L18,2 18,6 M18,9 L18,11 M18,14 L18,18 14,18 M11,18 L9,18 M6,18 L2,18 2,14 M2,11 L2,9 M2,6 L2,2</Geometry>
+    <Geometry x:Key="SuppressIcon">M10,2 A8,8 0 1 1 9.99,2 M4.3,4.3 L15.7,15.7</Geometry>
+    <Geometry x:Key="ProfileIcon">M3,4 L17,4 M3,10 L17,10 M3,16 L17,16 M7,2 L7,6 M13,8 L13,12 M9,14 L9,18</Geometry>
+    <Geometry x:Key="SnapIcon">M4,3 L4,11 C4,19 16,19 16,11 L16,3 12,3 12,11 C12,14 8,14 8,11 L8,3 Z M4,6.5 L8,6.5 M12,6.5 L16,6.5</Geometry>
+    <SolidColorBrush x:Key="ChromeStrokeBrush" Color="#C9D7EA"/>
+    <SolidColorBrush x:Key="ToolbarSurfaceBrush" Color="#FAFCFF"/>
+    <SolidColorBrush x:Key="StatusSurfaceBrush" Color="#F1F6FD"/>
+    <Style x:Key="ActionButton" TargetType="Button">
+        <Setter Property="Foreground" Value="#30445D"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Padding" Value="9,7"/><Setter Property="Margin" Value="2,0"/><Setter Property="MinHeight" Value="34"/>
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Viewbox Width="16" Height="16" Margin="0,0,0,0"><Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20"/></Viewbox>
+                    <ContentPresenter x:Name="Label" Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="HasContent" Value="False"><Setter Property="Padding" Value="8,7"/><Setter TargetName="Label" Property="Margin" Value="0"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EAF0FA"/><Setter TargetName="Surface" Property="BorderBrush" Value="#C1CFE3"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#376BD1"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#D8E5FA"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- Small icon buttons for panel-level toolbars (timeline frames, layers). -->
+    <Style x:Key="CompactAction" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+        <Setter Property="Padding" Value="5,4"/><Setter Property="Margin" Value="0,0,1,0"/><Setter Property="MinHeight" Value="26"/>
+    </Style>
+    <!-- Panel sections shared by Frame Editor and Properties: blue semibold header, subtle light-blue rule, compact spacing. -->
+    <SolidColorBrush x:Key="SectionRuleBrush" Color="#D5E1F0"/>
+    <Style x:Key="PanelSection" TargetType="Expander">
+        <Setter Property="Margin" Value="0,0,0,8"/><Setter Property="Padding" Value="2,6,2,4"/>
+        <Setter Property="BorderBrush" Value="{StaticResource SectionRuleBrush}"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
+    </Style>
+    <Style x:Key="PanelSectionTitle" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#224B90"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,10,4"/></Style>
+    <Style x:Key="FieldValue" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,0,4"/></Style>
+    <Style x:Key="SectionToolbar" TargetType="Border"><Setter Property="Background" Value="{StaticResource ToolbarSurfaceBrush}"/><Setter Property="BorderBrush" Value="#D5DDE8"/>
+        <Setter Property="BorderThickness" Value="1,1,1,0"/><Setter Property="CornerRadius" Value="4,4,0,0"/><Setter Property="Padding" Value="2"/></Style>
+    <Style x:Key="ModeChip" TargetType="Border"><Setter Property="CornerRadius" Value="3"/><Setter Property="Padding" Value="6,1"/><Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Background" Value="#E6ECF4"/><Setter Property="TextElement.Foreground" Value="#30445D"/></Style>
+    <!-- Frame action tooltip: the action, then the live reason it is or is not available. -->
+    <DataTemplate x:Key="FrameActionTip">
+        <StackPanel MaxWidth="340">
+            <TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding DataContext.StructureAuthoringHint, RelativeSource={RelativeSource AncestorType=ToolTip}}" TextWrapping="Wrap" Foreground="#5B6A7E" Margin="0,3,0,0"/>
+        </StackPanel>
+    </DataTemplate>
+    <!-- Status and validation lines take no space while they have nothing to say. -->
+    <Style x:Key="StatusText" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6,0,0"/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="Text" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="PreviewToggle" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="#30445D"/><Setter Property="Margin" Value="2,0"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+            <Border x:Name="Surface" CornerRadius="4" Padding="8" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                <Viewbox Width="16" Height="16"><Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" Width="20" Height="20"/></Viewbox>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EAF0FA"/></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Surface" Property="Background" Value="#DFEAFE"/><Setter TargetName="Surface" Property="BorderBrush" Value="#96B3E7"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#376BD1"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- Edit workspace strip: segmented Preview | Edit switch, compact task tabs, icon tool radios and icon toggles. -->
+    <Style x:Key="ModeSegment" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="#30445D"/><Setter Property="Padding" Value="12,3"/><Setter Property="MinHeight" Value="24"/><Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Segment" Background="#F4F7FB" BorderBrush="#C9D7EA" BorderThickness="1" Padding="{TemplateBinding Padding}" CornerRadius="{TemplateBinding Tag}">
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True"/></Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Segment" Property="Background" Value="#EAF0FA"/></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Segment" Property="Background" Value="#DFEAFE"/><Setter TargetName="Segment" Property="BorderBrush" Value="#96B3E7"/><Setter Property="Foreground" Value="#224B90"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Segment" Property="BorderBrush" Value="#376BD1"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Segment" Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="StripTab" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="Padding" Value="10,3,10,2"/><Setter Property="Margin" Value="0,0,1,0"/><Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Tab" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" CornerRadius="3,3,0,0" Padding="{TemplateBinding Padding}">
+                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/></Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#EAF0FA"/></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="#376BD1"/><Setter TargetName="Tab" Property="Background" Value="White"/><Setter Property="Foreground" Value="#224B90"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="#376BD1"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- Icon radio for the active canvas tool: Tag is the geometry. -->
+    <Style x:Key="ToolRadio" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="#30445D"/><Setter Property="Margin" Value="0,0,1,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Surface" CornerRadius="4" Padding="5" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                <Viewbox Width="16" Height="16"><Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20"/></Viewbox>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EAF0FA"/></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Surface" Property="Background" Value="#DFEAFE"/><Setter TargetName="Surface" Property="BorderBrush" Value="#96B3E7"/><Setter Property="Foreground" Value="#224B90"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#376BD1"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="IconToggle" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="#30445D"/><Setter Property="Margin" Value="0,0,1,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="Surface" CornerRadius="4" Padding="5" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Width="16" Height="16"><Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20"/></Viewbox>
+                    <ContentPresenter x:Name="Label" Margin="4,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="HasContent" Value="False"><Setter TargetName="Label" Property="Margin" Value="0"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EAF0FA"/></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Surface" Property="Background" Value="#DFEAFE"/><Setter TargetName="Surface" Property="BorderBrush" Value="#96B3E7"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#376BD1"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="StripSeparator" TargetType="Separator"><Setter Property="Margin" Value="5,4"/><Setter Property="Width" Value="1"/><Setter Property="Background" Value="#DCE2EB"/></Style>
+    <Style x:Key="StripLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="#64758C"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="3,0,3,0"/></Style>
+    <Style TargetType="Button"><Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="0,0,6,0"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/></Style>
+    <Style TargetType="GroupBox"><Setter Property="Margin" Value="0,0,0,16"/><Setter Property="Padding" Value="8"/><Setter Property="BorderBrush" Value="#DCE2EB"/></Style>
+    <Style TargetType="TabItem"><Setter Property="Padding" Value="10,9"/><Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+        <Border x:Name="Tab" Background="#F0F3F8" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Tab" Property="Background" Value="White"/><Setter TargetName="Tab" Property="BorderBrush" Value="#376BD1"/><Setter Property="Foreground" Value="#224B90"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="#376BD1"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter></Style>
+    <DrawingBrush x:Key="Checkerboard" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute" Stretch="None"><DrawingBrush.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="#EDF0F4" Geometry="M0,0 H16 V16 H0 Z"/><GeometryDrawing Brush="#DCE2EA" Geometry="M0,0 H8 V8 H0 Z M8,8 H16 V16 H8 Z"/>
+    </DrawingGroup></DrawingBrush.Drawing></DrawingBrush>
+</ResourceDictionary>

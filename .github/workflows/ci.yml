@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request]
+
+# CharacterStudio references CharacterRuntime.NET from a sibling checkout (../CharacterRuntime.NET). CharacterRuntime.NET is private:
+# the CHARACTER_RUNTIME_TOKEN secret holds a read-only token (fine-grained, Contents: read) for lubomirklimes/CharacterRuntime.NET.
+# Tests that need the local character corpus or Gate K fixtures skip themselves when those are not configured.
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: CharacterStudio
+      - uses: actions/checkout@v4
+        with:
+          repository: lubomirklimes/CharacterRuntime.NET
+          token: ${{ secrets.CHARACTER_RUNTIME_TOKEN }}
+          path: CharacterRuntime.NET
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: CharacterStudio/global.json
+      - run: dotnet restore CharacterStudio.slnx
+        working-directory: CharacterStudio
+      - run: dotnet build CharacterStudio.slnx -c Release --no-restore
+        working-directory: CharacterStudio
+      - run: dotnet test tests/CharacterStudio.Tests -c Release --no-build
+        working-directory: CharacterStudio
+      - run: dotnet test tests/CharacterStudio.App.Tests -c Release --no-build
+        working-directory: CharacterStudio

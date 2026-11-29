@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Editor imaging: PNG/GIF import and export, palettes, batch processing, indexed pixel operations, raster analysis and repair primitives. -->
+  <ItemGroup><ProjectReference Include="../../../CharacterRuntime.NET/src/CharacterRuntime.Acs/CharacterRuntime.Acs.csproj"/></ItemGroup>
+</Project>

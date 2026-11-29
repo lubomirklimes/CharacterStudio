@@ -1,0 +1,10 @@
+<UserControl x:Class="CharacterStudio.App.AssetEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" AutomationProperties.Name="Shared assets editor">
+  <!-- Shared sound replacement (asset level). Hosted in Properties › Assets; mouth overlays are edited per frame in the Frame Editor. -->
+  <DockPanel Margin="0,2,0,0">
+    <Button DockPanel.Dock="Right" Content="Replace with WAV…" IsEnabled="{Binding CanReplaceSoundAsset}" Click="ReplacePcmClick" Padding="8,3" Margin="6,0,0,0" ToolTipService.ShowOnDisabled="True"
+            AutomationProperties.Name="Replace shared sound with PCM WAV"
+            ToolTip="Import an 8/16-bit PCM or Microsoft/IMA ADPCM mono or stereo WAV (up to 1 MiB), stored unchanged. Every frame that uses this sound plays the new audio; one Undo step."/>
+    <ComboBox ItemsSource="{Binding AssetSoundIds}" SelectedItem="{Binding ReplacementSoundId}" AutomationProperties.Name="Replacement sound asset" VerticalAlignment="Center"
+              ToolTip="Sound to replace. Its ID stays the same, so all references are kept."/>
+  </DockPanel>
+</UserControl>

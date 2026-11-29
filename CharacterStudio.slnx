@@ -1,0 +1,25 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/CharacterStudio.Imaging/CharacterStudio.Imaging.csproj" />
+    <Project Path="src/CharacterStudio.Core/CharacterStudio.Core.csproj" />
+    <Project Path="src/CharacterStudio.App/CharacterStudio.App.csproj" />
+    <Project Path="src/CharacterStudio.Cli/CharacterStudio.Cli.csproj" />
+  </Folder>
+  <!-- Sibling checkout of CharacterRuntime.NET, referenced by relative path until CharacterStudio uses the NuGet packages.
+       Listed here so that every referenced runtime project builds with the solution configuration. -->
+  <Folder Name="/CharacterRuntime.NET/">
+    <Project Path="../CharacterRuntime.NET/src/CharacterRuntime.Acs/CharacterRuntime.Acs.csproj" />
+    <Project Path="../CharacterRuntime.NET/src/CharacterRuntime.Core/CharacterRuntime.Core.csproj" />
+    <Project Path="../CharacterRuntime.NET/src/CharacterRuntime.Wpf/CharacterRuntime.Wpf.csproj" />
+    <Project Path="../CharacterRuntime.NET/tools/CharacterRuntime.Conformance/CharacterRuntime.Conformance.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CharacterStudio.Tests/CharacterStudio.Tests.csproj" />
+    <Project Path="tests/CharacterStudio.App.Tests/CharacterStudio.App.Tests.csproj" />
+  </Folder>
+</Solution>

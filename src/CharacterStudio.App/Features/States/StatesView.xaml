@@ -1,0 +1,82 @@
+<UserControl x:Class="CharacterStudio.App.StatesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CharacterStudio.App"
+             AutomationProperties.Name="States">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Toolbar" TargetType="Border"><Setter Property="Background" Value="{StaticResource ToolbarSurfaceBrush}"/><Setter Property="BorderBrush" Value="#D5DDE8"/>
+                <Setter Property="BorderThickness" Value="1,1,1,0"/><Setter Property="CornerRadius" Value="4,4,0,0"/><Setter Property="Padding" Value="2"/></Style>
+            <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource StatusText}"><Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="Margin" Value="0,4,0,0"/></Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer x:Name="StatesViewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <DockPanel Margin="12">
+        <!-- State list: searchable, with state-level actions. -->
+        <StackPanel DockPanel.Dock="Top">
+            <Border Style="{StaticResource Toolbar}">
+                <DockPanel>
+                    <StackPanel x:Name="StateActions" DockPanel.Dock="Right" Orientation="Horizontal" AutomationProperties.Name="State actions">
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource PlusIcon}" Click="NewStateClick" IsEnabled="{Binding CanEditStateMappings}" AutomationProperties.Name="New state" ToolTip="Create a state with no mappings (editable projects)"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource RenameIcon}" Click="RenameStateClick" IsEnabled="{Binding CanEditStateMappings}" AutomationProperties.Name="Rename state" ToolTip="Rename the selected state"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource DeleteIcon}" Command="{Binding RemoveStateCommand}" AutomationProperties.Name="Delete state" ToolTip="Delete the selected state and its mappings (animations are kept)"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveUpIcon}" Command="{Binding StateUpCommand}" AutomationProperties.Name="Move state up" ToolTip="Move the state earlier in the character's state list"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveDownIcon}" Command="{Binding StateDownCommand}" AutomationProperties.Name="Move state down" ToolTip="Move the state later in the character's state list"/>
+                    </StackPanel>
+                    <TextBox x:Name="StateSearch" Margin="2,2,6,2" Padding="4,3" VerticalContentAlignment="Center" TextChanged="StateSearchChanged" AutomationProperties.Name="Search states"
+                             ToolTip="Type part of a state name to filter the list"/>
+                </DockPanel>
+            </Border>
+            <ListBox x:Name="StateList" Height="170" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="StateListSelectionChanged" AutomationProperties.Name="Character states"
+                     ToolTip="States the character can be asked to show; each maps to one or more animations"/>
+            <TextBlock x:Name="NoStateMatch" Text="No states match the search." Foreground="#8391A3" Margin="0,4,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StateEditingHint}" Style="{StaticResource Hint}" AutomationProperties.Name="State editing availability"/>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StateMappingError}" Foreground="#A33A28" Style="{StaticResource StatusText}"/>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding ControlEditStatus}" Style="{StaticResource Hint}" AutomationProperties.Name="State edit status"/>
+
+        <!-- Selected state: test it and edit its ordered mappings. -->
+        <StackPanel Margin="0,12,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource CompactAction}" Tag="{StaticResource PlayIcon}" Content="Play state" Command="{Binding StateCommand}" BorderBrush="#C9D3E0" Padding="7,4"
+                        AutomationProperties.Name="Play state" ToolTip="Play this state as the scheduler would: the first usable mapped animation, interrupting what is playing"/>
+                <TextBlock Text="{Binding SelectedStateName}" FontWeight="SemiBold" FontSize="14" Foreground="#224B90" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <TextBlock Text="{Binding StateStatusText}" Style="{StaticResource Hint}" AutomationProperties.Name="State status"/>
+            <TextBlock Text="Mapped animations" FontWeight="SemiBold" Foreground="#53616B" Margin="0,10,0,4"
+                       ToolTip="Ordered list. The scheduler plays the first mapping that names an existing animation."/>
+            <Border Style="{StaticResource Toolbar}">
+                <DockPanel>
+                    <StackPanel x:Name="MappingActions" DockPanel.Dock="Right" Orientation="Horizontal" AutomationProperties.Name="Mapping actions">
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource PlusIcon}" Command="{Binding AddMappingCommand}" AutomationProperties.Name="Add mapping" ToolTip="Add the chosen animation to the end of this state's mappings"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveUpIcon}" Command="{Binding MoveMappingUpCommand}" AutomationProperties.Name="Move mapping up" ToolTip="Move the selected mapping earlier"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveDownIcon}" Command="{Binding MoveMappingDownCommand}" AutomationProperties.Name="Move mapping down" ToolTip="Move the selected mapping later"/>
+                        <Button Style="{StaticResource CompactAction}" Tag="{StaticResource DeleteIcon}" Command="{Binding RemoveMappingCommand}" AutomationProperties.Name="Remove mapping" ToolTip="Remove the selected mapping (Del)"/>
+                    </StackPanel>
+                    <ComboBox x:Name="MappingAnimationPicker" Margin="2" IsEditable="True" IsTextSearchEnabled="True" Text="{Binding MappingAnimationName, UpdateSourceTrigger=PropertyChanged}"
+                              IsEnabled="{Binding CanEditStateMappings}" AutomationProperties.Name="Animation to map" ToolTip="Animation to add to this state"/>
+                </DockPanel>
+            </Border>
+            <ListBox x:Name="MappingList" ItemsSource="{Binding StateMappingRows}" SelectedIndex="{Binding SelectedMappingIndex}" MinHeight="60" MaxHeight="220"
+                     HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="State mappings">
+                <ListBox.InputBindings><KeyBinding Key="Delete" Command="{Binding RemoveMappingCommand}"/></ListBox.InputBindings>
+                <ListBox.ItemTemplate><DataTemplate>
+                    <DockPanel ToolTip="{Binding ToolTip}">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="22" Foreground="#8391A3"/>
+                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0">
+                            <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+                                <DataTrigger Binding="{Binding Plays}" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="Background" Value="#D6F0DF"/><Setter Property="TextElement.Foreground" Value="#1D6338"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Missing}" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="Background" Value="#F8DDD8"/><Setter Property="TextElement.Foreground" Value="#A33A28"/></DataTrigger>
+                            </Style.Triggers></Style></Border.Style>
+                            <TextBlock Text="{Binding Note}" FontSize="11"/>
+                        </Border>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="This state has no mappings." Foreground="#8391A3" Margin="0,4,0,0">
+                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding HasItems, ElementName=MappingList}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+    </DockPanel>
+    </ScrollViewer>
+</UserControl>

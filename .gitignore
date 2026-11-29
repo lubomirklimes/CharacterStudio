@@ -1,0 +1,22 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+*.nupkg
+
+# Test results
+TestResults/
+*.trx
+
+# IDE and user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+*.DotSettings.user
+
+# Local SDK installs
+.dotnet/
