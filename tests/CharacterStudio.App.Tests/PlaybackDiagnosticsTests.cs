@@ -107,7 +107,7 @@ public sealed class PlaybackDiagnosticsTests : IDisposable
         Assert.Equal(2, vm.SelectedFrameIndex); Assert.Equal(MouthShape.Wide1, vm.MouthEditorShape);
         vm.ClearMouthCommand.Execute(null); Assert.Null(vm.ActiveMouthShape); Assert.False(vm.ClearMouthCommand.CanExecute(null));
 
-        // Frame 2 (one layer, no records) gets the same reason as frame 1: layer count no longer matters (Gate L).
+        // Frame 2 (one layer, no records) gets the same reason as frame 1: layer count no longer matters.
         vm.SelectedFrameIndex = 1; Assert.Equal("Frame 2 has no mouth overlays.", vm.MouthFrameReason);
         // An animation without any mouth frame explains that Find mouth frame has nowhere to go.
         vm.SelectedAnimationIndex = 1; await vm.SelectionTask;

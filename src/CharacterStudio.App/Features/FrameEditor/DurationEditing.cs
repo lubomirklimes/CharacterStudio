@@ -9,7 +9,7 @@ namespace CharacterStudio.App;
 
 public sealed record EditorFrameRow(int Index,ushort Ticks,int Layers,string Controls, double StartMs=0, Func<System.Windows.Media.Imaging.BitmapSource?>? ThumbnailSource=null)
 {
-    /// <summary>The frame as the raw preview shows it (hold rule applied), produced on demand by the document's shared presenter (phase 4):
+    /// <summary>The frame as the raw preview shows it (hold rule applied), produced on demand by the document's shared presenter:
     /// the virtualized timeline only asks for the items it realizes, so a long animation does not keep a bitmap per frame.</summary>
     public System.Windows.Media.Imaging.BitmapSource? Thumbnail=>ThumbnailSource?.Invoke();
     public string TimeLabel=>$"{StartMs:0} ms + {Milliseconds} ms";
@@ -145,8 +145,8 @@ public sealed partial class MainWindowViewModel : IDataErrorInfo
     {
         if(!CanSeekFrame)return;
         using var _=Notifications();
-        // Choosing a frame moves the raw preview only; an active runtime session keeps running and stays on screen
-        // (DI-SELECTION-RESET). Edits that change the project reset the session before they get here.
+        // Choosing a frame moves the raw preview only; an active runtime session keeps running and stays on screen.
+        // Edits that change the project reset the session before they get here.
         if(!RequestSessionActive){ResetRequests();ClearVisemes();}
         branchTimeline?.Cancel();semanticPreview=false;Changed(nameof(SemanticPreview));
         double start=decoded!.DurationsMs.Take(selectedFrame).Sum(d=>Math.Max(1,d));

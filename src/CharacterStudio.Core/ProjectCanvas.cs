@@ -38,7 +38,7 @@ public sealed class ProjectCanvasRenderer(ProjectDocument document, long cacheBy
     public int FrameCount(int animation) => Document.Model.Animations[animation].Frames.Count;
     public string AnimationName(int animation) => Document.Model.Animations[animation].Name;
 
-    /// <summary>B3 mouth comparison: the frame composited with one mouth overlay, or the overlay alone on the canvas, in palette indices.
+    /// <summary>Mouth comparison: the frame composited with one mouth overlay, or the overlay alone on the canvas, in palette indices.
     /// The rules are those of <see cref="MouthCompositor.ComposeFrame"/> (native layer order, Replace Body omits layer 0, overlay last,
     /// drawing stops at an undecodable image), so the colors equal <see cref="ProjectDocument.DecodeMouthFrame"/> exactly.</summary>
     public FrameCanvas RenderMouth(int animation, int frame, MouthShape shape, bool overlayOnly)

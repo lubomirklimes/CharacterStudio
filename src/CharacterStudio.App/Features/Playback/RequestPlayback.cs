@@ -66,7 +66,7 @@ public sealed partial class MainWindowViewModel
     }
     void RefreshRequestCommands() { RequestCommand?.Refresh(); QueueCommand?.Refresh(); InterruptCommand?.Refresh(); StateCommand?.Refresh(); RefreshSequenceCommands(); }
     /// <summary>True while the runtime session has work in progress: a request is running, paused or queued, a request is being
-    /// prepared, or a sequence run is in progress (DI-SELECTION-RESET).</summary>
+    /// prepared, or a sequence run is in progress.</summary>
     /// <remarks>When the session is reset: Stop (raw Stop/Restart while requests are presented, Stop requests), starting a sequence run,
     /// edits that change the project (they invalidate the frames, sounds and scheduler the agent was built from), Undo/Redo, opening or
     /// replacing the character, and closing. Not reset: choosing another animation or frame in the editor, or switching between sequential

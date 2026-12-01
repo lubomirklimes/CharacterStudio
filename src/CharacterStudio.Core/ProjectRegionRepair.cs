@@ -29,7 +29,7 @@ public sealed record RepairProposal(int Animation, int Frame, IReadOnlyList<Laye
 }
 
 /// <summary>
-/// A3 Region Repair: copies pixels from a source canvas (a reference frame, the current frame for cloning, or an external reference
+/// Region Repair: copies pixels from a source canvas (a reference frame, the current frame for cloning, or an external reference
 /// already mapped to the project palette) into the selected region of a target frame. Everything is computed in character-canvas
 /// coordinates and mapped into the target layer's cropped image; the image grows (with its layer offset adjusted) when the repair
 /// reaches outside it, without changing any other canvas pixel. Multi-layer frames are never flattened.
@@ -128,7 +128,7 @@ public static class ProjectRegionRepair
     }
 
     /// <summary>Merges proposals for DIFFERENT layers of one frame into one proposal whose result is the frame composited with all their
-    /// layer changes (B5 owner-layer replacements, A6 multi-layer repairs). A single proposal is returned unchanged.</summary>
+    /// layer changes (owner-layer replacements, multi-layer repairs). A single proposal is returned unchanged.</summary>
     public static RepairProposal Merge(ProjectCanvasRenderer renderer, int animation, int frame, IReadOnlyList<RepairProposal> proposals)
     {
         ArgumentNullException.ThrowIfNull(proposals); if (proposals.Count == 0) throw new ArgumentException("Nothing to merge.", nameof(proposals));

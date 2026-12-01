@@ -17,11 +17,11 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>Gate N2-A: the coalesced notification cascade must leave exactly the state, notifications and command
+/// <summary>The coalesced notification cascade must leave exactly the state, notifications and command
 /// states of the original (uncoalesced) cascade, with no binding left reading a stale value.</summary>
 public sealed class NotificationCoalescingTests : IDisposable
 {
-    readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-n2a-" + Guid.NewGuid().ToString("N"));
+    readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-notifications-" + Guid.NewGuid().ToString("N"));
     public NotificationCoalescingTests()
     {
         Directory.CreateDirectory(root);
@@ -184,7 +184,7 @@ public sealed class NotificationCoalescingTests : IDisposable
         });
     }
 
-    [GateKRenderFact]
+    [VisualFixtureFact]
     public void RealProjectsKeepStateWithFarFewerNotifications()
     {
         OnSta(async () =>
@@ -241,7 +241,7 @@ public sealed class NotificationCoalescingTests : IDisposable
                 vm.SelectedAnimationIndex = 1; await vm.SelectionTask; await Settle(); Synchronized(0); Assert.Equal(2, vm.FrameRows.Length);
                 vm.SelectedAnimationIndex = 0; await vm.SelectionTask; await Settle(); Synchronized(0);
                 vm.UndoCommand.Execute(null); await vm.EditorTask; await Settle();
-                // Undo keeps the current selection (frame 0 here, as before Gate N2-A); the edited frame shows the restored offset.
+                // Undo keeps the current selection (frame 0 here, as before notification coalescing); the edited frame shows the restored offset.
                 Synchronized(vm.SelectedFrameIndex); timeline.SelectedItem = vm.FrameRows[1]; await Settle(); Synchronized(1); Assert.Equal((short)0, vm.LayerRows[1].X);
                 Assert.True(vm.RedoCommand.CanExecute(null)); Assert.False(vm.UndoCommand.CanExecute(null));
             }

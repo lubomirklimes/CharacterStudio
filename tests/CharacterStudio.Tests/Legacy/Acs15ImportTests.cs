@@ -8,7 +8,7 @@ using Xunit;
 
 namespace CharacterStudio.Tests.Legacy;
 
-/// <summary>Phases L4–L5 on synthetic fixtures: ACS 1.5 → editable project (schema, dedupe, synthesized records, provenance, report,
+/// <summary>ACS 1.5 import on synthetic fixtures: ACS 1.5 → editable project (schema, dedupe, synthesized records, provenance, report,
 /// partial-import confirmation) → ACS 2.1 with the unchanged compiler, checked against the legacy source.</summary>
 public sealed class Acs15ImportTests : IDisposable
 {
@@ -107,7 +107,7 @@ public sealed class Acs15ImportTests : IDisposable
         Assert.Equal(["Move", "Checked", "Fine"], AcsReader.ReadFile(output).Animations.Select(a => a.Name));
     }
 
-    /// <summary>The L5 comparison: every field and pixel of the legacy source against the compiled ACS 2.1 file, with each approved
+    /// <summary>The comparison: every field and pixel of the legacy source against the compiled ACS 2.1 file, with each approved
     /// conversion convention accounted for explicitly.</summary>
     internal static void AssertCompiledMatchesLegacy(Acs15Document legacy, string compiled)
     {

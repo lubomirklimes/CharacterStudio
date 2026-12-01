@@ -7,10 +7,10 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Gate N2-B incremental same-folder Save: unchanged blobs are staged as hard links, changed ones are written.</summary>
+/// <summary>Incremental same-folder Save: unchanged blobs are staged as hard links, changed ones are written.</summary>
 public sealed class ProjectIncrementalSaveTests : IDisposable
 {
-    readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-n2b-links-"+Guid.NewGuid().ToString("N"));
+    readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-incremental-links-"+Guid.NewGuid().ToString("N"));
     readonly string project;
 
     public ProjectIncrementalSaveTests()

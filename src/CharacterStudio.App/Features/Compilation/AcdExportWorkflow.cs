@@ -3,7 +3,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-/// <summary>Phase 6C: File › Export › ACD… — writes the current project (applied edits included) as a Microsoft Agent Character
+/// <summary>File › Export › ACD… — writes the current project (applied edits included) as a Microsoft Agent Character
 /// Description into a NEW folder, like Compile ACS works on a snapshot. The export report is kept in <see cref="LastAcdExport"/>.</summary>
 public sealed partial class MainWindowViewModel
 {

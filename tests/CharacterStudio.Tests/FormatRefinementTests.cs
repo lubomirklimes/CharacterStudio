@@ -6,18 +6,18 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Phase 8 format/authoring refinements from the phase 7D evidence (MicrosoftAgentDiagnostics\phase7d\FinalImplementationRecommendations.md
-/// §2): F1 mouth record image index (u32), F5 Style validity and the explicit Style repair, A3/A4 informational branch/exit diagnostics.</summary>
-public sealed class Phase8FormatTests : IDisposable
+/// <summary>Format and authoring refinements verified against Microsoft Agent 6.1: the mouth record image index (u32), Style validity and
+/// the explicit Style repair, and informational branch/exit diagnostics.</summary>
+public sealed class FormatRefinementTests : IDisposable
 {
     static readonly uint[] Palette = [0x00ff00ff, 0x00102030, 0x00c04010];
-    readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-phase8-" + Guid.NewGuid().ToString("N"));
-    public Phase8FormatTests() => Directory.CreateDirectory(root);
+    readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-format-" + Guid.NewGuid().ToString("N"));
+    public FormatRefinementTests() => Directory.CreateDirectory(root);
     public void Dispose() { try { Directory.Delete(root, true); } catch (IOException) { } }
 
     static (ProjectDocument Project, ProjectEditHistory History) NewCharacter(int images = 1)
     {
-        var p = ProjectDocument.CreateCharacter(new("Phase8", "Phase 8 fixture.", 16, 12, Palette, 0));
+        var p = ProjectDocument.CreateCharacter(new("Format", "Format fixture.", 16, 12, Palette, 0));
         var h = new ProjectEditHistory(p.Model); string image = "";
         for (int i = 0; i < images; i++) image = p.AddIndexedImage(h, 4, 3, [1, 2, 1, 2, 0, 2, 1, 1, 1, 2, 2, (byte)(i % 2 + 1)]);
         Assert.True(ProjectLayerEditing.Add(p.Model, h, 0, 0, p.Model.Images[0].Id, 2, 3));
@@ -76,7 +76,7 @@ public sealed class Phase8FormatTests : IDisposable
     [Fact] public void MouthIndexAboveSixteenBitsIsDrawableWhenTheCountAllowsIt()
     {
         var record = new MouthOverlayRecord(0, 0, 0x10005u, 0, 0, 0, 0);
-        Assert.True(MouthEligibility.Check([record], MouthShape.Closed, 1, 65545).CanDraw);   // 7D d2: 65,545 images, +4 = 1
+        Assert.True(MouthEligibility.Check([record], MouthShape.Closed, 1, 65545).CanDraw);   // 65,545 images, +4 = 1
         Assert.False(MouthEligibility.Check([record], MouthShape.Closed, 1, 65541).CanDraw);  // index == count
         Assert.False(MouthEligibility.Check([record], MouthShape.Closed, 1).CanDraw);         // callers without the count: 16-bit range
         Assert.True(MouthEligibility.Check([record with { ImageIndex = 5 }], MouthShape.Closed, 1).CanDraw);
@@ -139,7 +139,7 @@ public sealed class Phase8FormatTests : IDisposable
             Assert.ThrowsAny<AcsFormatException>(() => AcsCompiler.Compile(p, Path.Combine(root, $"bad-{style:X}.acs")));
             Assert.Equal(style == 0x30, p.CanRepairStyle); // only a missing balloon bit is a documented repair
         }
-        var (q, _) = NewCharacter(); q.Model.Metadata.Style = 0x100; // neither voice bit, no blocks: accepted natively (7C N10)
+        var (q, _) = NewCharacter(); q.Model.Metadata.Style = 0x100; // neither voice bit, no blocks: accepted natively
         Assert.DoesNotContain(ProjectDiagnostics.Analyze(q), d => d.BlocksCompilation);
         AcsCompiler.Compile(q, Path.Combine(root, "style100.acs"));
     }

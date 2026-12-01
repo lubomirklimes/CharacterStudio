@@ -7,7 +7,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>B1–B3 portable building blocks: brush footprints and mask operations, bitmap editing through the repair commit path,
+/// <summary>Portable building blocks: brush footprints and mask operations, bitmap editing through the repair commit path,
 /// region presets, the read-only ACS canvas renderer and indexed mouth-overlay compositing.</summary>
 public sealed class EditingWorkspaceCoreTests
 {

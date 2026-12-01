@@ -4,7 +4,7 @@ namespace CharacterStudio.Core;
 
 /// <summary>
 /// The ACS 2.1 header conventions observed in every examined corpus file, and the defaults CharacterStudio writes for characters it
-/// authors from scratch (research F-06, F-07, G-01, R1-2; docs/research/AcsUnknownFields.md U-01, U-02).
+/// authors from scratch.
 /// </summary>
 /// <remarks>
 /// Evidence: the header word after Style is 2 in 815/815 examined ACS 2.1 files, and every one of them sets exactly one bit of each Style
@@ -40,7 +40,7 @@ public static class HeaderConventions
         return list;
     }
 
-    /// <summary>Why Microsoft Agent 6.1 refuses <paramref name="style"/> (Load fails with 0x80070570, phase 7C N10 / 7D N13, F5): no bit or
+    /// <summary>Why Microsoft Agent 6.1 refuses <paramref name="style"/> (Load fails with 0x80070570): no bit or
     /// both bits of the balloon pair 0x100/0x200, or both bits of the voice pair 0x10/0x20. Neither voice bit is accepted natively. Block
     /// agreement (TTS block iff 0x20, balloon block iff 0x200) is checked separately with the blocks. Empty when the bits are valid.</summary>
     public static IReadOnlyList<string> NativeStyleProblems(uint style)
@@ -53,7 +53,7 @@ public static class HeaderConventions
         return list;
     }
 
-    /// <summary>The documented Style repair (phase 7B §4, 7D F5: "balloon off + TTS off"): adds <see cref="BalloonNone"/> when no balloon
+    /// <summary>The documented Style repair ("balloon off + TTS off"): adds <see cref="BalloonNone"/> when no balloon
     /// bit is set and <see cref="VoiceNone"/> when no voice bit is set; every other bit is kept. Style 0 becomes 0x110. Returns
     /// <paramref name="style"/> unchanged when no balloon bit is missing (the repair only applies to a Style without a balloon bit).</summary>
     public static uint RepairStyle(uint style)

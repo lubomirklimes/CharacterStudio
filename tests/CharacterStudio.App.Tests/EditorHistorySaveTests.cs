@@ -50,7 +50,7 @@ public sealed class EditorHistorySaveTests : IDisposable
         using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(initial);Edit(vm,"42");var before=File.ReadAllBytes(Path.Combine(initial,ProjectStore.ManifestName));
         Assert.False(await vm.SaveAsAsync(initial));Assert.True(vm.IsDirty);Assert.Equal(42,vm.FrameRows[0].Ticks);Assert.Contains("Save failed",vm.FileStatus);
         Assert.Equal(before,File.ReadAllBytes(Path.Combine(initial,ProjectStore.ManifestName)));Assert.False(vm.IsFileBusy);
-        if(OperatingSystem.IsWindows())Assert.False(await vm.SaveAsAsync("C:/Agent/Libraries/editor-forbidden"));
+        Assert.False(await vm.SaveAsAsync(global::CharacterStudio.Tests.ProtectedTestRoot.Inside("editor-forbidden")));
         Assert.True(vm.IsDirty);Assert.Equal(initial,vm.ProjectDirectory);
     }
     [UiFact] public async Task CancelAfterPublicationRetainsValidNewCopyAndDirtyCurrentSession()

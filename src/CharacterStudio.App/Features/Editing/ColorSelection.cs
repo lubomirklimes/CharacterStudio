@@ -8,7 +8,7 @@ using CharacterStudio.Imaging.Repair;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// B5 color selection and replacement in the Tools tab. Select by Color (all matching pixels) and Magic Wand (matching pixels connected to
+/// Color selection and replacement in the Tools tab. Select by Color (all matching pixels) and Magic Wand (matching pixels connected to
 /// the clicked one, 4- or 8-connected) only change the SELECTION: they never touch artwork or history. Matching is by exact palette index
 /// (duplicate colors stay distinct), exact RGB, similar color (Euclidean RGB distance up to the tolerance) or transparency (the actual
 /// transparent index). The rule is evaluated on the visible frame or the selected layer, inside a limit: the whole canvas, the current

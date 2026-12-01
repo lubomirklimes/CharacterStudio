@@ -23,7 +23,7 @@ public sealed class AnimationTransformWorkflowTests
     {
         using var p = Project(); using var vm = await Open(p);
         Assert.True(vm.TransformAnimationCommand.CanExecute(null)); Assert.True(vm.BeginTransform());
-        Assert.True(vm.EditMode); Assert.Equal(EditTab.Transform, vm.EditTab); Assert.True(vm.IsTransformActive); // B1: the Transform tab of the Edit workspace
+        Assert.True(vm.EditMode); Assert.Equal(EditTab.Transform, vm.EditTab); Assert.True(vm.IsTransformActive); // The Transform tab of the Edit workspace
         vm.TransformOffsetX = 2; vm.TransformOffsetY = -1;
         // The preview differs from the original, but nothing was changed.
         Assert.False(vm.LastComparison!.Identical); Assert.False(vm.IsDirty);

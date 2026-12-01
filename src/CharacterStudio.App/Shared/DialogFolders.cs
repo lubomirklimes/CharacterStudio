@@ -4,7 +4,7 @@ using CharacterStudio.Imaging;
 namespace CharacterStudio.App;
 
 /// <summary>Initial folders of the file dialogs, derived from what the user has open — never from where the application is built or
-/// installed (formerly <c>AppContext.BaseDirectory/../../../../../artifacts/…</c>, which exists only in the development tree).</summary>
+/// installed.</summary>
 public static class DialogFolders
 {
     static string Documents => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);

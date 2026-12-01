@@ -159,7 +159,7 @@ public sealed class ProjectAssetEditingTests : IDisposable
         target.Original.Bytes=retained.Length;target.Original.Sha256=ProjectStore.Hash(retained);
         File.WriteAllBytes(Path.Combine(directory,ProjectStore.ManifestName),JsonSerializer.SerializeToUtf8Bytes(p.Model,ProjectStore.Json));p=ProjectDocument.Open(directory);
         byte[] before=JsonSerializer.SerializeToUtf8Bytes(p.Model,ProjectStore.Json),mouth=p.Model.Animations[0].Frames[1].MouthRecords.ToArray();
-        // Gate L: mouth records only reference images, so region/mask/unknown suffix bytes stay byte-exact and editing is allowed.
+        // Mouth records only reference images, so region/mask/unknown suffix bytes stay byte-exact and editing is allowed.
         p.SetMouthOverlay(0,1,MouthShape.Closed,"overlay",12,-7,false);
         var closed=p.EditableMouthOverlays(0,1).Single(r=>r.Type==(byte)MouthShape.Closed);
         Assert.Equal((12,-7,0,1),((int)closed.X,(int)closed.Y,(int)closed.ReplaceFlag,(int)closed.Image));

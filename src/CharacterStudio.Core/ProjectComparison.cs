@@ -18,7 +18,7 @@ public static class ProjectComparison
         using var stream=File.OpenRead(source);
         if(stream.Length>AcsReader.MaxFileBytes)throw new AcsFormatException("limit","Comparison source exceeds 256 MiB.");
         byte[] bytes=new byte[(int)stream.Length];stream.ReadExactly(bytes);
-        // An ACS 1.5 source is compared through the import that produced the project (phase L4); ACS 2.x is unchanged.
+        // An ACS 1.5 source is compared through the import that produced the project; ACS 2.x is unchanged.
         bool legacy=Acs15Reader.IsCandidate(bytes);
         var legacyDocument=legacy?Acs15Document.Open(bytes,source,cancellation:cancellation):null;
         var original=legacyDocument?.Character??AcsReader.Read(bytes);

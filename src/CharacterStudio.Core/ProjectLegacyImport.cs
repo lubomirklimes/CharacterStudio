@@ -21,7 +21,7 @@ public sealed record LegacyImportReport(string Source, string SourceSha256, long
     IReadOnlyList<string> Conventions, IReadOnlyList<string> Findings, IReadOnlyList<ProjectLegacyValue> UnknownValues, LegacyImportCounts Counts);
 
 /// <summary>
-/// ACS 1.5 → editable CharacterStudio project (phase L4). Reads the file with the portable reader (<see cref="Acs15Document"/>), converts it with
+/// ACS 1.5 → editable CharacterStudio project. Reads the file with the portable reader (<see cref="Acs15Document"/>), converts it with
 /// the approved conventions (<see cref="Acs15Conversion"/>) into the existing <see cref="CharacterProject"/> model and publishes it with the
 /// existing project store. The project compiles to ACS 2.1 with the unchanged <see cref="AcsCompiler"/>; ACS 1.5 is never written.
 /// </summary>
@@ -217,7 +217,7 @@ public static class LegacyImport
         var missingReturns = h.Animations.Where(e => imported.Contains(e.Name) && e.ReturnName.Length > 0 && !imported.Contains(e.ReturnName))
             .Select(e => $"Animation '{e.Name}' returns to '{e.ReturnName}' ({Why(e.ReturnName)})").ToList();
         var implicitReturns = h.Animations.Where(e => imported.Contains(e.Name) && e.ReturnName.Length == 0 && imported.Contains(e.Name + "Return") && !e.Name.EndsWith("Return", StringComparison.OrdinalIgnoreCase))
-            .Select(e => $"Animation '{e.Name}' has no return name although '{e.Name}Return' exists; no link is inferred (U15-11).").ToList();
+            .Select(e => $"Animation '{e.Name}' has no return name although '{e.Name}Return' exists; no link is inferred.").ToList();
         legacy.Findings.AddRange(doc.Findings); legacy.Findings.AddRange(unsupportedSounds); legacy.Findings.AddRange(implicitReturns);
         if (doc.IsPartial) legacy.Findings.Add($"Partial import confirmed: {doc.Unavailable.Count} damaged animation(s) omitted ({string.Join(", ", doc.Unavailable.Select(u => u.Name))}).");
         m.Legacy = legacy;

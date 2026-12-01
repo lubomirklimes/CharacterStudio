@@ -57,7 +57,7 @@ public class WindowLayoutTests
                 Assert.Equal(new[]{vm.Animations.ImportGifCommand,vm.Animations.ImportFolderCommand},Descendants(Assert.IsType<WrapPanel>(animationsPane.FindName("ImportActions"))).OfType<Button>().Select(b=>b.Command));
                 var folderButton=Assert.IsType<Button>(animationsPane.FindName("ImportFolderButton"));
                 Assert.Equal("Import Animations from Folder…",folderButton.ToolTip);Assert.Same(animationsPane.TryFindResource("FolderImportIcon"),folderButton.Tag);
-                // B1: the Preview | Edit switch and the contextual editing strip sit together directly above the canvas; the timeline
+                // The Preview | Edit switch and the contextual editing strip sit together directly above the canvas; the timeline
                 // toolbar keeps frame structure and timing only. Snap is a setting of the Tools tab. Operation feedback goes to the status bar.
                 var previewToolbar=Assert.IsType<Border>(window.FindName("TimelineToolBar"));
                 Assert.Null(window.FindName("ManipulationControls"));Assert.Null(window.FindName("CompareToolBar"));
@@ -95,7 +95,7 @@ public class WindowLayoutTests
                 var timeline=Assert.IsType<ListBox>(window.FindName("SourceTimeline"));var timelineMenu=Assert.IsType<ContextMenu>(timeline.ContextMenu);
                 timelineMenu.PlacementTarget=timeline; // ContextMenuService assigns this when the menu opens
                 var bound=new DispatcherFrame();Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ContextIdle,new Action(()=>bound.Continue=false));Dispatcher.PushFrame(bound);
-                Assert.Equal(frameStructure.Append(vm.SetReferenceCommand).Append(vm.TransformAnimationCommand).Append(vm.PasteRepairCommand).Append(vm.PropagateRepairCommand),timelineMenu.Items.OfType<MenuItem>().Where(m=>m.Command!=null).Select(m=>m.Command)); // plus Set as Comparison Reference, Transform, and the B4 Paste Repair / Propagate Repair commands
+                Assert.Equal(frameStructure.Append(vm.SetReferenceCommand).Append(vm.TransformAnimationCommand).Append(vm.PasteRepairCommand).Append(vm.PropagateRepairCommand),timelineMenu.Items.OfType<MenuItem>().Where(m=>m.Command!=null).Select(m=>m.Command)); // plus Set as Comparison Reference, Transform, and the Paste Repair / Propagate Repair commands
                 Assert.Equal(SelectionMode.Extended,timeline.SelectionMode);
                 Assert.True(timeline.AllowDrop);
                 tabs.SelectedIndex=1;content.UpdateLayout();

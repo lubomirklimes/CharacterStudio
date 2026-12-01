@@ -25,7 +25,7 @@ public interface IFrameCanvasSource
     /// <summary>The frame with one mouth overlay (or the overlay alone). Throws <see cref="NotSupportedException"/> with the reason when the
     /// frame has no such overlay record or the record cannot be shown; another shape is never substituted.</summary>
     FrameCanvas RenderMouth(int animation, int frame, MouthShape shape, bool overlayOnly);
-    /// <summary>Frame timing and control metadata (A5/A6: transient durations, duplicate frames, loop and transition context).</summary>
+    /// <summary>Frame timing and control metadata (transient durations, duplicate frames, loop and transition context).</summary>
     FrameDetails Details(int animation, int frame);
     /// <summary>The animation the runtime returns to after this one (return type 0), or null.</summary>
     string? ReturnAnimation(int animation);
@@ -50,7 +50,7 @@ public static class MouthCanvas
         if (layerCount == 0) throw new NotSupportedException($"Frame {frame + 1} has no image layers of its own, so it has no mouth overlays.");
         if (recordBytes.Length == 0) throw new NotSupportedException($"Frame {frame + 1} has no mouth overlay records.");
         var records = MouthOverlayRecords.Read(recordBytes);
-        // The one mouth rule (MouthEligibility.Check); the canvas reports a missing shape first, in its own words (DI-MOUTH-ERRORS).
+        // The one mouth rule (MouthEligibility.Check); the canvas reports a missing shape first, in its own words.
         var check = MouthEligibility.Check(records, shape, layerCount, imageCount);
         if (check.Matches == 0) throw new NotSupportedException($"Frame {frame + 1} has no {shape} mouth overlay.");
         if (check.TooManyRecords || check.Matches != 1) throw new NotSupportedException($"Frame {frame + 1} has duplicate or excessive mouth records.");
@@ -84,7 +84,7 @@ public static class MouthCanvas
 }
 
 /// <summary>
-/// Read-only ACS frames as indexed canvases (B3 inspection): the original image indices are decoded from the opened file on demand and
+/// Read-only ACS frames as indexed canvases (inspection): the original image indices are decoded from the opened file on demand and
 /// cached with a byte budget. No project is created and nothing is written.
 /// </summary>
 public sealed class AcsCanvasRenderer(AcsDocument document, long cacheBytes = 64L * 1024 * 1024) : IFrameCanvasSource

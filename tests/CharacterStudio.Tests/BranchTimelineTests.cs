@@ -33,7 +33,7 @@ public class BranchTimelineTests
         t.Update(20); Assert.Equal(BranchTermination.Completed, t.Termination);
     }
     [Theory]
-    // Phase 8 (7C N4 "branches during exit playback", 7D A2): -2 on an exit path samples the branches with the ordinary rule, backward
+    // -2 on an exit path samples the branches with the ordinary rule, backward
     // and onto the same frame included (formerly only a first, certain, forward branch was followed without a draw).
     [InlineData(100, 3, 3)] [InlineData(99, 3, 3)] [InlineData(100, 0, 0)] [InlineData(100, 1, 1)]
     public void ContinuingExitSamplesBranchesInAnyDirection(int percent, int target, int expected)
@@ -79,7 +79,7 @@ public class BranchTimelineTests
     }
     [Fact] public void ZeroProbabilityNeverBranchesButConsumesOneSample()
     {
-        // Phase 8 (7C N4, 7D A1): no first-weight gate; a frame with records draws once even when every record is 0 %.
+        // No first-weight gate; a frame with records draws once even when every record is 0 %.
         var rng = new FixedRandom(0); var t = new BranchTimeline([F(10, -1, new WeightedBranch(0, 0)), F()], () => rng);
         t.Play(0); t.Update(10); Assert.Equal(1, t.FrameIndex); Assert.Equal(1, rng.Calls);
     }
@@ -91,7 +91,7 @@ public class BranchTimelineTests
     }
     [Fact] public void ExitLeavesFromTheShownFrameAndOverridesProbability()
     {
-        // Phase 8 (7C N5, 7D A14): a requested exit leaves from the frame shown at the next deadline, like a stopped request. Exit -1 there
+        // A requested exit leaves from the frame shown at the next deadline, like a stopped request. Exit -1 there
         // ends the path at once (formerly the diagnostic kept playing normally until a frame with an exit target).
         var rng = new FixedRandom(0);
         var ends = new BranchTimeline([F(10, -1, new WeightedBranch(1, 100)), F(10, 3, new WeightedBranch(0, 100)), F(), F()], () => rng);
@@ -143,7 +143,7 @@ public class BranchTimelineTests
     }
     [Fact] public void EmptyAnimationEndsWithoutFrameEvents()
     { var t = new BranchTimeline([]); Assert.Empty(t.Play(0)); Assert.Equal(BranchTermination.Completed, t.Termination); }
-    // Phase 8 (7C N4/N5, 7D A3/A4): out-of-range targets, records above 100 %, sums above 100 % and exit values below -2 are accepted.
+    // Out-of-range targets, records above 100 %, sums above 100 % and exit values below -2 are accepted.
     // An out-of-range branch keeps its interval and continues sequentially; < -2 ends an exit path like -1.
     [Theory]
     [InlineData(-1, 10)] [InlineData(2, 100)] [InlineData(0, 101)]
@@ -227,7 +227,7 @@ public class BranchTimelineTests
         var t = AcsBranchPlayback.Create(a); var entries = t.Play(0).Concat(t.Update(100)).ToList();
         t.RequestExit(); entries.AddRange(t.Update(5000));
         // Normal 0 -> 10..26; explicit edge 26 -> 1; -2 continues 1..9;
-        // the 100 % branch of frame 9 (sampled like any branch since phase 8, 7D A2) skips to terminal control frame 27.
+        // the 100 % branch of frame 9 (sampled like any branch) skips to terminal control frame 27.
         Assert.Equal(new[] { 0 }.Concat(Enumerable.Range(10, 17)).Concat(Enumerable.Range(1, 9)).Append(27), entries.Select(e => e.FrameIndex));
         Assert.Equal("exit-branch", entries.Last().Cause);
         Assert.Equal(BranchTermination.Completed, t.Termination);
@@ -235,7 +235,7 @@ public class BranchTimelineTests
     [Fact] public void SyntheticInvalidReferencesRemainRawAndExecuteNatively()
     {
         var a = Assert.Single(AcsReader.Read(Fixture((101u << 16) | 99)).Animations);
-        // Phase 8: invalid references stay raw and execute like Microsoft Agent 6.1 (target 99 out of range → sequential, 7D A4); a named
+        // Invalid references stay raw and execute like Microsoft Agent 6.1 (target 99 out of range → sequential); a named
         // return no longer refuses the single-animation diagnostic (the return belongs to the next request).
         Assert.Equal((101u << 16) | 99, a.Frames[0].Branches[0]);
         var played = AcsBranchPlayback.Create(a); played.Play(0); played.Update(100); Assert.Equal(BranchTermination.Completed, played.Termination);

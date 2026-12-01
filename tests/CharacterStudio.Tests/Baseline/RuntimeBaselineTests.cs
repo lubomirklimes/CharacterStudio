@@ -7,7 +7,7 @@ using CharacterStudio.Core;
 namespace CharacterStudio.Tests.Baseline;
 
 /// <summary>
-/// AR-F0 regression baseline. The committed report was captured before the architecture refactoring from the unmodified
+/// Regression baseline. The committed report was captured before the architecture refactoring from the unmodified
 /// implementation; it is regression evidence of CharacterStudio behavior (including the known divergences between preview modes),
 /// not proof of Microsoft Agent compatibility. Never regenerate it to make a change pass: investigate every difference.
 /// </summary>
@@ -39,15 +39,14 @@ public sealed class RuntimeBaselineTests
         return BaselineReport.Compile(ProjectDocument.Open(project), 4, Path.Combine(work, "clean-compiled.acs"));
     }
 
-    /// <summary>The committed report since phase 6A: identical to the pre-refactoring report except for the seeded traces, which follow the
-    /// specified generator (<see cref="AgentRandom"/>). Reviewed difference: docs/architecture/Phase6AVerification.md.</summary>
+    /// <summary>The committed report: identical to the pre-refactoring report except for the seeded traces, which follow the
+    /// specified generator (<see cref="AgentRandom"/>).</summary>
     [Fact]
     public void SyntheticCharacterMatchesCommittedBaseline() => Compare("synthetic-baseline.txt", Generate());
 
-    /// <summary>The pre-refactoring report (captured before phase 1) with the pre-6A random source injected: the generator was the only
-    /// cause of the phase-6A seeded-trace differences. Phase 8 regenerated both reports for the verified Microsoft Agent rules (no
-    /// first-weight gate, sampled exit branches, ReturnType 1 without a return, resting presentation); the before/after diff is mapped to
-    /// the findings in docs/architecture/Phase8Verification.md.</summary>
+    /// <summary>The pre-refactoring report with the previous random source injected: the generator was the only
+    /// cause of the seeded-trace differences. Both reports were regenerated for the verified Microsoft Agent rules (no
+    /// first-weight gate, sampled exit branches, ReturnType 1 without a return, resting presentation).</summary>
     [Fact]
     public void SyntheticCharacterMatchesPreRefactoringBaselineWithTheFormerRandomSource()
         => Compare("synthetic-baseline-system-random.txt", Generate(seed => new LegacySystemRandom(seed)));

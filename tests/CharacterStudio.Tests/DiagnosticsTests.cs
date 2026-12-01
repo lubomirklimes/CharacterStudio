@@ -8,7 +8,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>A5/A6 diagnostics on synthetic fixtures with exact expected locations, plus counterexamples that must not be reported.</summary>
+/// <summary>Diagnostics on synthetic fixtures with exact expected locations, plus counterexamples that must not be reported.</summary>
 public sealed class DiagnosticsTests : IDisposable
 {
     readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-a5-" + Guid.NewGuid().ToString("N"));
@@ -278,7 +278,7 @@ public sealed class DiagnosticsTests : IDisposable
     [Fact] public async Task StructuralValidationIsReusedAndReadOnlyAcsAnalysisMatchesTheProject()
     {
         var face = Face(); face[13, 9] = '3'; face[11, 10] = '.'; var (doc, _) = Project(face, Face());
-        doc.Model.Animations[0].Frames[1].Branches = [(50u << 16) | 7]; // a branch to a frame that does not exist (phase 8: informational, its interval continues sequentially)
+        doc.Model.Animations[0].Frames[1].Branches = [(50u << 16) | 7]; // a branch to a frame that does not exist (informational, its interval continues sequentially)
         Assert.Contains(Run(doc, only: Only("structure.validation")).Issues, i => i.Severity == IssueSeverity.Suggestion && i.Explanation.Contains("does not exist") && i.Explanation.Contains("continues sequentially"));
         doc.Model.Animations[0].Frames[1].Branches = [];
         string acs = Path.Combine(root, "a5.acs"); AcsCompiler.Compile(doc, acs); byte[] hash = System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(acs));

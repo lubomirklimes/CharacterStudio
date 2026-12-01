@@ -14,7 +14,7 @@ using CharacterStudio.Core;
 namespace CharacterStudio.App.Tests.Baseline;
 
 /// <summary>
-/// AR-F0 regression baseline of what the Playback tab presents, captured before the architecture refactoring: sequential preview,
+/// Regression baseline of what the Playback tab presents, captured before the architecture refactoring: sequential preview,
 /// branch/exit diagnostic (semantic preview), request playback (queue, interrupt, states, sound cues), lip-sync preview, for the
 /// compiled ACS and for the same character opened as an editable project. The known divergences between the modes (hold frames
 /// blank in request mode, previous image in the previews; first-branch-weight-0 eligibility) are part of this evidence.
@@ -137,13 +137,13 @@ public sealed class PreviewBaselineTests : IDisposable
     // The scenario advances this clock; the view models read it through their injected time source.
     double currentTime;
 
-    /// <summary>The committed report since phase 6A: identical to the pre-refactoring report except for the seeded traces (request
-    /// playback and the branch/exit diagnostic), which follow the specified generator <see cref="AgentRandom"/> (docs/architecture/Phase6AVerification.md).</summary>
+    /// <summary>The committed report: identical to the pre-refactoring report except for the seeded traces (request
+    /// playback and the branch/exit diagnostic), which follow the specified generator <see cref="AgentRandom"/>.</summary>
     [UiFact]
     public async Task PlaybackTabMatchesCommittedBaseline() => Compare("preview-baseline.txt", await Generate());
 
-    /// <summary>The pre-refactoring report (unchanged since it was captured) is still reproduced byte for byte with the pre-6A random source
-    /// injected: the generator is the only cause of the phase-6A differences, and the scheduler extension changed nothing else here.</summary>
+    /// <summary>The pre-refactoring report (unchanged since it was captured) is still reproduced byte for byte with the former random source
+    /// injected: the generator is the only cause of the seeded-trace differences, and the scheduler extension changed nothing else here.</summary>
     [UiFact]
     public async Task PlaybackTabMatchesPreRefactoringBaselineWithTheFormerRandomSource()
         => Compare("preview-baseline-system-random.txt", await Generate(() => new LegacySystemRandom(0)));

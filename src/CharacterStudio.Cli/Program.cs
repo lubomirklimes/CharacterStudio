@@ -2,14 +2,14 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using CharacterRuntime.Acs;
 using CharacterRuntime.Core;
-using CharacterRuntime.Conformance;
 using CharacterStudio.Imaging;
 using CharacterStudio.Core;
 
 var json = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-// ACS 1.5 (phase L6): compound files are recognized by their signature; ACS 2.x keeps its reader, outputs and errors unchanged.
+// ACS 1.5: compound files are recognized by their signature; ACS 2.x keeps its reader, outputs and errors unchanged.
 static bool IsLegacy(string path) { Span<byte> head = stackalloc byte[8]; using var s = File.OpenRead(path); return s.ReadAtLeast(head, 8, throwOnEndOfStream: false) == 8 && CompoundFile.HasSignature(head); }
 static IAcsDocument OpenDocument(string path) => IsLegacy(path) ? Acs15Document.Open(path) : AcsDocument.Open(path);
+if (ProtectedLocations.SettingsError is { } settingsError) Console.Error.WriteLine("Warning: " + settingsError + " Only folders from environment variables are protected.");
 try
 {
     if(args.Length>=2&&args[0]=="verify-compiled")
@@ -28,7 +28,7 @@ try
     }
     if(args.Length>=2&&args[0]=="export-acd")
     {
-        // Phase 6C: a project directory is exported directly; an ACS file is decompiled into a temporary project first (deleted afterwards).
+        // A project directory is exported directly; an ACS file is decompiled into a temporary project first (deleted afterwards).
         int at=Array.IndexOf(args,"--out");if(at<0||at+1>=args.Length)throw new ArgumentException("export-acd requires --out <new-directory>.");
         int nameAt=Array.IndexOf(args,"--name");string? name=nameAt>=0&&nameAt+1<args.Length?args[nameAt+1]:null;
         using var cancel=new CancellationTokenSource();Console.CancelKeyPress+=(_,e)=>{e.Cancel=true;cancel.Cancel();};
@@ -96,74 +96,6 @@ try
         string output=PngExport.ValidateDestination(Option("--out"),args[1]);var result=doc.DecodeMouthFrame(a,f,shape);
         PngExport.Write(output,result.Bitmap,original:args[1]);Console.WriteLine(JsonSerializer.Serialize(new{animation=name,frame=f,shape=shape.ToString(),output,warnings=result.Warnings},json));return 0;
     }
-    // Phase 11 (DI-CLI-TRACE): the trace commands run the real runtime (CharacterAgent on a manual clock) through the conformance
-    // script engine and print its canonical trace; the CLI keeps no scheduler loop of its own.
-    if (args.Length >= 2 && args[0] == "conformance")
-    {
-        // characterstudio conformance <fixture-directory> [--filter <text>] [--out <result.json>] [--full]
-        string root = Path.GetFullPath(args[1]);
-        if (!File.Exists(Path.Combine(root, ConformanceManifest.FileName))) throw new ArgumentException("conformance expects a fixture directory with manifest.json: " + args[1]);
-        int filterAt = Array.IndexOf(args, "--filter"), outAt = Array.IndexOf(args, "--out");
-        string? filter = filterAt >= 0 && filterAt + 1 < args.Length ? args[filterAt + 1] : null;
-        var suite = ConformanceRunner.RunSuite(file => File.ReadAllBytes(Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar))),
-            filter == null ? null : id => id.Contains(filter, StringComparison.OrdinalIgnoreCase));
-        string report = suite.ToJson(args.Contains("--full"));
-        if (outAt >= 0 && outAt + 1 < args.Length) File.WriteAllText(Path.GetFullPath(args[outAt + 1]), report, new System.Text.UTF8Encoding(false)); else Console.Write(report);
-        foreach (var failed in suite.Fixtures.Where(f => !f.Pass)) Console.Error.WriteLine($"FAIL {failed.Id}: {failed.Difference}");
-        Console.Error.WriteLine($"conformance: {suite.Passed}/{suite.Fixtures.Count} passed ({string.Join(", ", suite.ByGroup.OrderBy(g => int.Parse(g.Key[1..])).Select(g => $"{g.Key} {g.Value.Passed}/{g.Value.Total}"))}); suite {suite.SuiteSha256}; {suite.Platform}");
-        return suite.Failed == 0 && suite.Fixtures.Count > 0 ? 0 : 2;
-    }
-    if (args.Length >= 2 && args[0] is "trace-requests" or "trace-animation" or "trace-script")
-    {
-        string Option(string key) { int at = Array.IndexOf(args, key); return at >= 0 && at + 1 < args.Length ? args[at + 1] : throw new ArgumentException("Missing " + key); }
-        int Number(string key, int fallback, int max)
-        {
-            if (!args.Contains(key)) return fallback;
-            int value = int.Parse(Option(key), System.Globalization.CultureInfo.InvariantCulture);
-            return value >= 0 && value <= max ? value : throw new ArgumentException($"{key} must be 0..{max}.");
-        }
-        byte[] bytes = File.ReadAllBytes(args[1]);
-        long seed = args.Contains("--seed") ? long.Parse(Option("--seed"), System.Globalization.CultureInfo.InvariantCulture) : 0;
-        static SortedDictionary<string, object?> Step(string op, params (string Key, object? Value)[] more) { var step = Canonical.Obj(more); step["op"] = op; return step; }
-        var steps = new List<object?>(); string scope;
-        if (args[0] == "trace-script")
-        {
-            // A JSON list of script steps (docs/conformance/CanonicalTraceFormat.md §5.1), run against one agent "a" of this character.
-            if (Canonical.Parse(File.ReadAllBytes(Option("--script"))) is not IEnumerable<object?> list) throw new ArgumentException("--script expects a JSON list of steps.");
-            steps.AddRange(list); scope = "script on one agent";
-        }
-        else if (args[0] == "trace-requests")
-        {
-            string[] selected = Option("--animations").Split(',', StringSplitOptions.RemoveEmptyEntries);
-            if (selected.Length is < 1 or > 32) throw new ArgumentException("Select 1..32 animation names.");
-            int interruptMs = args.Contains("--interrupt-ms") ? Number("--interrupt-ms", 0, 30_000) : -1;
-            foreach (string name in selected) steps.Add(Step("play", ("animation", name)));
-            if (interruptMs >= 0) { steps.Add(Step("run", ("ms", (long)interruptMs), ("step", 10L))); steps.Add(Step("play", ("animation", Option("--interrupt-animation")), ("interrupt", true))); }
-            steps.Add(Step("runUntilIdle", ("step", 10L), ("maxMs", 30_000L))); steps.Add(Step("stopAll", ("kinds", "all"))); steps.Add(Step("advance", ("ms", 0L)));
-            scope = "FIFO Play requests" + (interruptMs >= 0 ? $", interrupting Play at {interruptMs} ms" : "") + "; bounded at 30 s (requests still running then are stopped)";
-        }
-        else
-        {
-            // One animation; --exit-ms stops it (default 1000 ms); the exit path of a stopped request plays inside the next request that
-            // plays an animation (RuntimeBehaviorSpecification.md §3), so --then <animation> shows it.
-            int exitMs = Number("--exit-ms", 1000, 30_000);
-            steps.Add(Step("play", ("animation", Option("--animation"))));
-            steps.Add(Step("run", ("ms", (long)exitMs), ("step", 10L))); steps.Add(Step("cancel", ("request", 1L)));
-            if (args.Contains("--then")) steps.Add(Step("play", ("animation", Option("--then"))));
-            steps.Add(Step("runUntilIdle", ("step", 10L), ("maxMs", 30_000L))); steps.Add(Step("stopAll", ("kinds", "all"))); steps.Add(Step("advance", ("ms", 0L)));
-            scope = $"one Play request, stopped at {exitMs} ms when still running" + (args.Contains("--then") ? ", then a second Play request (it plays the exit path first)" : "; a pending exit path plays inside the next animation request (--then)");
-        }
-        var input = Canonical.Obj(("agents", Canonical.List(Canonical.Obj(("id", "a"), ("character", "file"), ("seed", seed), ("visible", true)))), ("steps", steps));
-        object? trace = ConformanceRunner.Execute("script", input, _ => bytes);
-        var source = CharacterFile.Open(bytes, Path.GetFileName(args[1]));
-        Console.Write(Canonical.Pretty(Canonical.Obj(("command", args[0]), ("format", ConformanceFixture.Format), ("scope", scope + "; CharacterRuntime request playback on a manual clock, canonical trace (times in microseconds)"),
-            ("seed", seed), ("animations", source.Character.Animations.Select((a, index) => (object?)Canonical.Obj(("index", index), ("name", a.Name))).ToList()),
-            ("unavailable", Canonical.ListOf(source.UnavailableAnimations.Keys.Order(StringComparer.Ordinal))), ("steps", steps), ("trace", trace), ("traceSha256", Canonical.Hash(trace)))));
-        if (trace is not IReadOnlyDictionary<string, object?> result || result.ContainsKey("error")) return 2;
-        var requests = ((IEnumerable<object?>)result["requests"]!).Cast<IReadOnlyDictionary<string, object?>>().ToArray();
-        // trace-requests: 0 when every request completed (as before); trace-animation and trace-script: 0 unless a request failed.
-        return args[0] == "trace-requests" ? requests.All(r => (string)r["status"]! == "completed") ? 0 : 2 : requests.Any(r => (string)r["status"]! == "failed") ? 2 : 0;
-    }
     if (args.Length >= 2 && args[0] == "export-sprite-sheet")
     {
         string Option(string key) { int at = Array.IndexOf(args, key); return at >= 0 && at + 1 < args.Length ? args[at + 1] : throw new ArgumentException("Missing " + key); }
@@ -180,7 +112,7 @@ try
         string Option(string name) { int i=Array.IndexOf(args,name); return i>=0 && i+1<args.Length?args[i+1]:throw new ArgumentException("Missing "+name); }
         string output=Path.GetFullPath(Option("--out")), name=Option("--animation");
         // Every protected root (configured corpus, AGENTSTUDIO_PROTECTED_ROOTS, workspace defaults), not only the corpus.
-        if(ProtectedLocations.Contains(output)) throw new ArgumentException("Exports must be outside Libraries.");
+        if(ProtectedLocations.Contains(output)) throw new ArgumentException("Exports cannot be written into a protected directory.");
         string HashFile() { using var stream=File.OpenRead(args[1]); return Convert.ToHexString(SHA256.HashData(stream)); }
         string before=HashFile(); var document=OpenDocument(args[1]);
         int index=Array.FindIndex(document.Character.Animations,a=>a.Name.Equals(name,StringComparison.Ordinal));
@@ -206,7 +138,7 @@ try
     }
     if (args.Length == 2 && args[0] == "mouth-anchors")
     {
-        // Phase 5G: read-only mouth anchor inspection of an ACS file or an editable project (nothing is written).
+        // Read-only mouth anchor inspection of an ACS file or an editable project (nothing is written).
         bool project = Directory.Exists(args[1]);
         Character character; IFrameCanvasSource renderer; Func<uint, (int, int)?> size;
         if (project) { var p = ProjectDocument.Open(args[1]); character = p.ToPlaybackCharacter(); renderer = new ProjectCanvasRenderer(p); size = i => i < p.Model.Images.Count ? (p.Model.Images[(int)i].Width, p.Model.Images[(int)i].Height) : null; }
@@ -221,7 +153,7 @@ try
         var stored = frames.Where(m => !m.Zero).ToArray();
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            scope = "stored mouth anchor words vs the geometric center of the union of the overlays' opaque pixels (estimate, not the correct anchor; meaning unverified, U-04); read-only",
+            scope = "stored mouth anchor words vs the geometric center of the union of the overlays' opaque pixels (estimate, not the correct anchor; meaning unverified); read-only",
             frames = frames.Count, zero = frames.Count(m => m.Zero), stored = stored.Length, consistentAcrossShapes = stored.Count(m => m.Consistent), inside = stored.Count(m => m.Inside),
             within1px = stored.Count(m => Math.Abs(m.DeltaX) <= 1 && Math.Abs(m.DeltaY) <= 1), within3px = stored.Count(m => Math.Abs(m.DeltaX) <= 3 && Math.Abs(m.DeltaY) <= 3),
             maxAbsDelta = stored.Length == 0 ? 0 : stored.Max(m => Math.Max(Math.Abs(m.DeltaX), Math.Abs(m.DeltaY))),
@@ -300,11 +232,10 @@ try
         File.WriteAllText(output, JsonSerializer.Serialize(new { schemaVersion = 1, total = rows.Count, parsed = passed, unsupported, failed, files = rows }, json));
         Console.WriteLine($"total={rows.Count} parsed={passed} unsupported={unsupported} failed={failed}"); return failed > 0 ? 2 : 0;
     }
-    Console.Error.WriteLine("ACS 1.5 (.acs compound files) is recognized by inspect, scan, decompile [--allow-partial], export-*, trace-* and verify-project. mouth-anchors <file.acs|project> inspects mouth anchor words (read-only). Exit codes: 0 success, 1 error (JSON on stderr), 2 verification mismatch or failed request, 3 partial ACS 1.5 import needs --allow-partial (report JSON on stdout), 130 cancelled.");
-    Console.Error.WriteLine("characterstudio inspect <file.acs> | scan <directory> --recursive --json <path> | export-frames <file.acs> --animation <name> --out <directory> | export-sprite-sheet <file.acs> --animation <name> --out <file.png> [--columns 6] | trace-animation <file.acs> --animation <name> [--seed 0] [--exit-ms 1000] [--then <name>] | trace-requests <file.acs> --animations <name,name> [--seed 0] [--interrupt-ms N --interrupt-animation name] | trace-script <file.acs> --script <steps.json> [--seed 0] | conformance <fixture-directory> [--filter <text>] [--out <result.json>] [--full] | export-mouth <file.acs> --animation <name> --frame <index> --shape <ACS shape> --out <file.png> | verify-compiled <project-directory> --acs <file.acs> [--reloaded-project <directory>] | compile-project <project-directory> --out <new-file.acs> | decompile <file.acs> --out <new-directory> | export-acd <project-directory|file.acs> --out <new-directory> [--name <stem>] [--allow-partial] | project-inspect <project-directory> | project-export-sprite-sheet <project-directory> --animation <name> --out <file.png> | verify-project <file.acs> --project <directory>"); return args.Length==1&&args[0]=="--help"?0:64;
+    Console.Error.WriteLine("ACS 1.5 (.acs compound files) is recognized by inspect, scan, decompile [--allow-partial], export-* and verify-project. mouth-anchors <file.acs|project> inspects mouth anchor words (read-only). Exit codes: 0 success, 1 error (JSON on stderr), 2 verification mismatch or failed scan, 3 partial ACS 1.5 import needs --allow-partial (report JSON on stdout), 130 cancelled.");
+    Console.Error.WriteLine("characterstudio inspect <file.acs> | scan <directory> --recursive --json <path> | export-frames <file.acs> --animation <name> --out <directory> | export-sprite-sheet <file.acs> --animation <name> --out <file.png> [--columns 6] | export-mouth <file.acs> --animation <name> --frame <index> --shape <ACS shape> --out <file.png> | verify-compiled <project-directory> --acs <file.acs> [--reloaded-project <directory>] | compile-project <project-directory> --out <new-file.acs> | decompile <file.acs> --out <new-directory> | export-acd <project-directory|file.acs> --out <new-directory> [--name <stem>] [--allow-partial] | project-inspect <project-directory> | project-export-sprite-sheet <project-directory> --animation <name> --out <file.png> | verify-project <file.acs> --project <directory>"); return args.Length==1&&args[0]=="--help"?0:64;
 }
 catch (OperationCanceledException) { Console.Error.WriteLine("Operation cancelled; unpublished staging cleaned up.");return 130; }
-catch (ConformanceException ex) { Console.Error.WriteLine(JsonSerializer.Serialize(new { error = ex.Code, message = ex.Message }, json)); return 1; }
 catch (Exception ex) when (ex is AcsFormatException or IOException or UnauthorizedAccessException or ArgumentException or FormatException or OverflowException or NotSupportedException or JsonException)
 {
     Console.Error.WriteLine(JsonSerializer.Serialize(new { error = ex is AcsFormatException f ? f.Code : ex.GetType().Name, message = ex.Message }, json)); return 1;

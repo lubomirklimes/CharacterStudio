@@ -8,11 +8,11 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Gate L: native layer order, lossless preservation, palette/metadata editing and authoring diagnostics.</summary>
-public sealed class GateLCompatibilityTests : IDisposable
+/// <summary>Native layer order, lossless preservation, palette/metadata editing and authoring diagnostics.</summary>
+public sealed class NativeCompatibilityTests : IDisposable
 {
-    readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-gatel-"+Guid.NewGuid().ToString("N"));
-    public GateLCompatibilityTests()=>Directory.CreateDirectory(root);
+    readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-native-"+Guid.NewGuid().ToString("N"));
+    public NativeCompatibilityTests()=>Directory.CreateDirectory(root);
     public void Dispose()=>Directory.Delete(root,true);
     static string Corpus(params string[] parts)=>Path.Combine([Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!,..parts]);
 
@@ -32,7 +32,7 @@ public sealed class GateLCompatibilityTests : IDisposable
     [Fact] public void FrameLayerZeroIsDrawnInFrontAsTheNativeRuntimeDoes()
     {
         var p=Probe(out _);var frame=p.DecodeAnimation(0).Frames[0];
-        // Overlap (2..3,2..3): red layer 0 in front, matching the Double Agent capture in artifacts/gate-l/native-probe.
+        // Overlap (2..3,2..3): red layer 0 in front, matching a native Double Agent capture.
         Assert.Equal(0xFF0000u,Pixel(frame,3,3));Assert.Equal(0x0000FFu,Pixel(frame,5,5));
         string acs=Path.Combine(root,"probe.acs");AcsCompiler.Compile(p,acs);
         Assert.Equal(0xFF0000u,Pixel(AcsDocument.Open(acs).DecodeAnimation(0).Frames[0],3,3));
@@ -103,7 +103,7 @@ public sealed class GateLCompatibilityTests : IDisposable
         Assert.Contains(d,x=>x.Code=="duration-native"&&x.Animation==0&&x.Frame==0);
         Assert.Contains(d,x=>x.Code=="return-name"&&x.Animation==1);
         Assert.Contains(d,x=>x.Code=="unreachable-frame"&&x.Animation==1&&x.Frame==1);
-        // Phase 8 (7D A3/A4): an out-of-range branch target is informational (its interval continues sequentially) and compiles verbatim.
+        // An out-of-range branch target is informational (its interval continues sequentially) and compiles verbatim.
         Assert.DoesNotContain(d,x=>x.BlocksCompilation);
         var branch=Assert.Single(d,x=>x.Code=="branch-target");Assert.Equal(DiagnosticSeverity.RuntimeConcern,branch.Severity);Assert.Equal((1,2),(branch.Animation,branch.Frame));
         AcsCompiler.Compile(p,Path.Combine(root,"branch-target.acs"));

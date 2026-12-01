@@ -9,7 +9,7 @@ namespace CharacterStudio.Core;
 /// <summary>Editor-only project metadata whose members are all optional in the strict project JSON (validated by its own rules instead).</summary>
 public interface IEditorMetadata;
 
-/// <summary>A5 project diagnostic configuration (editor-only, next to region presets; never compiled into the ACS). Built-in profiles are code;
+/// <summary>Project diagnostic configuration (editor-only, next to region presets; never compiled into the ACS). Built-in profiles are code;
 /// only customized profiles and persistent suppressions are stored.</summary>
 public sealed class ProjectDiagnosticSettings : IEditorMetadata
 {
@@ -130,7 +130,7 @@ public sealed record ResolvedRule(bool Enabled, IReadOnlyDictionary<string, doub
     public override int GetHashCode() => HashCode.Combine(Enabled, RegionId, Settings.Count);
 }
 
-/// <summary>The rule catalog and built-in profiles (A5/A6).</summary>
+/// <summary>The rule catalog and built-in profiles.</summary>
 public static class DiagnosticCatalog
 {
     public const string General = "general", MostlyStatic = "static", Moving = "moving", Strict = "strict";
@@ -169,7 +169,7 @@ public static class DiagnosticCatalog
         new("temporal.position-jitter", "Position jitter", IssueCategory.Temporal, "A short-lived jump of the character's anchor or baseline while the neighbors agree.", D(("threshold", 3)), NotMoving),
         new("temporal.scale-jitter", "Scale jitter", IssueCategory.Temporal, "A short-lived change of the visible height while the neighbors agree.", D(("thresholdPercent", 4)), NotMoving),
         new("temporal.duplicate-frames", "Duplicate frames", IssueCategory.Temporal, "Consecutive frames with identical artwork (often intentional for timing or sound).", D(), All),
-        // Phase 5G: inspection only (research U-04). Off in every built-in profile; enabled for one run by the Diagnostics strip's "Mouth anchors"
+        // Inspection only. Off in every built-in profile; enabled for one run by the Diagnostics strip's "Mouth anchors"
         // check box or in a custom profile. It never changes anchors or any other data.
         new("mouth.anchor", "Mouth anchor (diagnostic)", IssueCategory.Structural, "Stored mouth anchor words compared with the geometric center of the mouth rectangle (an estimate, not the correct anchor; the meaning of the words is unverified).", D(), []),
     ];

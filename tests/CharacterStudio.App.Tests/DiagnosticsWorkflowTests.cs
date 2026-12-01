@@ -49,7 +49,7 @@ internal sealed class FaceProject : IDisposable
     public void Dispose() { try { System.IO.Directory.Delete(Root, true); } catch (IOException) { } }
 }
 
-/// <summary>A5/A6 in the Edit workspace: the Diagnostics tab, the findings list, navigation without modification, suppressions through history,
+/// <summary>In the Edit workspace: the Diagnostics tab, the findings list, navigation without modification, suppressions through history,
 /// repairs with reanalysis, stale results, expectations, read-only ACS analysis, and what the real window displays.</summary>
 public sealed class DiagnosticsWorkflowTests
 {

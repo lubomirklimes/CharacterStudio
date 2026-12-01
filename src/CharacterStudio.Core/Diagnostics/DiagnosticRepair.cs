@@ -6,8 +6,8 @@ using CharacterStudio.Imaging.Repair;
 namespace CharacterStudio.Core;
 
 /// <summary>
-/// A6 deterministic repair proposals for findings. Each method turns the finding's evidence mask on one frame into desired palette indices and
-/// proposes them through the A3 repair path (each pixel in the layer that shows it, merged into one frame proposal), so previews equal
+/// Deterministic repair proposals for findings. Each method turns the finding's evidence mask on one frame into desired palette indices and
+/// proposes them through the repair path (each pixel in the layer that shows it, merged into one frame proposal), so previews equal
 /// commits, layers are never flattened, shared images are copied on write and a confirmed set is one Undo step. The palette is never changed.
 /// <list type="bullet">
 /// <item>Replace from reference: the reference's pixels at the same canvas positions.</item>

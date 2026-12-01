@@ -20,7 +20,7 @@ public enum ColorTarget
     Reference,
 }
 
-/// <summary>A B5 Replace Color operation: a color rule evaluated independently in every target frame, restricted to an outer region (a
+/// <summary>A Replace Color operation: a color rule evaluated independently in every target frame, restricted to an outer region (a
 /// reusable canvas mask such as a "Mouth" preset) so intended matching colors outside it stay untouched.</summary>
 /// <param name="Layer">SelectedLayer source: the layer evaluated and edited. VisibleFrame: ignored (each pixel is edited in the layer that
 /// shows it — the explicit owner-layer policy).</param>
@@ -37,8 +37,8 @@ public sealed record ColorReplacement(ColorRule Rule, ColorSource Source, Canvas
 public sealed record ColorReplaceResult(int Animation, int Frame, CanvasMask Matches, int SkippedOtherLayers, IReadOnlyList<int> Layers, RepairProposal? Proposal, string Detail);
 
 /// <summary>
-/// B5 indexed-aware color selection and replacement. Rules match exact indices, exact RGB or similar colors (Euclidean RGB), or
-/// transparency; the palette is never changed. Replacements go through the A3 repair path per layer and are merged into one frame
+/// Indexed-aware color selection and replacement. Rules match exact indices, exact RGB or similar colors (Euclidean RGB), or
+/// transparency; the palette is never changed. Replacements go through the repair path per layer and are merged into one frame
 /// proposal, so commits keep layer structure, copy-on-write for shared images and one Undo step.
 /// </summary>
 public static class ProjectColorEditing

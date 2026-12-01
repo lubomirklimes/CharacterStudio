@@ -43,9 +43,9 @@ public sealed class CompilerTests : IDisposable
         var p=Authored(Path.Combine(root,"project"));string output=Path.Combine(root,"new.acs");File.WriteAllBytes(output,[1,2,3]);Assert.Throws<IOException>(()=>AcsCompiler.Compile(p,output));Assert.Equal(new byte[]{1,2,3},File.ReadAllBytes(output));
         string failed=Path.Combine(root,"failed.acs");Assert.Throws<AcsFormatException>(()=>AcsCompiler.Compile(p,failed,policy:new(MaxOutputBytes:40)));Assert.False(File.Exists(failed));Assert.Empty(Directory.GetFiles(root,".agentstudio-compile-*"));
         using var cancel=new CancellationTokenSource();cancel.Cancel();Assert.Throws<OperationCanceledException>(()=>AcsCompiler.Compile(p,failed,cancel.Token));Assert.False(File.Exists(failed));
-        if(OperatingSystem.IsWindows())Assert.Throws<ArgumentException>(()=>AcsCompiler.Compile(p,"C:/Agent/Libraries/compiler-forbidden.acs"));
+        Assert.Throws<ArgumentException>(()=>AcsCompiler.Compile(p,ProtectedTestRoot.Inside("compiler-forbidden.acs")));
     }
-    // Phase 8 (7D A3/A4): "branch" (out-of-range target, weight above 100 %) and "exit" (below -2) moved here from the refusal theory below.
+    // "branch" (out-of-range target, weight above 100 %) and "exit" (below -2) moved here from the refusal theory below.
     [Theory] [InlineData("state")] [InlineData("return")] [InlineData("exit-past-end")] [InlineData("branch")] [InlineData("exit")]
     public void UnresolvedNamesAndExitPastEndAreKeptVerbatimAndReportedNotRefused(string type)
     {

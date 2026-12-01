@@ -8,7 +8,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App.Tests;
 
-// Gate J: new character creation, editable identity, GIF-based authoring, compilation and reopening.
+// New character creation, editable identity, GIF-based authoring, compilation and reopening.
 public sealed class NewCharacterTests : IDisposable
 {
     readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-new-character-" + Guid.NewGuid().ToString("N"));

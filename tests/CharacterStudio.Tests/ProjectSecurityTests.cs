@@ -121,7 +121,7 @@ public sealed class ProjectSecurityTests : IDisposable
     }
     [Fact] public void UnsupportedImageIsPreservedVerbatimAndInvalidUtf16IsRejectedWithoutPublishing()
     {
-        // Gate L: an image block the renderer cannot decode is kept byte-exact behind a transparent placeholder.
+        // An image block the renderer cannot decode is kept byte-exact behind a transparent placeholder.
         byte[] bytes=ProjectFixture.Create();var c=AcsReader.Read(bytes);bytes[(int)c.Images[0].Block.Offset]=2;
         string input=Path.Combine(root,"unsupported.acs"),output=Path.Combine(root,"unsupported");File.WriteAllBytes(input,bytes);
         var model=ProjectStore.Decompile(input,output);Assert.StartsWith("unsupported-image",model.Images[0].Undecodable);

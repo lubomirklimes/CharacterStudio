@@ -30,7 +30,7 @@ public sealed record RegionAnalysis(int Animation, int Frame, RegionReview Revie
 }
 
 /// <summary>
-/// A4 selected-region analysis across frames: for each target frame, the region is compared with the reference using the A1 comparison
+/// Selected-region analysis across frames: for each target frame, the region is compared with the reference using the comparison
 /// (exact or with a color tolerance), restricted to the region's bounding box. Frames are composited one at a time and not retained.
 /// This is not automatic defect detection: results are differences to review, with explicit risk notes where replacing the region
 /// could overwrite moving content.

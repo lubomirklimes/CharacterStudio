@@ -34,11 +34,11 @@ public sealed record DiagnosticProfileItem(string Id, string Name, bool IsBuiltI
 }
 
 /// <summary>
-/// A5/A6 Diagnostics in the Edit workspace. The Diagnostics tab chooses the scope, the profile and the rule categories and starts the analysis
+/// Diagnostics in the Edit workspace. The Diagnostics tab chooses the scope, the profile and the rule categories and starts the analysis
 /// (cancellable, with progress); the right-side Diagnostics panel lists the findings with filters, grouping, previous/next navigation, details
 /// and commands. Selecting a finding navigates to its animation, frame and layer and highlights its evidence on the canvas; it never changes
 /// artwork, the selection or the reference — explicit commands do (Select affected pixels, Show reference, Compare, Open Repair). Repairs
-/// reuse the A3/B4/B5 path (preview, review for several frames, one Undo step) and the affected scope is analyzed again afterwards.
+/// reuse the shared repair path (preview, review for several frames, one Undo step) and the affected scope is analyzed again afterwards.
 ///
 /// Profiles: built-in profiles are code; editing one creates a customized copy stored in the project (history, Save, never compiled). A
 /// read-only ACS uses built-in or session-local profiles and is never written. Finding lifetime: results belong to one document; frames whose
@@ -83,7 +83,7 @@ public sealed partial class MainWindowViewModel
     public int DiagnosticRangeTo { get => diagnosticRangeTo; set => Set(ref diagnosticRangeTo, Math.Max(1, value)); }
     public bool DiagnoseStructural { get => diagStructural; set => Set(ref diagStructural, value); }
     bool diagMouthAnchors;
-    /// <summary>Phase 5G: include the read-only mouth anchor inspection in the next run (session only; never stored in the project).</summary>
+    /// <summary>Include the read-only mouth anchor inspection in the next run (session only; never stored in the project).</summary>
     public bool DiagnoseMouthAnchors { get => diagMouthAnchors; set => Set(ref diagMouthAnchors, value); }
     IReadOnlyList<DiagnosticMarker> diagnosticMarkers = [];
     /// <summary>Canvas points of the selected finding (stored anchor and geometric estimate), drawn by the view while the evidence is shown.</summary>

@@ -1,9 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>characterstudio</AssemblyName><RootNamespace>CharacterStudio.Cli</RootNamespace></PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../CharacterRuntime.NET/src/CharacterRuntime.Acs/CharacterRuntime.Acs.csproj" />
-    <ProjectReference Include="../../../CharacterRuntime.NET/src/CharacterRuntime.Core/CharacterRuntime.Core.csproj" />
-    <ProjectReference Include="../../../CharacterRuntime.NET/tools/CharacterRuntime.Conformance/CharacterRuntime.Conformance.csproj" />
+    <PackageReference Include="CharacterRuntime.Acs" Version="$(CharacterRuntimeVersion)" />
+    <PackageReference Include="CharacterRuntime.Core" Version="$(CharacterRuntimeVersion)" />
     <ProjectReference Include="../CharacterStudio.Imaging/CharacterStudio.Imaging.csproj" />
     <ProjectReference Include="../CharacterStudio.Core/CharacterStudio.Core.csproj" />
   </ItemGroup>

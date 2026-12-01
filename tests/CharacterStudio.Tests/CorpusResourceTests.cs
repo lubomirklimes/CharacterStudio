@@ -5,7 +5,7 @@ using Xunit;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Phase 4 on the audit characters (corpus-gated): lazy per-frame composition is pixel-identical to the bulk whole-animation
+/// <summary>Resource handling on the audit characters (corpus-gated): lazy per-frame composition is pixel-identical to the bulk whole-animation
 /// decode for every frame and every mouth frame, and identical layer sets are composed once.</summary>
 public sealed class CorpusResourceTests
 {

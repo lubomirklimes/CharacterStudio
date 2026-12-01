@@ -7,7 +7,7 @@ using Xunit;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>RT-11: Playback › Character runtime drives the shared runtime agent (the same scheduler as animation requests).</summary>
+/// <summary>Playback › Character runtime drives the shared runtime agent (the same scheduler as animation requests).</summary>
 public sealed class RuntimeIntegrationTests : IDisposable
 {
     readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-runtime-app-" + Guid.NewGuid().ToString("N"));
@@ -39,7 +39,7 @@ public sealed class RuntimeIntegrationTests : IDisposable
         Assert.NotNull(runtime.SpeechState); Assert.True(runtime.SpeechState!.HasAudio);
         Assert.Contains("Fake Czech", runtime.VoiceDecision.Reason);
         Assert.NotNull(vm.CurrentImage);
-        // Browsing animations does not end the runtime session (DI-SELECTION-RESET).
+        // Browsing animations does not end the runtime session.
         vm.SelectedAnimationIndex = 2; await vm.SelectionTask;
         Run(2000);
         Assert.Contains(vm.RuntimeEvents, e => e.Contains("speech") && e.Contains("lip-sync ProviderVisemes"));

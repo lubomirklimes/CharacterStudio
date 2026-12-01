@@ -3,11 +3,11 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App;
 
-/// <summary>Task tabs of the Edit workspace's contextual strip. A future Diagnostics tab (A5/A6) is added here and in the strip.</summary>
+/// <summary>Task tabs of the Edit workspace's contextual strip. New tabs are added here and in the strip.</summary>
 public enum EditTab { Tools, Compare, Transform, Repair, Diagnostics }
 
 /// <summary>
-/// B1 unified editing workspace: Preview | Edit. Preview is playback and inspection; Edit shows one contextual strip with the task tabs
+/// Unified editing workspace: Preview | Edit. Preview is playback and inspection; Edit shows one contextual strip with the task tabs
 /// Tools, Compare, Transform and Repair above the canvas. All tabs share one state (selection, reference, zoom, comparison and brush
 /// settings, palette index, scopes): switching tabs never clears it.
 ///
@@ -57,7 +57,7 @@ public sealed partial class MainWindowViewModel
     public bool IsCompareTab { get => editTab == EditTab.Compare; set { if (value) EditTab = EditTab.Compare; } }
     public bool IsTransformTab { get => editTab == EditTab.Transform; set { if (value) EditTab = EditTab.Transform; } }
     public bool IsRepairTab { get => editTab == EditTab.Repair; set { if (value) EditTab = EditTab.Repair; } }
-    /// <summary>A5/A6: the Diagnostics tab configures and starts analysis; the right-side Diagnostics panel shows the findings.</summary>
+    /// <summary>The Diagnostics tab configures and starts analysis; the right-side Diagnostics panel shows the findings.</summary>
     public bool IsDiagnosticsTab { get => editTab == EditTab.Diagnostics; set { if (value) EditTab = EditTab.Diagnostics; } }
     /// <summary>Transform and Repair change pixels: they need an editable project.</summary>
     public bool CanUseEditingTabs => CanCompare && !IsInspectionOnly;

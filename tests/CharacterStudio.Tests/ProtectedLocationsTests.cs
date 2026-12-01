@@ -1,35 +1,40 @@
+using System.Text;
 using Xunit;
 using CharacterStudio.Imaging;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>3B-6 (DI-PROTECTED-ROOTS): default and configured write protection. Configuration only adds roots; the workspace defaults
-/// stay protected, so nothing that was protected before becomes writable.</summary>
-public sealed class ProtectedLocationsTests
+/// <summary>Default and configured write protection. Nothing is protected without configuration; environment variables and the
+/// persistent settings list only add roots.</summary>
+public sealed class ProtectedLocationsTests : IDisposable
 {
+    readonly string work = Path.Combine(Path.GetTempPath(), "agentstudio-protected-settings-" + Guid.NewGuid().ToString("N"));
+    public ProtectedLocationsTests() => Directory.CreateDirectory(work);
+    public void Dispose() => Directory.Delete(work, true);
+
     static Func<string, string?> Env(Dictionary<string, string> values) => name => values.GetValueOrDefault(name);
     static string Full(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
 
-    [Fact] public void DefaultsKeepTheWorkspaceRootsOnWindowsAndNothingElseWithoutConfiguration()
+    [Fact] public void DefaultsHoldNoMachineSpecificDirectoriesWithoutConfiguration()
     {
-        var windows = ProtectedLocations.Resolve(Env([]), windows: true);
-        Assert.Equal(new[] { "C:/Agent/Libraries", "C:/Agent/Apps", "C:/Agent/Src" }.Select(Full), windows);
+        Assert.Empty(ProtectedLocations.Resolve(Env([]), windows: true));
         Assert.Empty(ProtectedLocations.Resolve(Env([]), windows: false));
-        // The process defaults are what every library consumer (CLI, tools, tests) gets without configuring anything.
-        Assert.Equal(ProtectedLocations.Defaults, ProtectedLocations.Roots);
-        if (OperatingSystem.IsWindows())
-            foreach (string root in ProtectedLocations.WorkspaceDefaults) Assert.True(ProtectedLocations.Contains(root + "/sub/file.png"));
+        Assert.Empty(ProtectedLocations.Resolve(Env([]), windows: true, configured: []));
+        // Every library consumer (CLI, tools, tests) starts from the process defaults; tests only add their own temporary root.
+        Assert.All(ProtectedLocations.Defaults, d => Assert.Contains(d, ProtectedLocations.Roots));
+        Assert.True(ProtectedLocations.Contains(ProtectedTestRoot.Inside("sub", "file.png")));
     }
 
-    [Fact] public void ConfiguredCorpusAndExtraRootsAreAddedNeverSubstituted()
+    [Fact] public void ConfiguredCorpusExtraRootsAndSettingsAreAddedNeverSubstituted()
     {
         string a = Path.Combine(Path.GetTempPath(), "protected-a"), b = Path.Combine(Path.GetTempPath(), "protected-b"), corpus = Path.Combine(Path.GetTempPath(), "my-corpus");
+        string configured = Path.Combine(Path.GetTempPath(), "configured-root");
         var roots = ProtectedLocations.Resolve(Env(new() { [ProtectedLocations.RootsVariable] = $"{a}{Path.PathSeparator} {Path.PathSeparator}{b}{Path.DirectorySeparatorChar}{Path.PathSeparator}{a}",
-            [ProtectedLocations.CorpusVariable] = corpus }), windows: OperatingSystem.IsWindows());
-        Assert.Equal(Full(a), roots[0]); Assert.Equal(Full(b), roots[1]); Assert.Equal(Full(corpus), roots[2]); // duplicates and blanks dropped
-        if (OperatingSystem.IsWindows()) Assert.Contains(Full("C:/Agent/Libraries"), roots); // workspace defaults kept
+            [ProtectedLocations.CorpusVariable] = corpus }), windows: OperatingSystem.IsWindows(), configured: [configured, a]);
+        Assert.Equal([Full(a), Full(b), Full(corpus), Full(configured)], roots); // duplicates and blanks dropped
         Assert.True(ProtectedLocations.Contains(Path.Combine(corpus, "x", "y.acs"), roots));
         Assert.True(ProtectedLocations.Contains(b, roots));
+        Assert.True(ProtectedLocations.Contains(Path.Combine(configured, "nested", "deeper", "out.acs"), roots));
     }
 
     [Fact] public void ContainmentIsPathAwareAndCaseInsensitiveOnWindows()
@@ -45,12 +50,45 @@ public sealed class ProtectedLocationsTests
         Assert.Equal(OperatingSystem.IsWindows(), ProtectedLocations.Contains(Path.Combine(root.ToUpperInvariant(), "x.png"), roots));
     }
 
+    [Fact] public void RelativeDestinationsAreResolvedAgainstTheWorkingDirectory()
+    {
+        string root = Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, "protected-relative"));
+        Assert.True(ProtectedLocations.Contains(Path.Combine("protected-relative", "out.png"), [root]));
+        Assert.True(ProtectedLocations.Contains(Path.Combine("other", "..", "protected-relative", "x", "y.acs"), [root]));
+        Assert.False(ProtectedLocations.Contains("protected-relative-sibling", [root]));
+    }
+
     [Fact] public void ExportValidationUsesTheConfiguredOrPassedRoots()
     {
         string root = Path.Combine(Path.GetTempPath(), "custom-protected-" + Guid.NewGuid().ToString("N"));
         Assert.Throws<ArgumentException>(() => PngExport.ValidateDestination(Path.Combine(root, "out.png"), protectedRoots: [root]));
         Assert.Equal(Path.GetFullPath(Path.Combine(root, "out.png")), PngExport.ValidateDestination(Path.Combine(root, "out.png"), protectedRoots: []));
-        if (OperatingSystem.IsWindows())
-            Assert.Throws<ArgumentException>(() => PngExport.ValidateDestination("C:/Agent/Libraries/Best/out.png")); // default roots
+        Assert.Throws<ArgumentException>(() => PngExport.ValidateDestination(ProtectedTestRoot.Inside("Best", "out.png"))); // default roots
+    }
+
+    [Fact] public void SettingsRoundTripNormalizedAndDeduplicated()
+    {
+        string file = Path.Combine(work, "settings", "protected-directories.json");
+        Assert.Empty(ProtectedLocations.LoadSettings(file)); // absent file: nothing configured
+        string a = Path.Combine(work, "Library"), b = Path.Combine(work, "Sources");
+        var stored = ProtectedLocations.SaveSettings(file, [a + Path.DirectorySeparatorChar, b, Path.Combine(work, "x", "..", "Sources")]);
+        Assert.Equal([Full(a), Full(b)], stored);
+        Assert.Equal(stored, ProtectedLocations.LoadSettings(file));
+        if (OperatingSystem.IsWindows()) Assert.Equal([Full(a)], ProtectedLocations.SaveSettings(file, [a, a.ToUpperInvariant()]));
+        Assert.Empty(ProtectedLocations.SaveSettings(file, []));
+        Assert.Empty(ProtectedLocations.LoadSettings(file));
+        Assert.False(File.Exists(file + ".tmp"));
+    }
+
+    [Fact] public void SettingsRejectRelativeEntriesAndDamagedFilesInsteadOfDroppingProtection()
+    {
+        string file = Path.Combine(work, "protected-directories.json");
+        Assert.Throws<ArgumentException>(() => ProtectedLocations.SaveSettings(file, ["relative\\folder"]));
+        Assert.Throws<ArgumentException>(() => ProtectedLocations.NormalizeConfigured(" "));
+        Assert.False(File.Exists(file)); // nothing written for an invalid list
+        File.WriteAllText(file, "{ not json", Encoding.UTF8);
+        Assert.Throws<InvalidDataException>(() => ProtectedLocations.LoadSettings(file));
+        File.WriteAllText(file, """{"schemaVersion":1,"protectedDirectories":["relative"]}""", Encoding.UTF8);
+        Assert.Throws<InvalidDataException>(() => ProtectedLocations.LoadSettings(file));
     }
 }

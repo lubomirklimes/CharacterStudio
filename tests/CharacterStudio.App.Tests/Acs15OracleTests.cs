@@ -8,7 +8,7 @@ using Xunit;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>Phase L1 gate: the portable <see cref="CompoundFile"/> reader against Microsoft's own structured-storage implementation
+/// <summary>Oracle check: the portable <see cref="CompoundFile"/> reader against Microsoft's own structured-storage implementation
 /// (ole32 <c>StgOpenStorage</c>), used only here as a Windows test oracle. Synthetic fixtures (CFB v3, v4 and a chained DIFAT) always; the
 /// 32 corpus files when AGENTSTUDIO_CORPUS is set. Compared: stream name set, lengths and SHA-256.</summary>
 public sealed class Acs15OracleTests

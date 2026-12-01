@@ -18,7 +18,7 @@ public sealed class WindowsSpeechFactAttribute : FactAttribute
     }
 }
 
-/// <summary>RT-6/RT-10: the Windows speech provider on the actual machine and the reusable WPF presentation.</summary>
+/// <summary>The Windows speech provider on the actual machine and the reusable WPF presentation.</summary>
 public sealed class WpfRuntimeTests
 {
     [WindowsSpeechFact]

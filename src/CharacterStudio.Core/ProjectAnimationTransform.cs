@@ -16,7 +16,7 @@ public sealed record TransformReport(int Frames, int Layers, int MouthOverlays, 
 }
 
 /// <summary>
-/// A2 Animation Transform: translate, uniformly scale and mirror existing frames as one logical edit. One transform is computed for
+/// Animation Transform: translate, uniformly scale and mirror existing frames as one logical edit. One transform is computed for
 /// the whole scope and applied to every layer and mouth overlay of every target frame, so motion inside the animation is preserved.
 /// Translation only moves layer offsets; scaling and mirroring create transformed indexed images through
 /// <see cref="ProjectDocument.ApplyCanvasEdit"/> (copy-on-write for images shared with frames outside the scope, identical results

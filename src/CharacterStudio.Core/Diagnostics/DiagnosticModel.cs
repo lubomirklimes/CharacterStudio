@@ -17,7 +17,7 @@ public enum IssueConfidence { Deterministic, High, Medium, Low }
 
 public enum IssueCategory { Structural, RegionConsistency, Spatial, Temporal, Continuity }
 
-/// <summary>Deterministic repair proposals offered for findings (they reuse the A3/B4/B5 repair path; nothing is applied automatically).</summary>
+/// <summary>Deterministic repair proposals offered for findings (they reuse the shared repair path; nothing is applied automatically).</summary>
 public enum RepairMethod { ReplaceFromReference, DominantNeighbor, NearestNeighbor, MedianNeighbor, SelectedIndex, Remove, FillHole, Transform }
 
 /// <summary>One measured value with its threshold, for the evidence list of a finding.</summary>
@@ -88,7 +88,7 @@ public sealed record DiagnosticIssue(string RuleId, string Title, string Explana
     public string Headline { get; init; } = "";
     /// <summary>Suggested transform offset (position jitter) or other numeric hint, when reliable.</summary>
     public (int Dx, int Dy)? SuggestedOffset { get; init; }
-    /// <summary>Points to mark on the canvas for this finding (phase 5G: the stored mouth anchor and the geometric estimate). Transient,
+    /// <summary>Points to mark on the canvas for this finding (the stored mouth anchor and the geometric estimate). Transient,
     /// like the finding itself; never stored in the project.</summary>
     public IReadOnlyList<DiagnosticMarker> Markers { get; init; } = [];
     public string Key => $"{RuleId}|{Location.AnimationName}|{Location.Frame}|{Location.RegionId}|{Location.Bounds.Left},{Location.Bounds.Top},{Location.Bounds.Width},{Location.Bounds.Height}";

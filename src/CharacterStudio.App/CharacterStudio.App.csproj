@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><AssemblyName>CharacterStudio.App</AssemblyName><RootNamespace>CharacterStudio.App</RootNamespace></PropertyGroup>
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><AssemblyName>CharacterStudio.App</AssemblyName><RootNamespace>CharacterStudio.App</RootNamespace><ApplicationIcon>Resources\CharacterStudio.ico</ApplicationIcon></PropertyGroup>
+  <!-- Application icon: the executable resource (Explorer, taskbar) and the window icon. Source artwork: Resources/CharacterStudio.svg. -->
+  <ItemGroup><Resource Include="Resources\CharacterStudio.ico"/></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../CharacterStudio.Core/CharacterStudio.Core.csproj"/>
-    <ProjectReference Include="../../../CharacterRuntime.NET/src/CharacterRuntime.Wpf/CharacterRuntime.Wpf.csproj"/>
+    <PackageReference Include="CharacterRuntime.Wpf" Version="$(CharacterRuntimeVersion)"/>
   </ItemGroup>
 </Project>

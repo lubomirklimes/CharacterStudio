@@ -24,7 +24,7 @@ public partial class EditingStripView : UserControl
                 bar.Dispatcher.BeginInvoke(() => Remeasure(bar), System.Windows.Threading.DispatcherPriority.Loaded);
             }
         };
-        // Contextual groups appear and disappear with the tool (for example the B5 color settings): rows that stay visible must re-decide
+        // Contextual groups appear and disappear with the tool (for example the color settings): rows that stay visible must re-decide
         // what overflows, or a group measured while collapsed would stay in the overflow menu.
         DataContextChanged += (_, e) =>
         {
@@ -54,7 +54,7 @@ public partial class EditingStripView : UserControl
         bar.Dispatcher.BeginInvoke(() => { bar.InvalidateMeasure(); bar.UpdateLayout(); }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
-    /// <summary>Less common B4 propagation options in one overflow menu.</summary>
+    /// <summary>Less common propagation options in one overflow menu.</summary>
     void PropagationMenuClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;

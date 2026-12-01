@@ -6,7 +6,7 @@ using Xunit;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>Phase L6: the normal Open ACS and Decompile workflows with ACS 1.5 files (synthetic fixtures).</summary>
+/// <summary>The normal Open ACS and Decompile workflows with ACS 1.5 files (synthetic fixtures).</summary>
 public sealed class Acs15WorkflowTests : IDisposable
 {
     readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-acs15-app-" + Guid.NewGuid().ToString("N"));

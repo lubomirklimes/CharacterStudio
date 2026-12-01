@@ -66,7 +66,7 @@ public class SpriteSheetTests
         Assert.Throws<ArgumentException>(() => PngExport.ValidateDestination(Path.Combine(dir, "source.acs")));
         string png = Path.Combine(dir, "source.png");
         Assert.Throws<ArgumentException>(() => PngExport.ValidateDestination(png, png));
-        if (OperatingSystem.IsWindows()) Assert.Throws<ArgumentException>(() => PngExport.ValidateDestination("C:/Agent/Libraries/Best/blocked.png"));
+        Assert.Throws<ArgumentException>(() => PngExport.ValidateDestination(ProtectedTestRoot.Inside("Best", "blocked.png")));
     }
     [Fact] public void FailedAndCancelledAtomicWritesKeepExistingDestinationAndCleanTemporaryFiles()
     {

@@ -1,0 +1,15 @@
+<Project>
+  <!-- License notices for published applications: CharacterStudio's THIRD-PARTY-NOTICES.txt, and for self-contained publications the
+       license and third-party notices of each .NET runtime pack the application redistributes (licenses/<runtime pack>/). -->
+  <Target Name="CopyLicenseNotices" AfterTargets="Publish" Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
+    <PropertyGroup><_ReferencedFrameworks>;@(FrameworkReference);</_ReferencedFrameworks></PropertyGroup>
+    <ItemGroup>
+      <_RedistributedRuntimePack Include="@(ResolvedRuntimePack)" Condition="'$(SelfContained)' == 'true' and $(_ReferencedFrameworks.Contains(';%(ResolvedRuntimePack.FrameworkName)'))" />
+      <_RuntimePackNotice Include="%(_RedistributedRuntimePack.PackageDirectory)\LICENSE;%(_RedistributedRuntimePack.PackageDirectory)\LICENSE.TXT;%(_RedistributedRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT"
+                          PackName="%(_RedistributedRuntimePack.Identity)" />
+      <_RuntimePackNotice Remove="@(_RuntimePackNotice)" Condition="!Exists('%(FullPath)')" />
+    </ItemGroup>
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_RuntimePackNotice)" DestinationFiles="@(_RuntimePackNotice->'$(PublishDir)licenses\%(PackName)\%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

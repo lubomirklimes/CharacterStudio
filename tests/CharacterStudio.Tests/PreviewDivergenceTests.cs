@@ -8,8 +8,8 @@ using Xunit;
 namespace CharacterStudio.Tests;
 
 /// <summary>
-/// AR-F6: the behavioral differences between existing preview paths that the refactoring deliberately preserved (one runtime behavior
-/// policy is deferred to the correctness phase; see docs/architecture/DeferredIssues.md). Each test pins today's behavior of every caller.
+/// The behavioral differences between existing preview paths that the refactoring deliberately preserved (one runtime behavior
+/// policy is deferred). Each test pins today's behavior of every caller.
 /// </summary>
 public sealed class PreviewDivergenceTests : IDisposable
 {
@@ -36,17 +36,17 @@ public sealed class PreviewDivergenceTests : IDisposable
             Assert.Equal(x.Frames.Select(H), p.Frames.Select(H));
             Assert.Equal(x.DurationsMs, p.DurationsMs);
         }
-        // DI-COMPOSE-WARNINGS: the ACS path reports which rules are not executed; the project path reports project validation warnings.
+        // The ACS path reports which rules are not executed; the project path reports project validation warnings.
         int layers = Array.FindIndex(acs.Character.Animations, a => a.Name == "Layers");
         Assert.Contains(acs.DecodeAnimation(layers).Warnings, w => w.StartsWith("Image 2 cannot be decoded"));
         Assert.DoesNotContain(project.DecodeAnimation(layers).Warnings, w => w.StartsWith("Image 2 cannot be decoded"));
-        // DI-COMPOSE-LIMITS: the ACS path honours DecodeLimits; the project path keeps its fixed 128 MiB preview budgets.
+        // The ACS path honours DecodeLimits; the project path keeps its fixed 128 MiB preview budgets.
         var tight = AcsDocument.Open(Path.Combine(root, "Baseline.acs"), new DecodeLimits(MaxAnimationBytes: 3 * 24 * 20 * 4));
         Assert.Equal("animation-limit", Assert.Throws<AcsFormatException>(() => tight.DecodeAnimation(layers)).Code);
         Assert.Equal(6, project.DecodeAnimation(layers).Frames.Count);
     }
 
-    /// <summary>3B-3: every mouth path draws exactly when the one rule (<see cref="MouthEligibility.Check"/>) says it can; only the
+    /// <summary>Every mouth path draws exactly when the one rule (<see cref="MouthEligibility.Check"/>) says it can; only the
     /// presentation of a refusal differs.</summary>
     [Fact]
     public void AllMouthPathsDrawExactlyWhenTheSharedRuleAllowsIt()
@@ -83,7 +83,7 @@ public sealed class PreviewDivergenceTests : IDisposable
         var (acs, _) = Open();
         int hold = Array.FindIndex(acs.Character.Animations, a => a.Name == "Hold");
         var composed = acs.DecodeAnimation(hold);
-        // DI-HOLD-FRAMES: previews (sequential and branch diagnostic) show the previous composed frame for an image-less frame ...
+        // Previews (sequential and branch diagnostic) show the previous composed frame for an image-less frame ...
         Assert.Same(composed.Frames[1], composed.Frames[2]);
         // ... while request playback presents nothing for a positive-duration image-less frame.
         var source = new AcsCharacterSource(acs);
@@ -99,10 +99,10 @@ public sealed class PreviewDivergenceTests : IDisposable
     [Fact]
     public void BranchEligibilityIsTheSameWhenTheFirstWeightIsZero()
     {
-        // DI-BRANCH-FIRST-ZERO, resolved in phase 3B-4: frame 0 has branches (target 3, 0 %) and (target 2, 100 %).
+        // Frame 0 has branches (target 3, 0 %) and (target 2, 100 %).
         // Before: the branch/exit diagnostic sampled when ANY weight was positive and always jumped to frame 2 (visited 0, 2, 3).
-        // Phase 3B-4 made both follow one rule (then: the first-weight gate, frames in order). Phase 8 replaced the gate by the verified
-        // Microsoft Agent 6.1 rule (7C N4, 7D A1): no gate, the draw passes the 0 % record → both jump to frame 2, still identically.
+        // Both once followed one rule (then: the first-weight gate, frames in order); the gate was later replaced by the verified
+        // Microsoft Agent 6.1 rule: no gate, the draw passes the 0 % record → both jump to frame 2, still identically.
         BranchFrame[] frames = [new(10, -1, [new(3, 0), new(2, 100)]), new(10, -1, []), new(10, -1, []), new(10, -1, [])];
         var timeline = new BranchTimeline(frames);
         var visited = timeline.Play(0).Concat(Enumerable.Range(1, 100).SelectMany(t => timeline.Update(t))).Select(e => e.FrameIndex).ToArray();

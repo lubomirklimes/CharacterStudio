@@ -1,7 +1,7 @@
 using CharacterRuntime.Acs;
 namespace CharacterStudio.Imaging.Repair;
 
-/// <summary>How one patch pixel relates to a target frame (B4 conflict detection).</summary>
+/// <summary>How one patch pixel relates to a target frame (conflict detection).</summary>
 public enum PatchPixelState : byte
 {
     /// <summary>The target still shows the original (pre-repair) value: the repair applies cleanly.</summary>
@@ -13,7 +13,7 @@ public enum PatchPixelState : byte
 }
 
 /// <summary>
-/// B4 repair patch: a compact record of changed canvas pixels of one frame, in character-canvas coordinates (never cropped image
+/// Repair patch: a compact record of changed canvas pixels of one frame, in character-canvas coordinates (never cropped image
 /// coordinates, so it can be applied to frames whose layer images have other sizes and offsets). For each pixel it keeps the exact
 /// composited palette index before and after the edit; the transparent index is stored explicitly, so a pixel made transparent is a
 /// change like any other. Only the changed pixels (and, optionally, the pixels of a selection) are stored, not full frames.

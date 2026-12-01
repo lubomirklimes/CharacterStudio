@@ -7,7 +7,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>B4 repair propagation: canvas patches, conflict classification, transfer modes and policies, layer mapping, shared images,
+/// <summary>Repair propagation: canvas patches, conflict classification, transfer modes and policies, layer mapping, shared images,
 /// one-step bulk commits, rollback, persistence and ACS read-back.</summary>
 public sealed class RepairPropagationTests : IDisposable
 {

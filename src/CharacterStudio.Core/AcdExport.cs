@@ -30,7 +30,7 @@ public sealed record AcdPackage(string AcdFileName, byte[] Text, IReadOnlyList<K
 /// Exports an editable project as a Microsoft Agent Character Description (ACD, "Character Version 2.1"): the text format read by the
 /// Microsoft Agent Character Editor (ACE 2.00.0.2124). The layout follows the real ACD files of the corpus (Victor, the panda files):
 /// tab indentation, CRLF, separators, 8-bit indexed BMP files per image record with the character palette, <c>Images\ColorTable.bmp</c>,
-/// WAV files as stored. Evidence and verification: docs/architecture/AcdExportVerification.md.
+/// WAV files as stored.
 /// </summary>
 /// <remarks>Nothing is dropped silently: everything the format cannot carry, and everything a consumer regenerates (checksums, image
 /// regions, mouth anchor words), is listed in <see cref="AcdPackage.Lossy"/>. The export never writes into an existing directory.</remarks>
@@ -187,9 +187,9 @@ public static class AcdExporter
                 if (b.FontHeight >= 0) Lossy("balloon-font-cell-height", "A non-negative LOGFONT height (cell height) has no ACD form; it is written unchanged as a point size.", b.FontHeight.ToString(CultureInfo.InvariantCulture));
                 var style = new List<string>();
                 if (b.FontWeight == 700) style.Add("BOLD"); else if (b.FontWeight != 400) Lossy("balloon-font-weight", "Only FW_NORMAL (400) and FW_BOLD (700, ACD BOLD) are representable.", b.FontWeight.ToString(CultureInfo.InvariantCulture));
-                // Observed: ACE writes FontStyle ITALIC as the second word after the weight = 1 (U-06); the first word stays 0.
+                // Observed: ACE writes FontStyle ITALIC as the second word after the weight = 1; the first word stays 0.
                 if (b.UnknownWord2 == 1) style.Add("ITALIC"); else if (b.UnknownWord2 != 0) Lossy("balloon-font-italic-word", "Only 0 and 1 (ACD ITALIC) are representable in the second font word after the weight.", b.UnknownWord2.ToString(CultureInfo.InvariantCulture));
-                if (b.UnknownWord1 != 0) Lossy("balloon-font-word", "The first font word after the weight (U-06) has no ACD keyword (ACE writes 0).", b.UnknownWord1.ToString(CultureInfo.InvariantCulture));
+                if (b.UnknownWord1 != 0) Lossy("balloon-font-word", "The first font word after the weight has no ACD keyword (ACE writes 0).", b.UnknownWord1.ToString(CultureInfo.InvariantCulture));
                 if (style.Count > 0) w.Line("\tFontStyle = " + string.Join(" | ", style));
                 w.Line($"\tForeColor = {b.ForeColor:x8}"); w.Line($"\tBackColor = {b.BackColor:x8}"); w.Line($"\tBorderColor = {b.BorderColor:x8}");
                 w.Line("EndBalloon"); w.Block();
@@ -231,7 +231,7 @@ public static class AcdExporter
                 if (f.SoundId != null) w.Line($"\t\tSoundEffect = \"{SoundPath(soundIds[f.SoundId])}\"");
                 else if (f.SoundSentinel != -1) Lossy("frame-sound-sentinel", "A 'no sound' value other than −1 is not representable (written as no SoundEffect).", $"{at} ({f.SoundSentinel})");
                 if (f.ExitFrame >= 0) w.Line($"\t\tExitBranch = {f.ExitFrame + 1}");
-                else if (f.ExitFrame != sentinel) Lossy("frame-exit-sentinel", "The 'no exit branch' value (−1/−2, U-05) has no ACD form; ACE chooses it from the branching (inferred rule, see ExitSentinels), and these stored values are predicted to change.", $"{at} ({f.ExitFrame} → {sentinel})");
+                else if (f.ExitFrame != sentinel) Lossy("frame-exit-sentinel", "The 'no exit branch' value (−1/−2) has no ACD form; ACE chooses it from the branching (inferred rule, see ExitSentinels), and these stored values are predicted to change.", $"{at} ({f.ExitFrame} → {sentinel})");
                 if (f.ExitFrame >= a.Frames.Count) Lossy("frame-exit-out-of-range", "ExitBranch points past the last frame; ACE may refuse or change it.", at);
                 if (f.Branches.Length > 0)
                 {
@@ -259,7 +259,7 @@ public static class AcdExporter
                     if (r.ReplaceFlag == 1) w.Line("\t\t\tReplaceBaseFrame = 1");
                     else if (r.ReplaceFlag != 0) Lossy("mouth-replace-flag", "Mouth replace flags other than 0/1 are not representable.", $"{at} ({r.ReplaceFlag})");
                     w.Line("\t\tEndMouth");
-                    Lossy("mouth-anchor", "The mouth anchor words (record +10/+12, U-04) have no ACD keyword; ACE computes them when it builds the character (equal to the source for Victor 296/296 and Genie 217/217).", "");
+                    Lossy("mouth-anchor", "The mouth anchor words (record +10/+12) have no ACD keyword; ACE computes them when it builds the character (equal to the source for Victor 296/296 and Genie 217/217).", "");
                 }
                 if (mouths.Select(r => r.Type).Distinct().Count() != mouths.Count) Lossy("mouth-type-duplicate", "ACE refuses a frame that defines the same mouth type twice.", at);
                 foreach (var l in f.Layers)
@@ -350,7 +350,7 @@ public static class AcdExporter
     }
     static readonly System.Text.Json.JsonSerializerOptions ReportJson = new() { WriteIndented = true, PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
 
-    /// <summary>The value ACE stores for a frame without ExitBranch, inferred from ACE builds (docs/architecture/AcdExportVerification.md):
+    /// <summary>The value ACE stores for a frame without ExitBranch, inferred from ACE builds:
     /// −1 when the animation has no ExitBranch; otherwise −2 when every normal-playback path from the frame (branch targets with a nonzero
     /// probability, and the next frame unless the probabilities reach 100; branches of the last frame ignored) reaches a frame with an
     /// ExitBranch or the end without revisiting a frame, and −1 when a path can loop. An inference that predicts every such frame of

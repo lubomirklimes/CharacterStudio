@@ -62,7 +62,7 @@ public sealed class AdpcmTests
         Assert.Throws<ArgumentException>(()=>WaveAudio.Read(MsAdpcm([9,16,0,100,0,50,0,0x1F],8,4)));
         Assert.Throws<ArgumentException>(()=>WaveAudio.Read(ImaAdpcm([0,0,89,0,0,0,0,0],8,9)));
         Assert.Throws<ArgumentException>(()=>WaveAudio.Read(ImaAdpcm([0,0,0,1,0,0,0,0],8,9)));
-        // Phase 5D: MPEG Layer-3 (85) became a supported tag; GSM 6.10 (49) stays unsupported (intentional test change).
+        // MPEG Layer-3 (85) became a supported tag; GSM 6.10 (49) stays unsupported (intentional test change).
         var gsm=AudioTests.Pcm();gsm[20]=0x31;Assert.Contains("codec 49",Assert.Throws<NotSupportedException>(()=>WaveAudio.Read(gsm)).Message);
     }
     [Fact] public void AdpcmReplacementIsStoredVerbatimAndPreviewDecodes()

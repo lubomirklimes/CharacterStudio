@@ -5,7 +5,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-// New Character (Gate J): create an authored project with ProjectDocument.CreateCharacter, save it with the normal project
+// New Character: create an authored project with ProjectDocument.CreateCharacter, save it with the normal project
 // persistence and open it like any other project. Character name and description stay editable afterwards (one Undo step).
 public sealed partial class MainWindowViewModel
 {

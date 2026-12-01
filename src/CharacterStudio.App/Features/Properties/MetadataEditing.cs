@@ -8,7 +8,7 @@ namespace CharacterStudio.App;
 /// <summary>A choice of the TTS gender picker. Values outside 0–2 are listed as they are (never corrected).</summary>
 public sealed record GenderChoice(ushort Value, string Label);
 
-// Phases 5A–5C: Character Style, Text-to-Speech and Speech Balloon sections of the Properties tab. Original ACS files show the same values
+// Character Style, Text-to-Speech and Speech Balloon sections of the Properties tab. Original ACS files show the same values
 // read-only; projects edit them through ProjectDocument (one Undo step per change). Text fields apply on Enter or when the section loses
 // focus, Esc reverts (the convention of the character name editor); check boxes apply immediately.
 public sealed partial class MainWindowViewModel
@@ -42,7 +42,7 @@ public sealed partial class MainWindowViewModel
     public bool StyleBalloon { get => MetadataView?.BalloonEnabled ?? false; set => ApplyStyle(p => p.SetBalloonEnabled(history!, value), value ? "Word balloon enabled." : "Word balloon disabled; its configuration is kept in the project.", nameof(StyleBalloon)); }
     public bool StyleSizeToText { get => (MetadataView?.Style & CharacterStyle.SizeToText) != 0; set => ApplyStyle(p => p.SetStyleFlag(history!, CharacterStyle.SizeToText, value), "Balloon size-to-text " + (value ? "set." : "cleared."), nameof(StyleSizeToText)); }
     public bool StyleSystemCharacter { get => (MetadataView?.Style & CharacterStyle.SystemCharacter) != 0; set => ApplyStyle(p => p.SetStyleFlag(history!, CharacterStyle.SystemCharacter, value), "System character " + (value ? "set." : "cleared."), nameof(StyleSystemCharacter)); }
-    /// <summary>Phase 7D F5: shown only when the project's Style has no balloon bit (Microsoft Agent 6.1 refuses it and Compile ACS refuses
+    /// <summary>Shown only when the project's Style has no balloon bit (Microsoft Agent 6.1 refuses it and Compile ACS refuses
     /// it). Never applied automatically.</summary>
     public bool ShowRepairStyle => document?.Project?.CanRepairStyle == true;
     /// <summary>What Repair Style will do, in words.</summary>

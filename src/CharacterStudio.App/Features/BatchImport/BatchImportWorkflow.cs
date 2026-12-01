@@ -4,7 +4,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-// Batch animation import (Gate J.1): the window plans with BatchImportService; the project change is one
+// Batch animation import: the window plans with BatchImportService; the project change is one
 // ProjectDocument.ImportAnimationBatch history entry applied through the shared structure-refresh path.
 public sealed partial class MainWindowViewModel
 {

@@ -13,6 +13,14 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App.Tests;
 
+/// <summary>Runs only when AGENTSTUDIO_VECERNICEK names the Večerníček production export (with Speech/Explain/MouthOverlays.json); skipped otherwise.</summary>
+[Xunit.Sdk.XunitTestCaseDiscoverer("CharacterStudio.App.Tests.UiFactDiscoverer", "CharacterStudio.App.Tests")]
+public sealed class VecernicekUiFactAttribute : FactAttribute
+{
+    public static string Export => Environment.GetEnvironmentVariable("AGENTSTUDIO_VECERNICEK") ?? "";
+    public VecernicekUiFactAttribute() { if (Export.Length == 0 || !File.Exists(Path.Combine(Export, "Speech", "Explain", "MouthOverlays.json"))) Skip = "Set AGENTSTUDIO_VECERNICEK to the Vecernicek production export folder."; }
+}
+
 /// <summary>Mouth overlay import, positioning, set reuse and the Image Assets PNG workflow through the real view model and windows.</summary>
 public sealed class MouthOverlayWorkflowTests:IDisposable
 {
@@ -112,18 +120,13 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
         vm.MouthPlacementMode=true;vm.MouthEditorImageId="";Assert.False(vm.CanPlaceMouthOnPreview);
     }
 
-    static string? VecernicekExport()
-    {
-        string export=Environment.GetEnvironmentVariable("AGENTSTUDIO_VECERNICEK")??@"C:\Agent\Characters\Vecernicek\ProductionExport";
-        return File.Exists(Path.Combine(export,"Speech","Explain","MouthOverlays.json"))?export:null;
-    }
     static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 
     /// <summary>Integration: the real Večerníček Canonical overlays (512 × 512 RGBA, antialiased) into a 512 × 512 character that uses the
     /// production GIF palette. Source files are hashed before and after: they are only read.</summary>
-    [UiFact]public async Task VecernicekCanonicalOverlaySetImportsAt512WithMetadataAndCompiles()
+    [VecernicekUiFact]public async Task VecernicekCanonicalOverlaySetImportsAt512WithMetadataAndCompiles()
     {
-        if(VecernicekExport() is not {} export)return; // production assets are local-only; not committed
+        string export=VecernicekUiFactAttribute.Export; // production assets are local-only; not committed
         string canonical=Path.Combine(export,"Speech","Explain","Canonical");
         var pngs=Directory.GetFiles(canonical,"*.png").Order().ToArray();Assert.Equal(7,pngs.Length);
         var hashes=pngs.ToDictionary(p=>p,Hash);

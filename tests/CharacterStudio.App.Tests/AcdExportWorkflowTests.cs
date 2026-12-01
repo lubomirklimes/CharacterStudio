@@ -9,7 +9,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>Phase 6C: File › Export › ACD… through the normal view-model path (snapshot of applied edits, new folder, report).</summary>
+/// <summary>File › Export › ACD… through the normal view-model path (snapshot of applied edits, new folder, report).</summary>
 public sealed class AcdExportWorkflowTests : IDisposable
 {
     readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-acd-ui-"+Guid.NewGuid().ToString("N"));
@@ -41,7 +41,7 @@ public sealed class AcdExportWorkflowTests : IDisposable
         // The same folder again, the project folder itself and protected folders are refused; the session stays.
         Assert.False(await vm.ExportAcdAsync(output));Assert.Contains("failed",vm.FileStatus);
         Assert.False(await vm.ExportAcdAsync(Path.Combine(project,"acd")));Assert.False(Directory.Exists(Path.Combine(project,"acd")));
-        Assert.False(await vm.ExportAcdAsync("C:/Agent/Libraries/acd-forbidden"));Assert.True(vm.IsProject);Assert.False(vm.IsFileBusy);
+        Assert.False(await vm.ExportAcdAsync(global::CharacterStudio.Tests.ProtectedTestRoot.Inside("acd-forbidden")));Assert.True(vm.IsProject);Assert.False(vm.IsFileBusy);
     }
 
     [UiFact] public async Task CancellationPublishesNothingAndOriginalAcsCannotBeExported()

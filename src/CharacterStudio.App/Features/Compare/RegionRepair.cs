@@ -8,7 +8,7 @@ using CharacterStudio.Imaging.Repair;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// A3 Region Repair in the Compare workspace: Copy Region from Reference (with a non-destructive preview that is the exact
+/// Region Repair in the Compare workspace: Copy Region from Reference (with a non-destructive preview that is the exact
 /// committed result), the Restore Brush (reference pixels at the same canvas position) and the Clone Brush (pixels from a
 /// user-defined source offset). All three use <see cref="ProjectRegionRepair"/> and commit through
 /// <see cref="ProjectDocument.ApplyCanvasEdit"/>: one Undo step per repair or brush stroke, copy-on-write for shared images.
@@ -133,7 +133,7 @@ public sealed partial class MainWindowViewModel
         var operation = repairPreviewOperation;
         bool done = await CommitRepairAsync([proposal], repairPreviewLabel ?? $"Repair region (frame {proposal.Frame + 1})", operation: operation);
         if (done) { repairPreview = null; Changed(nameof(IsRepairPreviewActive)); Changed(nameof(RepairPreview)); RefreshRepairCommands(); UpdateRepairInfo(); }
-        // A5/A6: a repaired finding is verified by analyzing its animation again.
+        // A repaired finding is verified by analyzing its animation again.
         if (done && operation?.Kind == PatchOperationKind.DiagnosticRepair) await ReanalyzeAfterRepairAsync([proposal.Animation]);
         return done;
     }
@@ -150,7 +150,7 @@ public sealed partial class MainWindowViewModel
             if (done)
             {
                 StructureStatus = $"{label} applied: {summary}.";
-                // B4: a completed single-frame edit becomes the last edit (Repeat Last Edit, Copy Repair, capture).
+                // A completed single-frame edit becomes the last edit (Repeat Last Edit, Copy Repair, capture).
                 if (operation != null && proposals.Select(p => (p.Animation, p.Frame)).Distinct().Count() == 1)
                     RecordCompletedEdit(proposals.Count == 1 ? proposals[0] : ProjectRegionRepair.Merge(CanvasRenderer!, proposals[0].Animation, proposals[0].Frame, proposals), operation);
                 // The analysis of other frames stays valid; only the repaired frames changed and are analyzed again.

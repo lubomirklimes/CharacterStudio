@@ -5,7 +5,7 @@ using static CharacterStudio.Tests.Baseline.SyntheticAcs;
 
 namespace CharacterStudio.App.Tests.Runtime;
 
-/// <summary>An original synthetic character for the phase-6A runtime services: Showing/Hiding, Speaking (looping, with mouth overlays),
+/// <summary>An original synthetic character for the runtime services: Showing/Hiding, Speaking (looping, with mouth overlays),
 /// directional Moving (looping) and Gesturing states, three idle levels, a speaking rest frame and a sound effect. Every byte is made
 /// here (SyntheticAcs); all frames are 100 ms unless stated.</summary>
 static class RuntimeCharacter

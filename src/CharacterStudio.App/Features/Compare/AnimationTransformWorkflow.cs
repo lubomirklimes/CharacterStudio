@@ -11,16 +11,16 @@ namespace CharacterStudio.App;
 public enum TransformScope { CurrentFrame, SelectedFrames, FrameRange, Animation, SelectedAnimations, Character }
 public enum TransformOrigin { CanvasCenter, CharacterAnchor, ReferenceAnchor, Custom }
 public enum TransformAlignment { CenterHorizontally, CenterVertically, Left, Right, Top, Bottom, ReferenceCenter, ReferenceBaseline, MatchReferenceHeight, MatchReferenceWidth, Anchor, Baseline }
-/// <summary>B3: for several animations, apply one identical transform, or measure each animation separately for the chosen alignment.</summary>
+/// <summary>For several animations, apply one identical transform, or measure each animation separately for the chosen alignment.</summary>
 public enum TransformAnimationPolicy { IdenticalTransform, MeasuredPerAnimation }
-/// <summary>Direct-manipulation handles of the Transform tab (B1).</summary>
+/// <summary>Direct-manipulation handles of the Transform tab.</summary>
 public enum TransformHandle { None, Move, ScaleTopLeft, ScaleTopRight, ScaleBottomLeft, ScaleBottomRight, Pivot }
 
 /// <summary>A guide drawn over the canvas while a transform is previewed (canvas pixels).</summary>
 public sealed record CanvasGuide(BoundsRect Rect, string Kind);
 
 /// <summary>
-/// A2 Animation Transform as the integrated Transform tab (B1). While the tab is open, the canvas shows the transformed current frame
+/// Animation Transform as the integrated Transform tab. While the tab is open, the canvas shows the transformed current frame
 /// (computed by <see cref="ProjectAnimationTransform.PreviewFrame"/>, the same pixels Apply commits) against the original frame or the
 /// reference, with guides for the measured, transformed and reference bounds, the pivot and the anchor/baseline, and handles to move,
 /// scale and re-pivot directly. Canvas gestures change the same values as the numeric fields, in character-canvas coordinates, and one
@@ -280,7 +280,7 @@ public sealed partial class MainWindowViewModel
         return true;
     }
 
-    /// <summary>The scale and offsets that perform the given alignments for one measured frame (the math of the A2 alignment buttons).</summary>
+    /// <summary>The scale and offsets that perform the given alignments for one measured frame (the math of the alignment buttons).</summary>
     (double Scale, int X, int Y) ComputeAlignment(BoundsRect measured, BoundsRect reference, ProjectMetadata m, TransformAlignment? scaleOp, TransformAlignment? xOp, TransformAlignment? yOp,
         double scale, int offsetX, int offsetY, int animation)
     {

@@ -10,6 +10,9 @@ public partial class App : Application
         var recent = Environment.GetEnvironmentVariable("AGENTSTUDIO_RECENT_FILE") is { Length: > 0 } configured
             ? new RecentFilesStore(configured) : new RecentFilesStore(RecentFilesStore.DefaultFile, legacyFile: RecentFilesStore.LegacyDefaultFile);
         MainWindow = new MainWindow(recent); MainWindow.Show();
+        // A damaged protected-directory list is reported, never treated as "nothing protected" without notice.
+        if (CharacterStudio.Imaging.ProtectedLocations.SettingsError is { } error)
+            MessageBox.Show(MainWindow, error + Environment.NewLine + Environment.NewLine + "Only folders from environment variables are protected until the file is fixed.", "Protected directories", MessageBoxButton.OK, MessageBoxImage.Warning);
         if(e.Args.Length>0) await ((MainWindow)MainWindow).OpenPathAsync(e.Args[0]);
     }
 }

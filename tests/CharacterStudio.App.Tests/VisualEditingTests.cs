@@ -14,7 +14,7 @@ namespace CharacterStudio.App.Tests;
 
 public sealed class VisualEditingTests:IDisposable
 {
-    readonly string root=Path.Combine(Path.GetTempPath(),"gate-k-ui-"+Guid.NewGuid().ToString("N"));
+    readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-visual-ui-"+Guid.NewGuid().ToString("N"));
     public VisualEditingTests()
     {
         var p=ProjectDocument.CreateAuthored(8,8,[0u,0xffffffu],0);var h=new ProjectEditHistory(p.Model);string id=p.AddBlankImage(h,2,2);

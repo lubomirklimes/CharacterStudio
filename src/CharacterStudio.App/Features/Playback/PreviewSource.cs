@@ -9,7 +9,7 @@ namespace CharacterStudio.App;
 /// <summary>The character the editor opened, as one session handle: the runtime character source it plays (a compiled ACS through
 /// <see cref="AcsCharacterSource"/>, or an editable project through <see cref="ProjectCharacterSource"/>) plus the editor's view of it
 /// (the editable project or the read-only ACS, and project-only operations). Decoding and playback belong to the runtime sources.</summary>
-/// <remarks>Resources (phase 4): the handle owns the character's one <see cref="CharacterResources"/> (decoded images and composed frames,
+/// <remarks>Resources: the handle owns the character's one <see cref="CharacterResources"/> (decoded images and composed frames,
 /// byte-bounded) and one <see cref="FramePresenter{TFrame}"/> of frozen WPF bitmaps, shared by the sequential and branching previews,
 /// request playback and mouth poses, so an animation that is both selected and requested is composed and converted once. Disposing the
 /// handle (another character opened, window closed) releases them.</remarks>

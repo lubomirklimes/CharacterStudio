@@ -3,7 +3,7 @@ using System.Globalization;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// B5 status bar context. Contextual information that used to sit over the artwork (tool hints as canvas tooltips, the comparison chip at the
+/// Status bar context. Contextual information that used to sit over the artwork (tool hints as canvas tooltips, the comparison chip at the
 /// top-left of the canvas, drag coordinates) is shown in compact groups of the existing bottom status bar instead, so nothing obstructs pixels:
 /// the active tool and its settings, the selection and zoom; the canvas pixel under the pointer with its palette index, RGB, transparency
 /// and owner layer; and the visible tab's result. Transient operation messages and errors keep their own field (ActivityText) and are never

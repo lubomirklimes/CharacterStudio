@@ -8,19 +8,19 @@ using CharacterStudio.Core;
 namespace CharacterStudio.Tests.Baseline;
 
 /// <summary>
-/// AR-F0 regression evidence: a deterministic text report of everything observable about one character through the format,
+/// Regression evidence: a deterministic text report of everything observable about one character through the format,
 /// runtime and editor-domain APIs (metadata, image indices, composed frames, mouth frames, indexed canvases, sounds, scheduler,
 /// state, branch-diagnostic and sequential-preview traces, audio cue selection, the editable-project preview, Undo/Redo, save and
 /// compile). The report is regression evidence of current CharacterStudio behavior, not a claim of Microsoft Agent compatibility.
-/// The same code runs for the committed synthetic fixture and for the local corpus tier (tools/RuntimeBaseline).
+/// The same code runs for the committed synthetic fixture and for a local corpus.
 /// </summary>
 internal static class BaselineReport
 {
     internal sealed record Options(bool Full, int MaxScenarioAnimations = 8, int MaxMouthFrames = 400)
     {
         /// <summary>The random source of every seeded trace in the report. Default: the specified runtime generator (<see cref="AgentRandom"/>).
-        /// The regression tests and tools/RuntimeBaseline --legacy-random inject <see cref="LegacySystemRandom"/> to reproduce the reports captured
-        /// before phase 6A byte for byte, which proves that the generator is the only cause of the seeded-trace differences.</summary>
+        /// The regression tests inject <see cref="LegacySystemRandom"/> to reproduce the reports captured
+        /// before the seeded generator was introduced byte for byte, which proves that the generator is the only cause of the seeded-trace differences.</summary>
         public Func<int, IRandomSource> Random { get; init; } = seed => new AgentRandom(seed);
     }
 

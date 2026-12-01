@@ -68,7 +68,7 @@ public sealed class FrameEditorWorkflowTests : IDisposable
         Assert.Equal("Frame 1 of 3", vm.FrameHeaderText); Assert.Equal("10", vm.DurationTicksText);
         vm.SelectedLayerIndex = 0; Assert.Equal("image", vm.LayerImageId);
         Assert.True(vm.CanAddLayer); Assert.True(vm.AddLayerWithImage("second")); await vm.EditorTask;
-        // Gate L: layer 0 is drawn in front natively, so a new layer is inserted first and selected.
+        // Layer 0 is drawn in front natively, so a new layer is inserted first and selected.
         Assert.Equal(new[] { "second", "image", "second" }, vm.LayerRows.Select(r => r.ImageId));
         Assert.Equal(0, vm.SelectedLayerIndex); Assert.False(vm.HasPendingLayerEdit);
         vm.UndoCommand.Execute(null); await vm.EditorTask; Assert.Equal(2, vm.LayerRows.Length);
@@ -121,7 +121,7 @@ public sealed class FrameEditorWorkflowTests : IDisposable
     [UiFact] public async Task MouthShapeButtonsShowDefinedShapesAndEditTheSelectedOne()
     {
         var (vm, _) = await Open(); using var _vm = vm;
-        // Gate L: a two-layer frame is editable too (overlays compose in native layer order).
+        // A two-layer frame is editable too (overlays compose in native layer order).
         Assert.False(vm.MouthOverlaysReadOnly); Assert.True(vm.CanEditMouthOverlays);
         vm.SelectedFrameIndex = 2;
         Assert.False(vm.MouthOverlaysReadOnly); Assert.Equal(1, vm.DefinedMouthShapeCount);

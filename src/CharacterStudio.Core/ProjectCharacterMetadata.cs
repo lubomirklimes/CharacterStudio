@@ -18,7 +18,7 @@ public sealed record MetadataBlock<T>(MetadataBlockState State,T? Value,string? 
 /// probably unintended.</summary>
 public sealed record MetadataFinding(DiagnosticSeverity Severity,string Code,string Message);
 
-/// <summary>Character Style, TTS block and balloon block of an ACS character or an editable project (phases 5A–5C).</summary>
+/// <summary>Character Style, TTS block and balloon block of an ACS character or an editable project.</summary>
 public sealed record CharacterMetadataView(uint Style,uint HeaderWord,MetadataBlock<TtsMetadata> Tts,MetadataBlock<BalloonMetadata> Balloon)
 {
     public bool TtsEnabled=>CharacterStyle.HasTts(Style);
@@ -43,7 +43,7 @@ public sealed record CharacterMetadataView(uint Style,uint HeaderWord,MetadataBl
     public IReadOnlyList<MetadataFinding> Findings()
     {
         var list=new List<MetadataFinding>();
-        // Phase 7D F5: Microsoft Agent 6.1 refuses these Style words at Load (0x80070570); Compile ACS refuses them too.
+        // Microsoft Agent 6.1 refuses these Style words at Load (0x80070570); Compile ACS refuses them too.
         if(HeaderConventions.NativeStyleProblems(Style) is {Count:>0} problems)
             list.Add(new(DiagnosticSeverity.Error,"style-invalid",$"{string.Join("; ",problems)}. Microsoft Agent 6.1 refuses such a character (0x80070570), so Compile ACS refuses it. "
                 +(HeaderConventions.RepairStyle(Style)!=Style
@@ -90,7 +90,7 @@ public static class CharacterMetadataRules
 
 /// <summary>Corpus-derived defaults used only when a feature is enabled on a character that has no block for it (never applied to an
 /// existing block, never used to repair one). Each value is the most frequent value of the 728 TTS / 761 balloon blocks in the 815 examined
-/// ACS 2.1 characters (docs/architecture/CharacterMetadataVerification.md §4). They describe a historical SAPI 4 voice; nothing is
+/// ACS 2.1 characters. They describe a historical SAPI 4 voice; nothing is
 /// substituted by a modern Windows voice.</summary>
 public static class CharacterMetadataDefaults
 {
@@ -104,7 +104,7 @@ public static class CharacterMetadataDefaults
     public static BalloonMetadata Balloon { get; }=new(2,28,0x00000000,0x00E1FFFF,0x00000000,"MS Sans Serif",-13,400,0,0);
 }
 
-/// <summary>Phases 5A–5C: Character Style editing with atomic TTS/balloon blocks, and typed TTS/balloon field editing.</summary>
+/// <summary>Character Style editing with atomic TTS/balloon blocks, and typed TTS/balloon field editing.</summary>
 /// <remarks>
 /// Storage: the blocks stay the project's opaque blobs (kinds <c>tts</c>, <c>balloon</c>), so an unedited imported block is compiled
 /// byte-for-byte. Disabling a feature keeps its block under the kind <c>tts-disabled</c> / <c>balloon-disabled</c> (never compiled) and
@@ -157,7 +157,7 @@ public sealed partial class ProjectDocument
     /// <summary>True when the Style has no balloon bit, so the documented repair (<see cref="HeaderConventions.RepairStyle"/>) applies.</summary>
     public bool CanRepairStyle=>HeaderConventions.RepairStyle(Model.Metadata.Style)!=Model.Metadata.Style;
 
-    /// <summary>Phase 7D F5: the explicit Style repair. Sets only the missing "off" bits (<see cref="HeaderConventions.RepairStyle"/>: balloon
+    /// <summary>The explicit Style repair. Sets only the missing "off" bits (<see cref="HeaderConventions.RepairStyle"/>: balloon
     /// off, and text-to-speech off when no voice bit is set; Style 0 → 0x110) as one Undo step. No block, no other bit and no other
     /// metadata changes. Never applied automatically. Returns false when the Style needs no such repair.</summary>
     public bool RepairStyle(ProjectEditHistory history)

@@ -20,7 +20,7 @@ public sealed record ProjectDiagnostic(DiagnosticSeverity Severity,string Code,s
 public static class ProjectDiagnostics
 {
     /// <summary>Double Agent reads frame durations as signed 16-bit values (AgentStreamInfo.cpp, "(long)(short)Duration"),
-    /// so longer frames become negative; a Gate L native probe with 60000 ticks showed an empty window.</summary>
+    /// so longer frames become negative; a native probe with 60000 ticks showed an empty window.</summary>
     public const int MaxNativeDurationTicks=short.MaxValue;
     public const int MaxDiagnostics=500;
 
@@ -42,7 +42,7 @@ public static class ProjectDiagnostics
         if(HeaderConventions.Deviations(m.Metadata.Style,m.Metadata.UnknownHeader) is {Count:>0} deviations)
             Add(new(DiagnosticSeverity.RuntimeConcern,"header-convention",$"Character header outside the conventions of all 815 examined ACS 2.1 characters: {string.Join("; ",deviations)}. The values are kept and compiled unchanged; Double Agent ignores them and their effect in Microsoft Agent is unknown. New characters use Style 0x00000110 and header word 2.",Target:"character"));
 
-        // ---- Character Style, TTS and balloon blocks (phases 5A–5C): Style/block disagreement blocks compilation; values only warn ----
+        // ---- Character Style, TTS and balloon blocks: Style/block disagreement blocks compilation; values only warn ----
         foreach(var finding in project.CharacterMetadata.Findings())Add(new(finding.Severity,finding.Code,finding.Message,Target:"metadata"));
 
         // ---- States ----
@@ -78,7 +78,7 @@ public static class ProjectDiagnostics
             for(int f=0;f<anim.Frames.Count;f++)
             {
                 var frame=anim.Frames[f];string at=$"'{anim.Name}' frame {f+1}";
-                // Phase 8 (7C N5, 7D A3/A4): informational, not refusals. Microsoft Agent 6.1 and CharacterRuntime accept these values.
+                // Informational, not refusals. Microsoft Agent 6.1 and CharacterRuntime accept these values.
                 if(frame.ExitFrame< -2)Add(new(DiagnosticSeverity.RuntimeConcern,"exit-field",$"{at} has exit value {frame.ExitFrame}; it is kept and ends the exit path like -1.",a,f));
                 else if(frame.ExitFrame>=anim.Frames.Count)Add(new(DiagnosticSeverity.RuntimeConcern,"exit-target",$"{at} exits to frame {frame.ExitFrame+1}, past the last frame; it is kept and ends the exit path.",a,f));
                 if(frame.SoundSentinel is not (-1 or -2))Add(new(DiagnosticSeverity.Error,"sound-sentinel",$"{at} has an unsupported sound value {frame.SoundSentinel}.",a,f));
@@ -124,7 +124,7 @@ public static class ProjectDiagnostics
         if(records.Count>7||records.Any(r=>r.Type>6||r.ReplaceFlag>1)||records.Select(r=>r.Type).Distinct().Count()!=records.Count)
             list.Add(new(DiagnosticSeverity.Error,"mouth-record",$"{at} has mouth records outside the seven documented shapes (duplicates, unknown types or reserved flags). They are kept and read-only, and Compile refuses them.",a,f));
         if(frame.Layers.Count==0)list.Add(new(DiagnosticSeverity.RuntimeConcern,"mouth-no-layer",$"{at} has mouth overlays but no image layer; the runtime draws nothing for this frame.",a,f));
-        // Phase 7D F1: bytes +2…+5 are one 32-bit image index; Microsoft Agent 6.1 skips a record whose index is out of range.
+        // Bytes +2…+5 are one 32-bit image index; Microsoft Agent 6.1 skips a record whose index is out of range.
         foreach(var r in records.Where(r=>!MouthEligibility.IsImageInRange(r,project.Model.Images.Count)))
             list.Add(new(DiagnosticSeverity.RuntimeConcern,MouthEligibility.ImageOutOfRangeCode,$"{at}: the {(MouthShape)Math.Min((int)r.Type,6)} mouth refers to image index {r.ImageIndex} (bytes +2…+5 of the record), but the character has {project.Model.Images.Count} images; the record is kept and compiled unchanged, and it is not drawn (as in Microsoft Agent 6.1).",a,f));
         foreach(var r in records.Where(r=>r.ImageIndex<project.Model.Images.Count&&project.Model.Images[(int)r.ImageIndex].Undecodable!=null))

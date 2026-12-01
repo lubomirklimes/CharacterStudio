@@ -136,7 +136,7 @@ public sealed partial class ProjectDocument
     public MouthFrame DecodeMouthFrame(int animation,int frame,MouthShape shape)
     {
         var f=Model.Animations[animation].Frames[frame];var mouths=MouthOverlayRecords.Read(f.MouthRecords);
-        // The one mouth rule (MouthEligibility.Check); this path reports every refusal with one message (DI-MOUTH-ERRORS).
+        // The one mouth rule (MouthEligibility.Check); this path reports every refusal with one message.
         var check=MouthEligibility.Check(mouths,shape,f.Layers.Count,Model.Images.Count);
         if(!check.CanDraw)throw new NotSupportedException("Project mouth preview uses the same bounded color-key contract as ACS.");
         var ids=Model.Images.Select((i,n)=>(i.Id,n)).ToDictionary(x=>x.Id,x=>x.n,StringComparer.Ordinal);var m=Model.Metadata;var mouth=check.Record!;

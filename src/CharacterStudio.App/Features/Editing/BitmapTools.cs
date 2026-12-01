@@ -16,10 +16,10 @@ public sealed record PaletteEntry(int Index, Brush Swatch, bool IsTransparent, s
 }
 
 /// <summary>
-/// B2 bitmap editing on the Character Preview canvas: Pencil, Brush, Eraser, Eyedropper, Flood Fill, Line, Rectangle and Filled
+/// Bitmap editing on the Character Preview canvas: Pencil, Brush, Eraser, Eyedropper, Flood Fill, Line, Rectangle and Filled
 /// Rectangle. Every tool works in character-canvas pixels on the selected layer of the current frame, inside the selection when there is
 /// one, with the active palette index (the Eraser writes the character's transparent index). A stroke or shape is previewed live (the
-/// full composite, so erased pixels show the layers behind them) and committed ONCE through the A3 repair path and
+/// full composite, so erased pixels show the layers behind them) and committed ONCE through the repair path and
 /// <see cref="ProjectDocument.ApplyCanvasEdit"/>: one Undo step, copy-on-write for shared images unless "Change shared image everywhere"
 /// is on, the image grows when paint reaches outside it, and other layers and frames are never touched. Nothing is committed per pointer
 /// move, and a cancelled stroke changes nothing.

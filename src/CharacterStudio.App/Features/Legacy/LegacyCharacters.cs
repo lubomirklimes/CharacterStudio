@@ -6,7 +6,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-/// <summary>ACS 1.5 characters in the editor (phase L6): the normal Open ACS path recognizes compound files and plays them read-only through
+/// <summary>ACS 1.5 characters in the editor: the normal Open ACS path recognizes compound files and plays them read-only through
 /// the runtime (<see cref="Acs15CharacterSource"/>); Decompile imports them into an editable project and asks for an explicit decision
 /// before a partial import omits damaged animations. A compact status-bar warning gives access to the loading or import report.</summary>
 public sealed partial class MainWindowViewModel

@@ -8,7 +8,7 @@ using CharacterStudio.Imaging.Repair;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// B4 Repair Propagation. Every completed edit of one frame (bitmap tool stroke, Restore/Clone brush stroke, Copy Region, Replace Color,
+/// Repair Propagation. Every completed edit of one frame (bitmap tool stroke, Restore/Clone brush stroke, Copy Region, Replace Color,
 /// pasted or diagnostic repair) is kept as the "last edit": a <see cref="RepairPatch"/> with the exact canvas indices before and after and the
 /// operation's parameters. A repair of several operations is captured with Start/Finish Capture (the frame before the first operation is
 /// compared with the frame after the last one, so Undo inside the capture is accounted for). Normal editing never needs a capture.
@@ -55,7 +55,7 @@ public sealed partial class MainWindowViewModel
     public string CopiedRepairText => copiedRepair == null ? "No copied repair" : "Copied: " + copiedRepair.Summary;
     public string LastEditText => lastEdit == null ? "No completed edit yet" : "Last edit: " + lastEdit.Summary;
     public string CaptureText => capture is { } c ? $"Capturing {c.Operations.Count} operation(s) on {c.Animation.Name} frame {c.Animation.Frames.IndexOf(c.Frame) + 1}" : "";
-    /// <summary>Canvas highlight of the B4 conflict classification or A5/A6 diagnostic evidence (canvas size; null when none).</summary>
+    /// <summary>Canvas highlight of the propagation conflict classification or diagnostic evidence (canvas size; null when none).</summary>
     public BitmapSource? HighlightOverlay { get => highlightOverlay; private set => Set(ref highlightOverlay, value); }
     public bool HasHighlightOverlay => highlightOverlay != null;
     /// <summary>The highlight is drawn in the Edit workspace only (never over Preview playback).</summary>

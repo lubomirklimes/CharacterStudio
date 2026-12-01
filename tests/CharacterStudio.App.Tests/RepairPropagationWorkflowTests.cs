@@ -7,7 +7,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>B4 in the Edit workspace: capture of several Restore Brush strokes, copy, paste to the next frame with conflict detection,
+/// <summary>In the Edit workspace: capture of several Restore Brush strokes, copy, paste to the next frame with conflict detection,
 /// Repeat Last Edit, propagation through the bulk review as one Undo step, and safety rules (document scope, previews never commit).</summary>
 public sealed class RepairPropagationWorkflowTests
 {

@@ -31,7 +31,7 @@ public class AudioTests
     {
         var bytes=Pcm();foreach(int length in new[]{0,4,11,12,20,35,43,bytes.Length-1})
             Assert.ThrowsAny<Exception>(()=>WaveAudio.Read(bytes.AsSpan(0,length)));
-        // Phase 5D: tag 3 (IEEE float) is now decoded, so an 8-bit "float" is malformed; an unknown tag stays unsupported (intentional test change).
+        // Tag 3 (IEEE float) is now decoded, so an 8-bit "float" is malformed; an unknown tag stays unsupported (intentional test change).
         bytes[20]=3;Assert.Throws<ArgumentException>(()=>WaveAudio.Read(bytes));
         bytes[20]=0x22;Assert.Contains("codec 34",Assert.Throws<NotSupportedException>(()=>WaveAudio.Read(bytes)).Message);
         bytes=Pcm();bytes[32]=0;Assert.Throws<ArgumentException>(()=>WaveAudio.Read(bytes));

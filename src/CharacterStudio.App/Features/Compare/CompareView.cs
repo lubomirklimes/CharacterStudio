@@ -28,7 +28,7 @@ public partial class MainWindow
         CompareCanvas.MouseMove += CompareMouseMove;
         CompareCanvas.MouseLeftButtonUp += CompareMouseUp;
         CompareCanvas.MouseLeave += (_, _) => { hoverCanvas = null; DrawCompareOverlay(); };
-        // B5: the hovered pixel goes to the status bar (both canvases: the tool canvas and the layer canvas of Move layer).
+        // The hovered pixel goes to the status bar (both canvases: the tool canvas and the layer canvas of Move layer).
         CharacterSurface.PreviewMouseMove += (_, e) =>
         {
             if (ActiveEditor is not { EditMode: true } vm) return;
@@ -234,9 +234,9 @@ public partial class MainWindow
             line.Points.Add(new(lasso[0].X * z, lasso[0].Y * z)); CompareCanvas.Children.Add(line);
         }
         Outline(vm.CompareBounds, new SolidColorBrush(Color.FromRgb(0xE0, 0x21, 0x8A)), 1);
-        // A5/A6: the selected finding's bounds, padded so the outline never covers the evidence pixels themselves.
+        // The selected finding's bounds, padded so the outline never covers the evidence pixels themselves.
         if (!vm.DiagnosticBounds.IsEmpty) { var d = vm.DiagnosticBounds; Outline(new(d.Left - 1, d.Top - 1, d.Right + 1, d.Bottom + 1), new SolidColorBrush(Color.FromRgb(0xFF, 0x1E, 0x2B)), 1.5, [3, 2], false); }
-        // Phase 5G: the stored point (magenta cross) and the computed estimate (cyan circle), both in pixel coordinates drawn at pixel centers.
+        // The stored point (magenta cross) and the computed estimate (cyan circle), both in pixel coordinates drawn at pixel centers.
         foreach (var marker in vm.DiagnosticMarkers)
             if (marker.Kind == "stored") Cross(marker.X + 0.5, marker.Y + 0.5, new SolidColorBrush(Color.FromRgb(0xD0, 0x1F, 0xC8)), 10);
             else Handle(marker.X + 0.5, marker.Y + 0.5, new SolidColorBrush(Color.FromRgb(0x00, 0x9C, 0xB8)), new SolidColorBrush(Color.FromArgb(70, 0, 0xC8, 0xE8)), true);

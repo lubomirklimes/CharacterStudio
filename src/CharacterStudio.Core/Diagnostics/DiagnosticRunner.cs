@@ -26,14 +26,14 @@ public sealed class DiagnosticRequest
     public int MaxIssues { get; init; } = 5000;
     /// <summary>Most findings of one rule on one frame (the largest/most severe are kept).</summary>
     public int MaxPerRuleFrame { get; init; } = 25;
-    /// <summary>Phase 5G: also run the mouth anchor inspection (<c>mouth.anchor</c>) for this run, regardless of the profile.</summary>
+    /// <summary>Also run the mouth anchor inspection (<c>mouth.anchor</c>) for this run, regardless of the profile.</summary>
     public bool IncludeMouthAnchors { get; init; }
 }
 
 public sealed record DiagnosticRunResult(IReadOnlyList<DiagnosticIssue> Issues, int FramesAnalyzed, int AnimationsAnalyzed, long Milliseconds, int Suppressed, int Ignored, bool Truncated, IReadOnlyList<string> Notes);
 
 /// <summary>
-/// A5/A6 diagnostic runner. Frames are composited by the canvas source on the caller's thread (the project renderer is not thread-safe) and
+/// Diagnostic runner. Frames are composited by the canvas source on the caller's thread (the project renderer is not thread-safe) and
 /// handed to the pixel detectors as immutable rasters on worker threads; only a sliding window of five frame canvases is kept per animation,
 /// plus small per-frame measurements. Image-only spatial results are reused for frames with identical composites. Analysis never changes
 /// the project. Findings of identical evidence on consecutive frames are grouped; suppressions and caps are applied at the end.
@@ -97,7 +97,7 @@ public static class DiagnosticRunner
     }
 
     // ---------------------------------------------------------------------------------------------------------------- structural
-    /// <summary>Phase 5G: one Info finding per run of consecutive frames with identical mouth anchor measurements. Read-only.</summary>
+    /// <summary>One Info finding per run of consecutive frames with identical mouth anchor measurements. Read-only.</summary>
     static IEnumerable<DiagnosticIssue> MouthAnchors(DiagnosticRequest request, CancellationToken cancellation)
     {
         var character = request.Project?.ToPlaybackCharacter() ?? request.Acs?.Character;
@@ -130,7 +130,7 @@ public static class DiagnosticRunner
                 };
                 string detail = $"Stored anchor words {m.Stored.X},{m.Stored.Y} ({state}); mouth rectangle {m.MouthRectangle} (union of the overlays' opaque pixels"
                     + (m.Records.Any(r => !r.Opaque.IsEmpty) ? "" : "; none readable, overlay image rectangles used") + $"), geometric center {m.CenterX:0.##},{m.CenterY:0.##}. "
-                    + "The center is a geometric estimate, not the correct ACS anchor: what Microsoft Agent uses these words for is unverified (research U-04). Nothing is changed. "
+                    + "The center is a geometric estimate, not the correct ACS anchor: what Microsoft Agent uses these words for is unverified. Nothing is changed. "
                     + string.Join("; ", m.Records.Select(r => $"{r.Shape} at {r.X},{r.Y} size {r.Width}×{r.Height}, anchor {r.AnchorX},{r.AnchorY}")) + ".";
                 yield return new DiagnosticIssue("mouth.anchor", "Mouth anchor (diagnostic)", detail, IssueSeverity.Info, IssueConfidence.Deterministic, IssueCategory.Structural,
                     new(m.Animation, frameList[0], frameList.Length > 1 ? frameList[^1] : -1) { AnimationName = m.AnimationName, Frames = frameList.Length > 1 ? frameList : [], Bounds = m.MouthRectangle, Pixel = (m.Stored.X, m.Stored.Y) },
@@ -163,7 +163,7 @@ public static class DiagnosticRunner
             for (int f = 0; f < source.FrameCount(a); f++)
             {
                 var d = source.Details(a, f); int n = source.FrameCount(a);
-                // Informational (phase 8, 7C N5 / 7D A3-A4): Microsoft Agent 6.1 and CharacterRuntime accept these values.
+                // Informational: Microsoft Agent 6.1 and CharacterRuntime accept these values.
                 foreach (uint b in d.Branches) if ((b & 65535) >= n) yield return Make(IssueSeverity.Suggestion, "branch-target", $"Frame {f + 1} branches to frame {(b & 65535) + 1}, which does not exist; its probability interval continues sequentially.", a, f);
                 if (d.Branches.Sum(b => (long)(b >> 16)) is var total and > 100) yield return Make(IssueSeverity.Suggestion, "branch-total", $"Frame {f + 1} branch probabilities add up to {total}%; later records get only what remains of 100 %.", a, f);
                 if (d.ExitFrame >= n) yield return Make(IssueSeverity.Suggestion, "exit-target", $"Frame {f + 1} exits to frame {d.ExitFrame + 1}, past the last frame; it ends the exit path.", a, f);

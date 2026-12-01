@@ -10,15 +10,15 @@ using Xunit.Sdk;
 namespace CharacterStudio.App.Tests;
 
 [XunitTestCaseDiscoverer("CharacterStudio.App.Tests.UiFactDiscoverer", "CharacterStudio.App.Tests")]
-public sealed class GateKRenderFactAttribute:FactAttribute
+public sealed class VisualFixtureFactAttribute:FactAttribute
 {
-    public GateKRenderFactAttribute(){if(Environment.GetEnvironmentVariable("AGENTSTUDIO_GATE_K_FIXTURES") is not {} root||!Directory.Exists(root))Skip="Set AGENTSTUDIO_GATE_K_FIXTURES to the GateKIntegration output directory.";}
+    public VisualFixtureFactAttribute(){if(Environment.GetEnvironmentVariable("AGENTSTUDIO_GATE_K_FIXTURES") is not {} root||!Directory.Exists(root))Skip="Set AGENTSTUDIO_GATE_K_FIXTURES to the visual editing fixture directory.";}
 }
 
 public sealed class VisualEditingWorkspaceTests
 {
     // In-process WPF binding/layout acceptance, independent of desktop screen-capture availability.
-    [GateKRenderFact] public void PandaAndGenieBindActualWorkspaceWithSharedSelectionAndPlacement()
+    [VisualFixtureFact] public void PandaAndGenieBindActualWorkspaceWithSharedSelectionAndPlacement()
     {
         Exception? error=null;
         var thread=new Thread(()=>

@@ -61,7 +61,7 @@ public class MouthTests
         raw[5]=1;doc.Character.Animations[a].Frames[0]=frame with{MouthOverlayBytes=raw};
         Assert.Throws<NotSupportedException>(()=>doc.DecodeMouthFrame(a,0,MouthShape.Closed));
         raw[5]=0;raw[2]=raw[3]=255;Assert.Throws<AcsFormatException>(()=>doc.DecodeMouthFrame(a,0,MouthShape.Closed));
-        // Gate L: multi-layer frames compose in native order (layer 0 in front) instead of being refused.
+        // Multi-layer frames compose in native order (layer 0 in front) instead of being refused.
         doc.Character.Animations[a].Frames[0]=frame with{Layers=[frame.Layers[0],frame.Layers[0]]};
         Assert.Equal(doc.Character.Width,doc.DecodeMouthFrame(a,0,MouthShape.Closed).Bitmap.Width);
         doc.Character.Animations[a].Frames[0]=frame with{Layers=[]};

@@ -24,7 +24,7 @@ public enum CompareScope { Frame, SelectedLayer, Selection }
 /// <summary>Placement of an external reference PNG. Custom is any numeric or dragged placement.</summary>
 public enum ExternalPlacement { ActualSize, FitCanvas, MatchFrame, Custom }
 
-/// <summary>B3 mouth comparison: the ordinary base frame, the selected mouth overlay alone, or the frame composited with that overlay.</summary>
+/// <summary>Mouth comparison: the ordinary base frame, the selected mouth overlay alone, or the frame composited with that overlay.</summary>
 public enum CompareSubject { BaseFrame, MouthOverlay, FrameWithMouth }
 
 public sealed record ChoiceOption<T>(T Value, string Label) { public override string ToString() => Label; }
@@ -41,7 +41,7 @@ public sealed class FrameReview : INotifyPropertyChanged
     /// <summary>Tooltip with the analysis numbers and review status, or null.</summary>
     public string? ToolTip { get => tip; set { if (tip == value) return; tip = value; Raise(nameof(ToolTip)); } }
     public bool HasMarker => isReference || status != FrameReviewStatus.None;
-    // A5/A6 diagnostics marker: the most severe finding of the frame, the count and a tooltip (separate from the A4 review strip).
+    // Diagnostics marker: the most severe finding of the frame, the count and a tooltip (separate from the review strip).
     string diagnosticLevel = ""; int diagnosticCount; string? diagnosticTip;
     /// <summary>"Error", "Warning", "Suggestion", "Info", "Stale" or "" (no findings).</summary>
     public string DiagnosticLevel { get => diagnosticLevel; set { if (diagnosticLevel == value) return; diagnosticLevel = value; Raise(nameof(DiagnosticLevel)); Raise(nameof(HasDiagnostics)); } }
@@ -52,15 +52,15 @@ public sealed class FrameReview : INotifyPropertyChanged
 }
 
 /// <summary>
-/// A1 Frame Comparison inside the unified Edit workspace (B1). The reference is a frame of this character (any animation) or a read-only
+/// Frame Comparison inside the unified Edit workspace. The reference is a frame of this character (any animation) or a read-only
 /// external PNG; frames are composited in character-canvas coordinates by an <see cref="IFrameCanvasSource"/> — the project renderer, or
-/// (B3) the read-only ACS renderer for a directly opened character — so cropped image sizes and layer offsets never cause false
+/// the read-only ACS renderer for a directly opened character — so cropped image sizes and layer offsets never cause false
 /// differences. All numbers and pictures come from <see cref="FrameComparison"/> and <see cref="ComparisonRendering"/>, the same
 /// primitives repair uses.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
-    // The Edit workspace (B1): true while Edit is selected instead of Preview. Comparison state lives as long as the document.
+    // The Edit workspace: true while Edit is selected instead of Preview. Comparison state lives as long as the document.
     bool editWorkspace, onionTint = true, compareSwap, differenceDimmed = true, referenceLocked, blinkShowsReference;
     CompareView compareView = CompareView.OnionSkin;
     ReferenceChoice referenceChoice = ReferenceChoice.Previous;
@@ -104,7 +104,7 @@ public sealed partial class MainWindowViewModel
     public static IReadOnlyList<ChoiceOption<MouthShape?>> ReferenceMouthOptions { get; } =
         [new(null, "Same shape"), .. Enum.GetValues<MouthShape>().Select(s => new ChoiceOption<MouthShape?>(s, s.ToString()))];
 
-    /// <summary>Comparison works on an editable project and (B3) on a directly opened, read-only ACS.</summary>
+    /// <summary>Comparison works on an editable project and on a directly opened, read-only ACS.</summary>
     public bool CanCompare => document != null && (document.Project != null || document.Acs != null) && !IsFileBusy;
     /// <summary>True when the Edit workspace shows a read-only ACS: comparison and inspection only.</summary>
     public bool IsInspectionOnly => document != null && document.Project == null;
@@ -152,7 +152,7 @@ public sealed partial class MainWindowViewModel
     public bool DifferenceDimmed { get => differenceDimmed; set { if (Set(ref differenceDimmed, value)) RefreshComparison(true); } }
     public int BlinkInterval { get => blinkInterval; set { if (Set(ref blinkInterval, Math.Clamp(value, 100, 5000)) && blinkTimer != null) blinkTimer.Interval = TimeSpan.FromMilliseconds(blinkInterval); } }
     public CompareScope CompareScope { get => compareScope; set { if (Set(ref compareScope, value)) RefreshComparison(true); } }
-    /// <summary>B3: what is compared — the base frame (default), a mouth overlay alone, or the frame with a mouth overlay. Applies in the
+    /// <summary>What is compared — the base frame (default), a mouth overlay alone, or the frame with a mouth overlay. Applies in the
     /// Compare tab; transform and repair always work on base frames.</summary>
     public CompareSubject CompareSubject { get => compareSubject; set { if (Set(ref compareSubject, value)) { Changed(nameof(UsesMouthSubject)); RefreshComparison(true); } } }
     public MouthShape CompareMouthShape { get => compareMouthShape; set { if (Set(ref compareMouthShape, value)) RefreshComparison(true); } }
@@ -292,10 +292,10 @@ public sealed partial class MainWindowViewModel
         get => externalPlacement;
         set { if (!Set(ref externalPlacement, value) || externalSource == null) return; ComputePresetPlacement(); PlaceExternalReference(); RefreshComparison(true); }
     }
-    /// <summary>B3: canvas position of the PNG's top-left pixel (reference presentation only; the character is never changed).</summary>
+    /// <summary>Canvas position of the PNG's top-left pixel (reference presentation only; the character is never changed).</summary>
     public int ExternalOffsetX { get => externalX; set => SetExternalPlacement(externalScale, value, externalY); }
     public int ExternalOffsetY { get => externalY; set => SetExternalPlacement(externalScale, externalX, value); }
-    /// <summary>B3: uniform scale of the PNG in percent (aspect ratio preserved).</summary>
+    /// <summary>Uniform scale of the PNG in percent (aspect ratio preserved).</summary>
     public double ExternalScale { get => externalScale; set => SetExternalPlacement(value, externalX, externalY); }
     /// <summary>The placed PNG rectangle in canvas pixels (empty without an external reference).</summary>
     public BoundsRect ExternalBounds => externalSource is { } s ? new(externalX, externalY, externalX + (int)Math.Round(s.Rgba.Width * externalScale / 100), externalY + (int)Math.Round(s.Rgba.Height * externalScale / 100)) : BoundsRect.Empty;
@@ -425,7 +425,7 @@ public sealed partial class MainWindowViewModel
     /// <summary>The frame canvas of (animation, frame), cached until the project changes through history.</summary>
     public FrameCanvas? FrameCanvasOf(int animation, int frame) => SubjectCanvasOf(animation, frame, CompareSubject.BaseFrame, MouthShape.Closed, out _);
 
-    /// <summary>The frame canvas for a comparison subject (B3 mouth overlays). <paramref name="problem"/> explains a missing overlay.</summary>
+    /// <summary>The frame canvas for a comparison subject (mouth overlays). <paramref name="problem"/> explains a missing overlay.</summary>
     FrameCanvas? SubjectCanvasOf(int animation, int frame, CompareSubject subject, MouthShape shape, out string? problem)
     {
         problem = null;
@@ -510,10 +510,10 @@ public sealed partial class MainWindowViewModel
             reference = ResolveReference() is { } r ? SubjectCanvasOf(r.Animation, r.Frame, subject, referenceMouthShape ?? compareMouthShape, out referenceProblem)?.Raster : null;
         else reference = ReferenceCanvas();
         var (target, source, region) = ScopedRasters(current, reference);
-        // A2: while a transform is previewed, the current frame is shown transformed, against the original or the reference.
+        // While a transform is previewed, the current frame is shown transformed, against the original or the reference.
         if (transformActive && TransformPreview(current) is { } transformed) { if (transformCompareOriginal) source = target; target = transformed; }
         else if (transformActive && transformCompareOriginal) source = target;
-        // A3: a repair preview shows the proposed frame, against the current frame (what changes) or the reference (what remains).
+        // A repair preview shows the proposed frame, against the current frame (what changes) or the reference (what remains).
         if (repairPreview is { } proposal && proposal.Animation == selectedIndex && proposal.Frame == selectedFrame && compareScope != CompareScope.SelectedLayer && subject == CompareSubject.BaseFrame)
         { if (repairShowsChanges) source = proposal.Original; target = proposal.Result; }
         var view = EffectiveView;

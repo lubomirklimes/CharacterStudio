@@ -8,5 +8,6 @@
     <Compile Include="../CharacterStudio.Tests/Baseline/SyntheticAcs.cs" Link="Baseline/SyntheticAcs.cs"/>
     <Compile Include="../CharacterStudio.Tests/Baseline/LegacySystemRandom.cs" Link="Baseline/LegacySystemRandom.cs"/>
     <Compile Include="../CharacterStudio.Tests/Legacy/Acs15Fixtures.cs" Link="Legacy/Acs15Fixtures.cs"/>
+    <Compile Include="../CharacterStudio.Tests/ProtectedTestRoot.cs" Link="ProtectedTestRoot.cs"/>
   </ItemGroup>
 </Project>

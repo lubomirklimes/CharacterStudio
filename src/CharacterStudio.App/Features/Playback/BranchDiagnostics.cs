@@ -39,7 +39,7 @@ public sealed partial class MainWindowViewModel
             var total => total < 100 ? $"{100 - total}% continues in order" : "",
         };
     /// <summary>CharacterRuntime's branch rule (<see cref="BranchSelection"/>, shared by request playback and the branching preview): a frame
-    /// whose first branch is 0% never branches, whatever its later branches say (DI-BRANCH-FIRST-ZERO).</summary>
+    /// whose first branch is 0% never branches, whatever its later branches say.</summary>
     static bool FirstBranchBlocks(CharacterRuntime.Acs.Frame frame) => frame.Branches.Length > 0 && frame.Branches[0] >> 16 == 0;
     const string NeverBranchesText = "This frame never branches: CharacterRuntime samples a frame's branches only when its first branch is above 0% "
         + "(current CharacterRuntime behavior, shared by request playback and the branching preview; not verified Microsoft Agent behavior). "

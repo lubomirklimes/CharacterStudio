@@ -6,8 +6,8 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Phases 5A–5C: typed TTS/balloon blocks, Character Style editing with atomic blocks, retained disabled configuration, Undo/Redo,
-/// persistence, compilation and decompilation (docs/architecture/CharacterMetadataVerification.md).</summary>
+/// <summary>Typed TTS/balloon blocks, Character Style editing with atomic blocks, retained disabled configuration, Undo/Redo,
+/// persistence, compilation and decompilation.</summary>
 public sealed class CharacterMetadataTests : IDisposable
 {
     static readonly uint[] Palette = [0x00ff00ff, 0x00102030, 0x00c04010];
@@ -251,7 +251,7 @@ public sealed class CharacterMetadataTests : IDisposable
             Assert.Equal(CharacterStyle.HasTts(c.Style), c.RetainedBlocks.Any(b => b.Kind == "tts"));
             Assert.Equal(CharacterStyle.HasBalloon(c.Style), c.RetainedBlocks.Any(b => b.Kind == "balloon"));
         }
-        // The research scanner's counts (docs/research/AcsFormatSpecification.md §3.2–3.3: 728 TTS, 761 balloon blocks) plus one unique
+        // An independent scanner's counts (728 TTS, 761 balloon blocks) plus one unique
         // character added to the corpus root on 2026-11-29 (Maltin.acs, one TTS and one balloon block).
         Assert.Equal(729, tts); Assert.Equal(762, balloon); Assert.Equal(0, unreadable);
     }

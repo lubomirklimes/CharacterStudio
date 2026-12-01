@@ -11,12 +11,13 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>Runs only on machines that have the real Panda GIF collection.</summary>
+/// <summary>Runs only when <see cref="Variable"/> names a folder with the real Panda GIF collection; skipped otherwise.</summary>
 [XunitTestCaseDiscoverer("CharacterStudio.App.Tests.UiFactDiscoverer", "CharacterStudio.App.Tests")]
 public sealed class PandaAssetsFactAttribute : FactAttribute
 {
-    public const string Folder = @"C:\Agent\Sprites\Panda";
-    public PandaAssetsFactAttribute() { if (!Directory.Exists(Folder)) Skip = "Panda GIF collection not present."; }
+    public const string Variable = "AGENTSTUDIO_PANDA_SPRITES";
+    public static string Folder => Environment.GetEnvironmentVariable(Variable) ?? "";
+    public PandaAssetsFactAttribute() { if (Folder.Length == 0 || !Directory.Exists(Folder)) Skip = $"Set {Variable} to the Panda GIF collection folder."; }
 }
 
 public sealed class PandaBatchAssetTests

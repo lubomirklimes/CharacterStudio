@@ -12,7 +12,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>B5 in the Edit workspace: Select by Color and Magic Wand inside a named region with the selection modifiers, Replace Color
+/// <summary>In the Edit workspace: Select by Color and Magic Wand inside a named region with the selection modifiers, Replace Color
 /// previews and commits (single frame and reviewed multi-frame), the status bar context, and no instructional text over the artwork.</summary>
 public sealed class ColorToolsWorkflowTests
 {

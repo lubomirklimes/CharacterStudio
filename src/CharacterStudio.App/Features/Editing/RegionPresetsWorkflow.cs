@@ -12,7 +12,7 @@ public sealed record RegionPresetItem(string Id, string Name, string? Descriptio
 }
 
 /// <summary>
-/// B3 named region presets in the Edit workspace. Loading a preset replaces the shared selection, so the same region is immediately
+/// Named region presets in the Edit workspace. Loading a preset replaces the shared selection, so the same region is immediately
 /// available to comparison, transform measurement, bitmap editing, region repair and multi-frame analysis in every tab. Presets are
 /// stored in the project (editor-only) through history: create, update, rename, duplicate and delete are each one Undo step and are saved
 /// with the project. A preset of another canvas size is listed but never applied.

@@ -23,7 +23,7 @@ public sealed record DiagnosticRow(ProjectDiagnostic Diagnostic)
 /// <summary>A localized name entry offered by the language picker.</summary>
 public sealed record LanguageChoice(int Index, ushort Language, string Label);
 
-// Gate L: palette colors, palette remap with preview, localized names and authoring checks, all through the shared history.
+// Palette colors, palette remap with preview, localized names and authoring checks, all through the shared history.
 public sealed partial class MainWindowViewModel
 {
     int selectedPaletteIndex = -1, selectedLanguage;

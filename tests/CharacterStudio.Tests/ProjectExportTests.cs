@@ -23,10 +23,9 @@ public sealed class ProjectExportTests : IDisposable
         File.WriteAllBytes(src,[1,2,3]);Assert.Throws<AcsFormatException>(()=>ProjectStore.Decompile(src,dest));
         Assert.False(Directory.Exists(dest));Assert.Empty(Directory.GetDirectories(root));
     }
-    [Theory] [InlineData("C:/Agent/Libraries/generated-d")] [InlineData("C:/Agent/Src/generated-d")] [InlineData("C:/Agent/Apps/generated-d")]
+    [Theory] [InlineData("generated-d")] [InlineData("nested/generated-d")] [InlineData("NESTED/deeper/generated-d")]
     public void ProtectedOutputRejected(string dest)
     {
-        if(!OperatingSystem.IsWindows())return;
-        string src=Path.Combine(root,"in.acs");File.WriteAllBytes(src,ReaderTests.Minimal());Assert.Throws<ArgumentException>(()=>ProjectStore.Decompile(src,dest));
+        string src=Path.Combine(root,"in.acs");File.WriteAllBytes(src,ReaderTests.Minimal());Assert.Throws<ArgumentException>(()=>ProjectStore.Decompile(src,ProtectedTestRoot.Inside(dest.Split('/'))));
     }
 }

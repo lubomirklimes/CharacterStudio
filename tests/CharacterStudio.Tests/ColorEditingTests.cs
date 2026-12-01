@@ -7,7 +7,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>B5 color matching, selection combination, lasso, and indexed-aware Replace Color on synthetic mouth artwork: a dark outline (5)
+/// <summary>Color matching, selection combination, lasso, and indexed-aware Replace Color on synthetic mouth artwork: a dark outline (5)
 /// with embedded bright pixels (6), intentional white eye highlights (6) outside the mouth, duplicate palette colors (1 and 4 are both red)
 /// and transparency.</summary>
 public sealed class ColorEditingTests : IDisposable

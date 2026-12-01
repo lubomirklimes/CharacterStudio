@@ -220,7 +220,7 @@ public sealed class ProjectPersistenceAdversarialTests : IDisposable
     {
         var document=Edited();
         if(OperatingSystem.IsWindows())
-            Assert.Throws<ArgumentException>(()=>ProjectPersistence.Save(document.Snapshot(),"C:/Agent/Libraries/forbidden-e5-project",document.OriginRevision));
+            Assert.Throws<ArgumentException>(()=>ProjectPersistence.Save(document.Snapshot(),ProtectedTestRoot.Inside("forbidden-project"),document.OriginRevision));
         string outside=Path.Combine(root,"outside");Directory.CreateDirectory(outside);
         string link=Path.Combine(project,"unused-link");
         if(OperatingSystem.IsWindows())

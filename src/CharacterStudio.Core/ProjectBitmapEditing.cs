@@ -13,8 +13,8 @@ public enum SampleSource { SelectedLayer, Composite, Reference }
 public sealed record SampledIndex(byte Index, bool Transparent, bool Approximated, int Layer, int Rgb);
 
 /// <summary>
-/// B2 bitmap editing on the character canvas. Every tool is expressed as a canvas region plus the palette index to write, and committed
-/// through the A3 repair path (<see cref="ProjectRegionRepair.Propose"/> with a solid source): canvas pixels are mapped into the target
+/// Bitmap editing on the character canvas. Every tool is expressed as a canvas region plus the palette index to write, and committed
+/// through the repair path (<see cref="ProjectRegionRepair.Propose"/> with a solid source): canvas pixels are mapped into the target
 /// layer's cropped image, the image grows and its offset is adjusted when paint reaches outside it, other layers and frames are never
 /// touched, and <see cref="ProjectDocument.ApplyCanvasEdit"/> provides copy-on-write for shared images and one Undo step. Pixel shapes
 /// (line, rectangle, flood fill) reuse <see cref="IndexedPixelOperations"/>.

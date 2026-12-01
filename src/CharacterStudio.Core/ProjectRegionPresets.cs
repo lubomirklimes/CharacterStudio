@@ -5,7 +5,7 @@ using CharacterRuntime.Core;
 namespace CharacterStudio.Core;
 
 /// <summary>
-/// B3 named region presets: reusable selections stored in the editable project (editor-only metadata next to ImportSettings, never
+/// Named region presets: reusable selections stored in the editable project (editor-only metadata next to ImportSettings, never
 /// compiled). Every change is one history entry, so presets follow Undo/Redo, dirty tracking and Save like any other project edit.
 /// Presets belong to one canvas size; a preset of another size is preserved and reported, never applied with wrong coordinates.
 /// </summary>

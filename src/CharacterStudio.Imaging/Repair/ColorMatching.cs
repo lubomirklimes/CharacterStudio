@@ -1,7 +1,7 @@
 using CharacterRuntime.Acs;
 namespace CharacterStudio.Imaging.Repair;
 
-/// <summary>How pixels are matched against a sampled color (B5 Select by Color, Magic Wand, Replace Color).</summary>
+/// <summary>How pixels are matched against a sampled color (Select by Color, Magic Wand, Replace Color).</summary>
 public enum ColorMatchMode
 {
     /// <summary>The stored palette index. Two indices holding the same RGB color stay distinct.</summary>

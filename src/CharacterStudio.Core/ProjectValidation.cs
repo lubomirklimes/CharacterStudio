@@ -21,9 +21,9 @@ internal static class ProjectValidation
         Require(meta.Palette!=null&&meta.Palette.Length<=256&&meta.Names!=null&&meta.Names.Count<=l.MaxRecords,"Invalid palette or localized names.");
         foreach(var n in meta.Names!) { Require(n!=null,"Null localized name.");Text(n!.Name);Text(n.Description);Text(n.ExtraDescription); }
         Require(m.Images!.Count<=l.MaxImages&&m.Sounds!.Count<=l.MaxRecords&&m.Animations!.Count<=l.MaxRecords&&m.States!.Count<=l.MaxRecords&&m.Opaque!.Count<=l.MaxRecords,"Project record count exceeds policy.");
-        // Authored projects may hold only TTS/balloon blocks that CharacterStudio wrote (phase 5A); never source provenance.
+        // Authored projects may hold only TTS/balloon blocks that CharacterStudio wrote; never source provenance.
         if(m.IsAuthored)Require(m.Sounds!.Count==0&&m.Opaque!.All(o=>o!=null&&o.IsAuthored&&ProjectDocument.IsMetadataKind(o.Kind)),"Original-free authored projects cannot claim source sound/opaque provenance.");
-        // ACS 1.5 imports (phase L4): provenance lives in Legacy (decoded-stream offsets), never in the ACS 2.x SourceOffset fields.
+        // ACS 1.5 imports: provenance lives in Legacy (decoded-stream offsets), never in the ACS 2.x SourceOffset fields.
         bool legacy=m.SourceFormat!=null;
         Require(m.SourceFormat is null or LegacyImport.SourceFormat&&(m.Legacy!=null)==legacy&&!(legacy&&m.IsAuthored),"Invalid source format or legacy provenance.");
         if(m.Legacy!=null)Legacy(m.Legacy,l);
@@ -82,7 +82,7 @@ internal static class ProjectValidation
                 Require(o.Kind.StartsWith("tts",StringComparison.Ordinal)?CharacterMetadataCodec.TryReadTts(data,out _,out _):CharacterMetadataCodec.TryReadBalloon(data,out _,out _),"Authored metadata block is not well formed: "+o.Id);
             }
         }
-        // A feature has at most one block: active or retained disabled (phase 5A). Other kinds keep their earlier rules.
+        // A feature has at most one block: active or retained disabled. Other kinds keep their earlier rules.
         foreach(var (active,disabled) in new[]{(ProjectDocument.TtsKind,ProjectDocument.DisabledTtsKind),(ProjectDocument.BalloonKind,ProjectDocument.DisabledBalloonKind)})
             if(m.Opaque.Any(o=>o.Kind==disabled))Require(m.Opaque.Count(o=>o.Kind==disabled)==1&&!m.Opaque.Any(o=>o.Kind==active),"A disabled "+active+" block cannot coexist with another "+active+" block.");
         var imageIds=m.Images.Select(i=>i.Id).ToHashSet(StringComparer.Ordinal);var soundIds=m.Sounds.Select(i=>i.Id).ToHashSet(StringComparer.Ordinal);

@@ -7,7 +7,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Phase 5D: A-law, µ-law, IEEE float and MPEG Layer-3 sound records (docs/architecture/AdditionalAudioFormatsVerification.md).</summary>
+/// <summary>A-law, µ-law, IEEE float and MPEG Layer-3 sound records.</summary>
 public sealed class AudioFormatTests
 {
     /// <summary>A RIFF/WAVE envelope with the given format chunk body, optional fact chunk and data.</summary>
@@ -218,7 +218,7 @@ public sealed class AudioFormatTests
                 catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { failures.Add($"{Path.GetFileName(file)}: {ex.Message}"); }
             }
         }
-        // tools/AcsResearch/audio_scan.py over the same corpus: 2 float, 1 A-law, 2 µ-law, 1,044 MPEG Layer-3 records.
+        // An independent scan of the same corpus: 2 float, 1 A-law, 2 µ-law, 1,044 MPEG Layer-3 records.
         Assert.Equal(2, counts[3]); Assert.Equal(1, counts[6]); Assert.Equal(2, counts[7]); Assert.Equal(1044, counts[0x55]);
         Assert.Empty(failures);
         Assert.Equal(24, unsupported); // GSM, ACELP, L&H, TrueSpeech, MSN Audio and one unregistered tag: preserved, identified, not played

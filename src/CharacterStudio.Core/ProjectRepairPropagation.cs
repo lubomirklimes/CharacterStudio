@@ -65,14 +65,14 @@ public sealed record RepairPatch(CanvasPatch Changes, CanvasPatch? Selection, in
 }
 
 /// <param name="TargetLayer">-1: the layer the source edit changed when the target frame has it, otherwise the layer that shows most of the
-/// patch pixels (the A3 Auto layer). Otherwise that layer number.</param>
+/// patch pixels (the Auto layer). Otherwise that layer number.</param>
 public sealed record PatchTransfer(RepairTransferMode Mode = RepairTransferMode.ChangedPixels, PatchConflictPolicy Policy = PatchConflictPolicy.SkipConflictingPixels,
     bool ByColor = false, int TargetLayer = -1, bool ExactAcrossLayers = false);
 
 /// <summary>Review state of one target frame of a paste or propagation.</summary>
 public enum PatchTargetState { Compatible, AlreadyRepaired, Conflicting, PartlyConflicting, Unsupported, NothingToApply }
 
-/// <summary>The exact result of transferring a patch to one frame: the classification, the A3 proposal (null when nothing is applied) and
+/// <summary>The exact result of transferring a patch to one frame: the classification, the proposal (null when nothing is applied) and
 /// the review state.</summary>
 public sealed record PatchProposal(int Animation, int Frame, PatchTargetState State, PatchClassification? Classification, RepairProposal? Proposal, string Detail)
 {
@@ -80,7 +80,7 @@ public sealed record PatchProposal(int Animation, int Frame, PatchTargetState St
 }
 
 /// <summary>
-/// B4 repair propagation. A patch is applied through the A3 repair path: its repaired values become the indexed source of
+/// Repair propagation. A patch is applied through the repair path: its repaired values become the indexed source of
 /// <see cref="ProjectRegionRepair.Propose"/> restricted to the pixels the conflict policy allows, so canvas pixels are mapped into each target
 /// layer's own cropped image (other sizes and offsets are handled, images grow when needed), layers are never flattened, and the commit
 /// through <see cref="ProjectDocument.ApplyCanvasEdit"/> provides copy-on-write for shared images, reuse of identical results and one Undo step.

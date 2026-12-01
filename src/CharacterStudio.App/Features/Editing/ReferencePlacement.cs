@@ -1,7 +1,7 @@
 namespace CharacterStudio.App;
 
 /// <summary>
-/// B3 precise placement of an external reference PNG (such as Master.png) with the Place Reference tool of the Compare tab: drag inside
+/// Precise placement of an external reference PNG (such as Master.png) with the Place Reference tool of the Compare tab: drag inside
 /// the placed PNG to move it, drag a corner to resize it proportionally about the opposite corner, arrow keys nudge it. Only the reference
 /// presentation changes; the character, its palette and the PNG file are never modified. While dragging, the view shows a light ghost and
 /// the numbers update; the comparison is rendered once on release.

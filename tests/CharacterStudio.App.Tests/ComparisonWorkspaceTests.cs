@@ -63,7 +63,7 @@ public sealed class ComparisonWorkspaceTests
     {
         using var p = Project(); using var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         Assert.True(vm.CanCompare); Assert.True(vm.IsPreviewMode); Assert.False(vm.EditMode);
-        // B1: Preview | Edit. Compare is a tab of the Edit workspace; CompareMode opens it.
+        // Preview | Edit. Compare is a tab of the Edit workspace; CompareMode opens it.
         vm.CompareMode = true; Assert.False(vm.IsPreviewMode); Assert.True(vm.EditMode); Assert.Equal(EditTab.Compare, vm.EditTab); Assert.NotNull(vm.CompareImage);
         vm.SelectedFrameIndex = 1; vm.CompareView = CompareView.PixelDifference;
         Assert.Equal(ReferenceChoice.Previous, vm.ReferenceChoice); Assert.Equal("Frame 1", vm.ReferenceText);

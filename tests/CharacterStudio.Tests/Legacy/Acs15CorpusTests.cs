@@ -5,7 +5,7 @@ using Xunit;
 
 namespace CharacterStudio.Tests.Legacy;
 
-/// <summary>Corpus gates of phases L1–L3 (AGENTSTUDIO_CORPUS): every distinct ACS 1.5 file of the local corpus. Character files are never
+/// <summary>Corpus checks (AGENTSTUDIO_CORPUS): every distinct ACS 1.5 file of the local corpus. Character files are never
 /// copied or committed; the tests only read them.</summary>
 public sealed class Acs15CorpusTests
 {
@@ -55,7 +55,7 @@ public sealed class Acs15CorpusTests
         Assert.Equal((913, 881, 874, 6786, 5870, 1271, 125), (streams, listed, loaded, frames, images, mouths, sounds));
         Assert.Equal(Damaged.Order(StringComparer.OrdinalIgnoreCase), damaged.Order(StringComparer.OrdinalIgnoreCase));
         Assert.Equal(29, versions["1.31"]); Assert.Equal(3, versions["1.30"]);
-        Assert.Equal(119, decodable); // the six rejected RIFF records stay rejected under the phase-5D reader (U15-17)
+        Assert.Equal(119, decodable); // the six rejected RIFF records stay rejected by the current reader
     }
 
     [CorpusFact]
@@ -130,7 +130,7 @@ public sealed class Acs15CorpusTests
             }
             Assert.Equal((27, 5), (complete, partial));
             // Research counted distinct frame images by pixels only (3,357); the import identity also includes the stored region, which
-            // separates four images of ant.acs whose pixels are equal but whose legacy regions differ (stale regions, U15-10).
+            // separates four images of ant.acs whose pixels are equal but whose legacy regions differ (stale regions).
             Assert.Equal((5870L, 3361L, 1271L, 519L, 125L, 87L), (frameRecords, distinctFrames, mouthBitmaps, distinctMouths, soundRecords, distinctSounds));
         }
         finally { Directory.Delete(root, true); }

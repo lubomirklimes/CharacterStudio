@@ -16,7 +16,7 @@ public sealed partial class MainWindowViewModel
         var token=BeginFileOperation($"Decompiling {source} → {destination}. Cancel is available; publication is all-or-nothing.");
         try
         {
-            // ACS 1.5: a partial character needs an explicit decision before damaged animations are omitted (phase L6).
+            // ACS 1.5: a partial character needs an explicit decision before damaged animations are omitted.
             var (proceed,partial)=await ConfirmLegacyImportAsync(source,token);
             if(!proceed){FileStatus="Partial ACS 1.5 import declined; nothing was written. The original file is unchanged.";return;}
             await (partial?decompilePartial:decompile)(source,destination,token);

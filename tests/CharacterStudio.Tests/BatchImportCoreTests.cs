@@ -5,7 +5,7 @@ using CharacterStudio.Imaging;
 
 namespace CharacterStudio.Tests;
 
-// Gate J.1 core services: background cleanup and defringing, geometry, outline-preserving scaling, palettes and state suggestions.
+// Batch import core services: background cleanup and defringing, geometry, outline-preserving scaling, palettes and state suggestions.
 public sealed class BatchImportCoreTests
 {
     static RgbaBitmap Image(int w, int h, Func<int, int, (int R, int G, int B, int A)> pixel)

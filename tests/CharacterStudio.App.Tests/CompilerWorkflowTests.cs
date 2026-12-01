@@ -40,6 +40,6 @@ public sealed class CompilerWorkflowTests : IDisposable
         Assert.False(await compiling);Assert.False(vm.IsFileBusy);Assert.False(File.Exists(output));
         Assert.Empty(Directory.EnumerateFiles(root,"*.tmp"));Assert.True(vm.IsProject);
         Assert.False(await vm.CompileAsync(Path.Combine(root,ProjectStore.ManifestName)));Assert.Contains("failed",vm.FileStatus);
-        Assert.False(await vm.CompileAsync("C:/Agent/Libraries/gate-f-forbidden.acs"));Assert.False(vm.IsFileBusy);Assert.True(vm.IsProject);
+        Assert.False(await vm.CompileAsync(global::CharacterStudio.Tests.ProtectedTestRoot.Inside("compile-forbidden.acs")));Assert.False(vm.IsFileBusy);Assert.True(vm.IsProject);
     }
 }

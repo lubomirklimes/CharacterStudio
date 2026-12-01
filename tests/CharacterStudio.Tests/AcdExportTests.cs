@@ -7,9 +7,9 @@ using Xunit;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Phase 6C: ACD export. The exported text is read back by <see cref="AcdTestParser"/> (independent of the exporter) and compared
+/// <summary>ACD export. The exported text is read back by <see cref="AcdTestParser"/> (independent of the exporter) and compared
 /// with the source project: metadata, animations, frames, durations, exits, branches, images (BMP pixels vs project indices), mouths, sounds
-/// and states. Interoperability with the historical Microsoft Agent Character Editor is recorded in docs/architecture/AcdExportVerification.md.</summary>
+/// and states.</summary>
 public sealed class AcdExportTests : IDisposable
 {
     readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-acd-" + Guid.NewGuid().ToString("N"));
@@ -158,8 +158,8 @@ public sealed class AcdExportTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(project, "inside")));
         if (OperatingSystem.IsWindows())
         {
-            Assert.Throws<ArgumentException>(() => AcdExporter.Export(p, "C:/Agent/Libraries/acd-forbidden"));
-            Assert.Throws<ArgumentException>(() => AcdExporter.Export(p, "C:/Agent/Src/acd-forbidden"));
+            Assert.Throws<ArgumentException>(() => AcdExporter.Export(p, ProtectedTestRoot.Inside("acd-forbidden")));
+            Assert.Throws<ArgumentException>(() => AcdExporter.Export(p, ProtectedTestRoot.Inside("nested", "acd-forbidden")));
         }
         using var cancel = new CancellationTokenSource(); cancel.Cancel();
         Assert.Throws<OperationCanceledException>(() => AcdExporter.Export(p, Path.Combine(root, "cancelled"), cancellation: cancel.Token));
@@ -223,7 +223,7 @@ public sealed class AcdExportTests : IDisposable
             Assert.Throws<FormatException>(() => AcdTestParser.Parse(Encoding.Latin1.GetBytes(broken)));
     }
 
-    /// <summary>Writes the synthetic characters as ACS files for tools/AcdInterop (ACE builds); skipped unless the variable names a folder.</summary>
+    /// <summary>Writes the synthetic characters as ACS files for external Character Editor interoperability checks; skipped unless the variable names a folder.</summary>
     [Fact] public void WritesSyntheticInteropFixturesWhenRequested()
     {
         if (Environment.GetEnvironmentVariable("AGENTSTUDIO_ACD_FIXTURE_OUT") is not { Length: > 0 } output) return;

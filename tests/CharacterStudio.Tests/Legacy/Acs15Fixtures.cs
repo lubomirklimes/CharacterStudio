@@ -6,8 +6,8 @@ using CharacterRuntime.Acs;
 namespace CharacterStudio.Tests.Legacy;
 
 /// <summary>
-/// Test infrastructure (phase L0): writes small, original ACS 1.5 characters from explicit field lists. Every byte is produced here from
-/// the research layout (docs/research/acs15/Acs15DecodedContentSpecification.md) and the published MS-CFB structure; no corpus or
+/// Test infrastructure: writes small, original ACS 1.5 characters from explicit field lists. Every byte is produced here from
+/// the documented ACS 1.5 decoded-content layout and the published MS-CFB structure; no corpus or
 /// third-party character data is used. The LZ payloads use the existing <see cref="AcsImageEncoder"/>. Not production code: the runtime
 /// never writes ACS 1.5.
 /// </summary>

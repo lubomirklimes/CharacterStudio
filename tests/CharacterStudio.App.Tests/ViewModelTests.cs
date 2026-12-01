@@ -49,7 +49,7 @@ public class ViewModelTests
     }
     [LocalCorpusFact] public async Task SequentialPlayFromTheDisplayedFirstFramePlaysItsSoundCue()
     {
-        // DI-SEQUENTIAL-FRAME1-CUE (phase 8.11): the first frame is already displayed after selection and after Stop; pressing Play must
+        // The first frame is already displayed after selection and after Stop; pressing Play must
         // still play its cue (formerly the cue played only when the drawn frame changed). A resume from Pause does not replay it.
         var sink=new FakeAudioSink();double time=0;using var vm=new MainWindowViewModel(milliseconds:()=>time,audioSink:sink);
         // The clock never advances in this test, so only frame 1 (with its cue) is ever presented. First corpus character that has one.
@@ -74,7 +74,7 @@ public class ViewModelTests
         vm.SelectedMouthShape=vm.MouthPoses.First(p=>p.Available).Shape;vm.MouthCommand.Execute(null);await vm.MouthTask;
         Assert.Equal(vm.SelectedMouthShape,vm.ActiveMouthShape);Assert.Contains(vm.MouthPoses,p=>p.Active);
         vm.ClearMouthCommand.Execute(null);Assert.Null(vm.ActiveMouthShape);
-        // A mouthless frame (multi-layer frames are supported since Gate L) disables every pose with a reason rather than raising NotSupportedException.
+        // A mouthless frame (multi-layer frames are supported) disables every pose with a reason rather than raising NotSupportedException.
         int other=Array.FindIndex(vm.LoadedCharacter!.Animations,a=>a.Frames.Length>0&&a.Frames[0].MouthOverlayBytes.Length==0);
         if(other>=0){vm.SelectedAnimationIndex=other;await vm.SelectionTask;Assert.All(vm.MouthPoses,p=>{Assert.False(p.Available);Assert.Contains("mouth",p.Reason);});Assert.False(vm.MouthDemoCommand.CanExecute(null));}
     }
@@ -159,7 +159,7 @@ public class ViewModelTests
     }
     [LocalCorpusFact] public async Task NamedReturnAnimationsOpenInTheBranchDiagnosticAndKeepRawExport()
     {
-        // Phase 8 (7D A6): named-return semantics are verified (the return belongs to the next request), so the single-animation
+        // Named-return semantics are verified (the return belongs to the next request), so the single-animation
         // branch/exit diagnostic no longer refuses ReturnType 0 animations (formerly: "named/unknown returns need verified … semantics").
         using var vm = new MainWindowViewModel();
         await vm.OpenAsync(Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!, "Best", "G-Shrek Update.acs"));

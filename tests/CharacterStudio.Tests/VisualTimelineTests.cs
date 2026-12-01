@@ -49,7 +49,7 @@ public sealed class VisualTimelineTests
     }
     [Fact] public void BatchSaveReopenAndCompileKeepFrameSemanticsAndMedia()
     {
-        string root=Path.Combine(Path.GetTempPath(),"gate-k-"+Guid.NewGuid().ToString("N"));
+        string root=Path.Combine(Path.GetTempPath(),"agentstudio-visual-timeline-"+Guid.NewGuid().ToString("N"));
         try
         {
             var p=Graph();var h=new ProjectEditHistory(p.Model);string image=p.AddBlankImage(h,2,2);

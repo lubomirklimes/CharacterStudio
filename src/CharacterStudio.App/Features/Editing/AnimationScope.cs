@@ -15,7 +15,7 @@ public sealed class AnimationScopeItem(int index, string name, bool isChecked, A
 }
 
 /// <summary>
-/// B3 multi-animation scopes: the "Selected animations" scope of Transform and Repair uses the animations checked here (the shown
+/// Multi-animation scopes: the "Selected animations" scope of Transform and Repair uses the animations checked here (the shown
 /// animation by default). Choosing them does not change the main navigation; "Entire character" uses every animation. The choice is
 /// shared by both tabs and reset when another document opens.
 /// </summary>

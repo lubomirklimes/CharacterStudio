@@ -10,7 +10,7 @@ public sealed record CompileResult(string Output,string Sha256,long Bytes,int Im
 
 public static class AcsCompiler
 {
-    /// <summary>Largest padded image (stride × height) Microsoft Agent 6.1 decodes (static reading of AgentDp2, phase 7D).</summary>
+    /// <summary>Largest padded image (stride × height) Microsoft Agent 6.1 decodes (static reading of AgentDp2).</summary>
     public const long NativeImageBytes=10_000_000;
     public static CompileResult Compile(ProjectDocument project,string destination,CancellationToken cancellation=default,CompilerLimits? policy=null)
     {
@@ -35,7 +35,7 @@ public static class AcsCompiler
             using(var file=File.OpenRead(temporary)){bytes=file.Length;sha=Convert.ToHexString(SHA256.HashData(file));}
             cancellation.ThrowIfCancellationRequested();ProjectPaths.NoLinks(output);ProjectPaths.NoLinks(temporary);File.Move(temporary,output,false);
             var m=snapshot.Model;
-            // Phase 6B (7D NativeLzVerification §5, static evidence E3): Microsoft Agent 6.1 refuses images whose padded size exceeds
+            // Microsoft Agent 6.1 refuses images whose padded size exceeds
             // 10,000,000 bytes. A warning, not an error, until confirmed natively.
             int oversized=m.Images.Count(i=>(long)((i.Width+3)&~3)*i.Height>NativeImageBytes);
             string[] native=oversized==0?[]:[$"Warning: {oversized} image(s) exceed {NativeImageBytes:N0} padded bytes (stride × height); Microsoft Agent 6.1 is expected to refuse them (static analysis, not verified natively). CharacterRuntime plays them."];

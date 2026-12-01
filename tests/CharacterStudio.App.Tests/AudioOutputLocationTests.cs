@@ -7,7 +7,7 @@ using CharacterStudio.Imaging;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>3A-2 (DI-AUDIO-PATH): WPF audio output writes its WAV files into a folder it owns under the temporary folder (or a folder the
+/// <summary>WPF audio output writes its WAV files into a folder it owns under the temporary folder (or a folder the
 /// host chooses), independent of the working and application directories; disposal deletes exactly those files.</summary>
 public sealed class AudioOutputLocationTests : IDisposable
 {
@@ -77,17 +77,15 @@ public sealed class AudioOutputLocationTests : IDisposable
         Assert.Equal(documents, DialogFolders.ForOutput(null, Path.Combine(root, "missing")));
         Assert.Equal(Path.GetFullPath(root), DialogFolders.ForOutput(Path.Combine(root, "missing"), root));
         // A source opened from a protected corpus is not offered as an output folder.
-        foreach (string corpus in ProtectedLocations.Roots.Where(Directory.Exists).Take(1))
-        {
-            Assert.Equal(documents, DialogFolders.ForOutput(corpus));
-            Assert.Equal(Path.GetFullPath(corpus), DialogFolders.ForOpen(corpus)); // reading from it is fine
-        }
+        string corpus = global::CharacterStudio.Tests.ProtectedTestRoot.Root;
+        Assert.Equal(documents, DialogFolders.ForOutput(corpus));
+        Assert.Equal(Path.GetFullPath(corpus), DialogFolders.ForOpen(corpus)); // reading from it is fine
         Assert.Equal(Path.GetFullPath(root), DialogFolders.Parent(Path.Combine(root, "a.acs")));
     }
 
     [Fact] public void Mp3ClipsAreWrittenAsTheirUnchangedStreamWithAnMp3ExtensionAndG711AsDecodedWav()
     {
-        // Phase 5D: the Windows output plays MPEG Layer-3 through an .mp3 file (Media Foundation decoder) and decoded formats as PCM WAV.
+        // The Windows output plays MPEG Layer-3 through an .mp3 file (Media Foundation decoder) and decoded formats as PCM WAV.
         uint header = 0xFFE00000u | 2u << 19 | 1u << 17 | 1u << 16 | 4u << 12 | 3u << 6; // MPEG-2 Layer III 32 kbps 22.05 kHz mono
         var frame = new byte[104]; System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(frame, header);
         var stream = Enumerable.Repeat(frame, 5).SelectMany(x => x).ToArray();

@@ -8,7 +8,7 @@ namespace CharacterStudio.Core;
 /// <see cref="ProjectDocument.ToPlaybackCharacter"/> (metadata only, no pixels copied); frames, sounds and mouth frames are decoded from the
 /// project's own blobs. Nothing is compiled to a temporary ACS.
 /// </summary>
-/// <remarks>Resource identity and invalidation (phase 4): <see cref="Content"/> is an immutable snapshot of one project revision — the
+/// <remarks>Resource identity and invalidation: <see cref="Content"/> is an immutable snapshot of one project revision — the
 /// playback metadata, a copy of the palette and color key, and for every image its (immutable, copy-on-write) index blob, size and
 /// undecodable marker. <see cref="RefreshCharacter"/>, which the editor calls after every edit, Undo and Redo, publishes a new snapshot, so
 /// runtime caches keyed by the old one can never show stale pixels; a worker still composing from the old snapshot produces that
@@ -93,7 +93,7 @@ public sealed class ProjectCharacterSource : ICharacterSource
         public override MouthOverlayRecord SelectMouth(int animation, int frame, MouthShape shape)
         {
             var f = Character.Animations[animation].Frames[frame]; var mouths = MouthOverlayRecords.Read(f.MouthOverlayBytes);
-            // The one mouth rule (MouthEligibility.Check); this path reports every refusal with one message (DI-MOUTH-ERRORS). It feeds the
+            // The one mouth rule (MouthEligibility.Check); this path reports every refusal with one message. It feeds the
             // runtime (CharacterResources keys the overlay by the 16-bit Image), so it keeps the 16-bit image range.
             var check = MouthEligibility.Check(mouths, shape, f.Layers.Length);
             if (!check.CanDraw) throw new NotSupportedException("Project mouth preview uses the same bounded color-key contract as ACS.");

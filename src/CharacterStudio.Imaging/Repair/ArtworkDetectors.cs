@@ -36,7 +36,7 @@ public sealed record TransientCluster(int[] Pixels, BoundsRect Bounds, int Added
 public readonly record struct FrameGeometry(bool Empty, double AnchorX, double Bottom, double Top, double Height, double Width);
 
 /// <summary>
-/// A6 deterministic detectors on composited canvases. Every detector reports concrete evidence (pixels, bounds, measurements); none decides
+/// Deterministic detectors on composited canvases. Every detector reports concrete evidence (pixels, bounds, measurements); none decides
 /// that artwork is wrong. All are pure functions of immutable rasters, so they can run on worker threads.
 /// </summary>
 public static class ArtworkDetectors

@@ -9,7 +9,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>B2 bitmap tools on the Character Preview canvas: strokes are previewed and committed once through the repair path.</summary>
+/// <summary>Bitmap tools on the Character Preview canvas: strokes are previewed and committed once through the repair path.</summary>
 public sealed class BitmapToolsWorkflowTests
 {
     // Frame 1: a cropped front layer (index 3) over a back layer (index 2). Frame 2 shares the back image. Wave: one frame.

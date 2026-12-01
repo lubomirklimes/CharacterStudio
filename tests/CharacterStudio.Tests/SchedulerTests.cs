@@ -13,7 +13,7 @@ public class SchedulerTests
     static RequestStatus Status(AnimationScheduler s, long id) => s.Requests.Single(r => r.Id == id).Status;
     [Fact] public void ReturnTypeOneDoesNotPlayAnExitAfterNaturalCompletion()
     {
-        // Phase 8 (7C N5, 7D A5): ReturnType 1 plays nothing after natural completion (formerly the last timed frame's exit played inside
+        // ReturnType 1 plays nothing after natural completion (formerly the last timed frame's exit played inside
         // the next request). Normal branch from the first timed source to the terminal control frame skips exit-only frame 2.
         var s = new AnimationScheduler([A("A", 1, "", F(10, 2, new WeightedBranch(3,100)), F(), F(20,-1), F(0)), A("B",2,"",F())]);
         long a = s.Request("A", 100), b = s.Request("B", 100); s.Update(200);
@@ -53,7 +53,7 @@ public class SchedulerTests
     }
     [Fact] public void MissingReturnIsSkippedAndSelfReturnPlaysOnce()
     {
-        // Phase 8 (7C N5, 7D A6): a missing named return is nothing (no failure, a return-skipped record); a self return plays once.
+        // A missing named return is nothing (no failure, a return-skipped record); a self return plays once.
         var s=new AnimationScheduler([A("A",2,"",F(100)),A("Bad",0,"missing",F()),A("Self",0,"Self",F(20))]);
         long bad=s.Request("Bad",0),self=s.Request("Self",0),a=s.Request("A",0);s.Update(1000);var e=s.DrainEvents();
         Assert.All(new[]{bad,self,a},id=>Assert.Equal(RequestStatus.Completed,Status(s,id)));
@@ -111,7 +111,7 @@ public class SchedulerTests
             string name=file.Contains("Shrek")?"MoveRight":"Greet";long first=s.Request(name,0);s.Update(10000);s.DrainEvents();
             long second=s.Request(file.Contains("Shrek")?"GestureLeft":"RestPose",10000);s.Update(20000);var e=s.DrainEvents();
             Assert.Equal(RequestStatus.Completed,Status(s,first));Assert.Equal(RequestStatus.Completed,Status(s,second));
-            // Phase 8 (7D A5): Greet (ReturnType 1) plays no exit after natural completion; Shrek's named return still plays.
+            // Greet (ReturnType 1) plays no exit after natural completion; Shrek's named return still plays.
             if(file.Contains("Shrek")) Assert.Contains(e,e=>e.Kind=="transition"&&e.Detail=="named-return");
             else Assert.DoesNotContain(e,e=>e.Kind=="transition"&&e.Detail is "exit-return" or "interrupt-exit");
             if(file.Contains("Shrek")) Assert.Contains(e,e=>e.Kind=="frame"&&c.Animations[e.AnimationIndex].Name.Equals("MOVERIGHTRETURN",StringComparison.OrdinalIgnoreCase));

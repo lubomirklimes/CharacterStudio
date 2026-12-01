@@ -24,7 +24,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     PreviewSource? document;
     DecodedAnimation? decoded;
     /// <summary>The animation the raw preview shows and its frame count. Frames are composed and presented on demand through the
-    /// document's shared presenter (phase 4); nothing is precomposed.</summary>
+    /// document's shared presenter; nothing is precomposed.</summary>
     int previewAnimation = -1, previewFrames;
     SequentialTimeline? timeline;
     BranchTimeline? branchTimeline;
@@ -142,7 +142,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     /// <summary>Rebuilds the raw (sequential or branching) preview of the selected animation.</summary>
     /// <param name="keepActiveSession">True for editor browsing (animation selection, preview mode): an active runtime request session keeps
-    /// running and stays on screen (DI-SELECTION-RESET). False after edits and character changes, which end the session.</param>
+    /// running and stays on screen. False after edits and character changes, which end the session.</param>
     async Task PrepareSelectionAsync(bool keepActiveSession = false)
     {
         var doc = document; int index = selectedIndex;
@@ -280,7 +280,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         if (SemanticPreview) ApplyEntries(branchTimeline!.Play(now()));
         else
         {
-            // DI-SEQUENTIAL-FRAME1-CUE: a play that starts from frame 1 (not a resume) presents frame 1 anew, so its sound cue plays even
+            // A play that starts from frame 1 (not a resume) presents frame 1 anew, so its sound cue plays even
             // when frame 1 was already displayed (the cue is played when the drawn frame changes).
             if (timeline!.State != PlaybackState.Paused) drawn = -1;
             timeline.Play(now());
@@ -306,7 +306,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     }
     CancellationToken ReplaceWork() { work.Cancel(); work.Dispose(); work = new(); return work.Token; }
     /// <summary>Clears the raw preview. Unless <paramref name="keepRequestSession"/> is set and the runtime session is active, the session
-    /// is reset as well; a kept session keeps its presented frame, mouth pose, sound, queue and history (DI-SELECTION-RESET).</summary>
+    /// is reset as well; a kept session keeps its presented frame, mouth pose, sound, queue and history.</summary>
     void ClearPreview(bool keepRequestSession = false)
     {
         bool keep = keepRequestSession && RequestSessionActive;

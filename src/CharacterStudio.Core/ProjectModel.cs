@@ -22,11 +22,11 @@ public sealed class CharacterProject
     /// <summary>Editable batch-import settings (JSON written by the editor). Kept in the project only; never compiled into the ACS.</summary>
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public string? ImportSettings { get; set; }
-    /// <summary>B3 named regions (editor-only, like <see cref="ImportSettings"/>): reusable selections in character-canvas pixels.
+    /// <summary>Named regions (editor-only, like <see cref="ImportSettings"/>): reusable selections in character-canvas pixels.
     /// Omitted when empty, so projects without presets are unchanged; never compiled into the ACS.</summary>
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public List<ProjectRegionPreset>? RegionPresets { get; set; }
-    /// <summary>A5 diagnostic profiles and suppressions (editor-only, like <see cref="RegionPresets"/>). Omitted when empty; never compiled.</summary>
+    /// <summary>Diagnostic profiles and suppressions (editor-only, like <see cref="RegionPresets"/>). Omitted when empty; never compiled.</summary>
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public ProjectDiagnosticSettings? Diagnostics { get; set; }
     /// <summary>Format of the imported source: <c>acs15</c> for an ACS 1.5 import; omitted (null) for ACS 2.x and authored projects, so
@@ -189,9 +189,9 @@ public sealed class ProjectSound
 public sealed class ProjectOpaque
 {
     public string Id { get; set; } = "";
-    /// <summary>Block kind. Besides the reader's kinds (<c>tts</c>, <c>balloon</c>, <c>icon</c>, <c>header-tail</c>, gaps and tails), phase 5A
+    /// <summary>Block kind. Besides the reader's kinds (<c>tts</c>, <c>balloon</c>, <c>icon</c>, <c>header-tail</c>, gaps and tails), the editor
     /// adds <c>tts-disabled</c> and <c>balloon-disabled</c>: the block of a feature the author disabled, kept in the project and never
-    /// compiled. Earlier AgentStudio versions refuse to compile a project with these kinds (they never drop them).</summary>
+    /// compiled. Earlier editor versions refuse to compile a project with these kinds (they never drop them).</summary>
     public string Kind { get; set; } = "";
     /// <summary>True for a TTS/balloon block written by CharacterStudio (created by enabling a feature, or rewritten by an edit): its bytes are
     /// not a copy of the source file, so <see cref="SourceOffset"/> is not provenance. Omitted when false, so unedited projects are unchanged.</summary>

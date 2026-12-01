@@ -101,10 +101,13 @@ public partial class MainWindow : Window
         var menu=new ContextMenu{Name="OpenMenu"};AutomationProperties.SetName(menu,"Open menu");
         menu.Items.Add(new MenuItem{Header="_New Character…",InputGestureText="Ctrl+N",Command=model.NewCharacterCommand});
         menu.Items.Add(new MenuItem{Header="_Open File…",InputGestureText="Ctrl+O",Command=model.OpenCommand});
-        // File › Export › ACD… (phase 6C): the only export of the whole character definition; per-animation exports stay on the toolbar.
+        // File › Export › ACD…: the only export of the whole character definition; per-animation exports stay on the toolbar.
         var export=new MenuItem{Header="_Export"};
         export.Items.Add(new MenuItem{Header="_ACD…",Command=model.ExportAcdCommand,ToolTip="The current project (applied edits) as a Microsoft Agent Character Description in a NEW folder; items that are not represented losslessly are listed in export-report.json."});
         AutomationProperties.SetName(export,"Export");menu.Items.Add(export);
+        var settings=new MenuItem{Header="_Settings…",ToolTip="Protected directories that save, compile and export never write into."};
+        settings.Click+=(_,_)=>new SettingsWindow(CharacterStudio.Imaging.ProtectedLocations.SettingsFile,CharacterStudio.Imaging.ProtectedLocations.Apply){Owner=this}.ShowDialog();
+        AutomationProperties.SetName(settings,"Settings");menu.Items.Add(settings);
         menu.Items.Add(new Separator());
         var items=RecentItems;
         if(items.Count==0)menu.Items.Add(new MenuItem{Header="No recent files",IsEnabled=false});

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace CharacterStudio.Tests.Legacy;
 
-/// <summary>Phase 5G: the mouth anchor inspection measures stored anchor words against the geometric center of the mouth rectangle, through
+/// <summary>The mouth anchor inspection measures stored anchor words against the geometric center of the mouth rectangle, through
 /// the existing diagnostics runner, without changing any data and without persisting anything.</summary>
 public sealed class MouthAnchorDiagnosticsTests : IDisposable
 {

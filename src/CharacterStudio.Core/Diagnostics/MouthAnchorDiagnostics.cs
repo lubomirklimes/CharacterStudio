@@ -8,7 +8,7 @@ namespace CharacterStudio.Core;
 public sealed record MouthAnchorRecord(MouthShape Shape, short X, short Y, int Width, int Height, short AnchorX, short AnchorY, BoundsRect Opaque);
 
 /// <summary>
-/// The mouth anchor measurements of one frame (phase 5G, research R2-1 / F-02 / G-04 / U-04): the two stored ACS 2.x mouth words that are
+/// The mouth anchor measurements of one frame: the two stored ACS 2.x mouth words that are
 /// read as an "anchor" point, the mouth rectangle (union of the overlays' opaque pixels; the overlay images' rectangles when no pixel can be
 /// read) and its geometric center in pixel coordinates (the middle of its first and last pixel, the same units as the stored words), their difference, whether every record of the frame stores the same point, and whether the point is
 /// zero. The center is a <b>geometric estimate</b>, not the correct ACS anchor: the purpose of the stored words is unverified.

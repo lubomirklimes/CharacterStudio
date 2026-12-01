@@ -7,6 +7,13 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.Tests;
 
+/// <summary>Runs only when AGENTSTUDIO_VECERNICEK names the Večerníček production export (with Palette/GIFPalette.json); skipped otherwise.</summary>
+public sealed class VecernicekPaletteFactAttribute : FactAttribute
+{
+    public static string Path => Environment.GetEnvironmentVariable("AGENTSTUDIO_VECERNICEK") is { Length: > 0 } export ? System.IO.Path.Combine(export, "Palette", "GIFPalette.json") : "";
+    public VecernicekPaletteFactAttribute() { if (!File.Exists(Path)) Skip = "Set AGENTSTUDIO_VECERNICEK to the Vecernicek production export folder."; }
+}
+
 /// <summary>512 × 512 and larger authoring: palette files, pixel operations at the authoring limit and 1:1 batch placement.</summary>
 public sealed class HighResolutionCoreTests
 {
@@ -62,10 +69,9 @@ public sealed class HighResolutionCoreTests
         Assert.Contains("more than 256", Assert.Throws<FormatException>(() => PaletteFile.Parse(Utf8(gpl))).Message);
     }
 
-    [Fact] public void ProductionGifPaletteReadsUnchangedWhenAvailable()
+    [VecernicekPaletteFact] public void ProductionGifPaletteReadsUnchangedWhenAvailable()
     {
-        string path = Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_VECERNICEK") ?? @"C:\Agent\Characters\Vecernicek\ProductionExport", "Palette", "GIFPalette.json");
-        if (!File.Exists(path)) return; // production assets are local-only
+        string path = VecernicekPaletteFactAttribute.Path; // production assets are local-only
         byte[] before = File.ReadAllBytes(path);
         var palette = PaletteFile.Read(path);
         Assert.Equal(256, palette.Entries.Length); Assert.Equal(0, palette.TransparentIndex); Assert.Equal(0u, palette.Entries[0]);

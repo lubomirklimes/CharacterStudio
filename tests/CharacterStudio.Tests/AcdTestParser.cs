@@ -5,7 +5,7 @@ using System.Text;
 namespace CharacterStudio.Tests;
 
 /// <summary>
-/// A minimal, strict reader of the ACD text that exists only to verify the exporter (phase 6C). It is written from the corpus ACD files
+/// A minimal, strict reader of the ACD text that exists only to verify the exporter. It is written from the corpus ACD files
 /// (Victor, the panda files) and the probe results of ACE 2.00.0.2124, not from the exporter: every line must be CRLF terminated, indented
 /// with exactly one tab per nesting level, and be a known keyword of its block; blocks must be closed in order. It is not an importer.
 /// </summary>

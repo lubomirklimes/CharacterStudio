@@ -5,7 +5,7 @@ using CharacterRuntime.Acs;
 namespace CharacterStudio.Tests.Baseline;
 
 /// <summary>
-/// Writes small, original ACS 2.x characters for the refactoring regression baseline (AR-F0). Every byte is produced here from
+/// Writes small, original ACS 2.x characters for the refactoring regression baseline. Every byte is produced here from
 /// first principles; no proprietary character data is used. The layout follows AcsReader exactly (header, names, animation table,
 /// image and sound indices).
 /// </summary>

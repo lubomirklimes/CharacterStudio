@@ -32,7 +32,7 @@ public static class MouthAvailability
         catch (AcsFormatException) { return All($"{where} has unreadable mouth data."); }
         if (records.Count == 0) return All($"{where} has no mouth records. Choose a speaking or rest frame, or add overlays in Frame Editor › Mouth overlays.");
         if (records.Count > MouthEligibility.MaxRecords) return All($"{where} has more than seven mouth records; remove extra records in Frame Editor › Mouth overlays.");
-        // The one mouth rule (MouthEligibility.Check), explained per shape in user terms (DI-MOUTH-ERRORS).
+        // The one mouth rule (MouthEligibility.Check), explained per shape in user terms.
         return shapes.ToDictionary(s => s, s =>
         {
             var check = MouthEligibility.Check(records, s, f.Layers.Length);

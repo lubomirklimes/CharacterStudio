@@ -5,7 +5,7 @@ using Xunit;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>3B-2 (DI-INDEX-READER): the ACS decoder (<see cref="AcsDocument"/>) and decompile (<see cref="ProjectStore"/>) share the
+/// <summary>The ACS decoder (<see cref="AcsDocument"/>) and decompile (<see cref="ProjectStore"/>) share the
 /// low-level image-record parsing (<c>ImageRecordFormat</c>) but keep their own resource limits, error codes and messages. The
 /// expected outcomes were captured from the separate implementations before they were consolidated (malformed-file handling unchanged).</summary>
 public sealed class ImageRecordParsingTests

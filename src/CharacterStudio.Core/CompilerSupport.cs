@@ -16,7 +16,7 @@ internal static class CompilerSupport
         var m=project.Model;var blocks=new Dictionary<string,byte[]>(StringComparer.Ordinal);
         foreach(var o in m.Opaque)
         {
-            // Retained configuration of a disabled feature (phase 5A): editor-only, never compiled; checked like an active block.
+            // Retained configuration of a disabled feature: editor-only, never compiled; checked like an active block.
             if(o.Kind is ProjectDocument.DisabledTtsKind or ProjectDocument.DisabledBalloonKind){ValidateMetadataBlock(o.Kind[..o.Kind.IndexOf('-')],project.ReadBlob(o.Data));continue;}
             Require(o.Kind is "tts" or "balloon" or "icon" or "header-tail" or "file-trailer",$"Opaque block '{o.Id}' kind '{o.Kind}' cannot be safely relocated. No output published.");
             Require(blocks.TryAdd(o.Kind,project.ReadBlob(o.Data)),"Duplicate optional metadata block: "+o.Kind);
@@ -27,7 +27,7 @@ internal static class CompilerSupport
             ValidateMetadataBlock(pair.Key,pair.Value);
         return blocks;
     }
-    /// <summary>Phase 7D F5: exactly one balloon bit and not both voice bits, or Microsoft Agent 6.1 refuses the file (0x80070570). Compile
+    /// <summary>Exactly one balloon bit and not both voice bits, or Microsoft Agent 6.1 refuses the file (0x80070570). Compile
     /// only: editing, comparison and inspection of an existing project with such a Style stay possible (it can be repaired).</summary>
     internal static void Style(CharacterProject m)
     {
@@ -112,7 +112,7 @@ internal static class CompilerSupport
             // ProjectDiagnostics reports them as native-runtime concerns instead of refusing compilation.
             foreach(var f in a.Frames)
             {
-                // Phase 8 (7C N5, 7D A3/A4): exit values below -2, out-of-range exit and branch targets and branch sums above 100 % are
+                // Exit values below -2, out-of-range exit and branch targets and branch sums above 100 % are
                 // representable and accepted by Microsoft Agent 6.1 and CharacterRuntime; they are kept verbatim and ProjectDiagnostics reports them.
                 Require(f.SoundSentinel is -1 or -2,"Unsupported negative sound sentinel: "+a.Name);
                 var mouths=MouthOverlayRecords.Read(f.MouthRecords);

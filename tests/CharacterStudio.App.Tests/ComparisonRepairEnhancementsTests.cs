@@ -9,7 +9,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>B3: selection handles, named region presets, multi-animation scopes, precise external reference placement, mouth-overlay
+/// <summary>Selection handles, named region presets, multi-animation scopes, precise external reference placement, mouth-overlay
 /// comparison and read-only ACS comparison.</summary>
 public sealed class ComparisonRepairEnhancementsTests
 {

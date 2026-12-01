@@ -11,8 +11,8 @@ public enum RepairScope { CurrentFrame, NextFrame, PreviousFrame, FollowingFrame
 /// <summary>Review category of a bulk row: nothing to do, a candidate for the operation, or not supported.</summary>
 public enum BulkRowCategory { NoChange, Candidate, Unsupported }
 
-/// <summary>One frame in a bulk review (the user can exclude it). Used by the A4 region repair, B4 repair propagation, B5 color replacement
-/// and A6 diagnostic repairs: every kind shows the frame, its status, the exact proposed change, shared-image use and warnings.</summary>
+/// <summary>One frame in a bulk review (the user can exclude it). Used by the region repair, repair propagation, color replacement
+/// and diagnostic repairs: every kind shows the frame, its status, the exact proposed change, shared-image use and warnings.</summary>
 public sealed class BulkRepairRow : INotifyPropertyChanged
 {
     bool include;
@@ -36,11 +36,11 @@ public sealed class BulkRepairRow : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>The A4 region analysis of the frame (A4 rows only; see <see cref="HasAnalysis"/>).</summary>
+    /// <summary>The region analysis of the frame (region-repair rows only; see <see cref="HasAnalysis"/>).</summary>
     public RegionAnalysis Analysis => analysis ?? throw new InvalidOperationException("This review row has no region analysis.");
     public bool HasAnalysis => analysis != null;
     public RepairProposal? Proposal { get; }
-    /// <summary>B4: the transfer result of a propagated repair (null otherwise).</summary>
+    /// <summary>The transfer result of a propagated repair (null otherwise).</summary>
     public PatchProposal? Patch { get; init; }
     public int Animation { get; }
     public int Frame { get; }
@@ -60,12 +60,12 @@ public sealed class BulkRepairRow : INotifyPropertyChanged
     public bool IsRisky => risky;
 }
 
-/// <summary>A bulk review other than the A4 region repair: the dialog's title, summary lines and the commit of the included rows.</summary>
+/// <summary>A bulk review other than the region repair: the dialog's title, summary lines and the commit of the included rows.</summary>
 public sealed record BulkReview(string Title, string Header, string Detail, Func<IReadOnlyList<BulkRepairRow>, Task<bool>> Apply, string ApplyLabel = "Apply to selected",
     string RiskyLabel = "Skip risky frames", string RiskyToolTip = "Exclude the highlighted frames");
 
 /// <summary>
-/// A4 Multi-Frame Repair, extended in B3 to several animations. The same selection, reference and A3 repair settings are reused across
+/// Multi-Frame Repair, extended to several animations. The same selection, reference and repair settings are reused across
 /// frames: analysis of the region in every target frame (results shown on the timeline of the shown animation and grouped by animation in
 /// the review), sequential review (Apply &amp; Next, Skip &amp; Next, Next Different Frame — which continues into the next animation of the
 /// scope), and a reviewed bulk repair committed as ONE Undo step. Results are keyed by (animation, frame) and invalidated whenever their
@@ -119,7 +119,7 @@ public sealed partial class MainWindowViewModel
     public RelayCommand ReviewBulkRepairCommand { get; private set; } = null!;
     /// <summary>Raised with the prepared rows; the window shows the review dialog.</summary>
     public event Action<IReadOnlyList<BulkRepairRow>>? BulkRepairReviewRequested;
-    /// <summary>Raised for the other bulk reviews (B4 propagation, B5 color replacement, A6 diagnostic repairs) with their own summary and commit.</summary>
+    /// <summary>Raised for the other bulk reviews (propagation, color replacement, diagnostic repairs) with their own summary and commit.</summary>
     public event Action<BulkReview, IReadOnlyList<BulkRepairRow>>? BulkReviewRequested;
     /// <summary>Shows a bulk review (tests may handle the event instead of a dialog).</summary>
     internal void RequestBulkReview(BulkReview review, IReadOnlyList<BulkRepairRow> rows) => BulkReviewRequested?.Invoke(review, rows);

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>3B-1 (DI-MUTABLE-RECORDS): mutable arrays reachable from the public inspection model cannot silently change a document's
+/// <summary>Mutable arrays reachable from the public inspection model cannot silently change a document's
 /// decoding or a runtime snapshot, and the project adapter neither shares arrays with the editable model nor follows later edits.</summary>
 public sealed class RecordOwnershipTests : IDisposable
 {

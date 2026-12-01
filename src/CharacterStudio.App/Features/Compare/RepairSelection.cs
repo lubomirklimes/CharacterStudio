@@ -7,17 +7,17 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App;
 
-/// <summary>Canvas tools of the Edit workspace. The first five are the A1–A4 tools; the order is kept for compatibility.</summary>
+/// <summary>Canvas tools of the Edit workspace. The first five are the comparison and repair tools; the order is kept for compatibility.</summary>
 public enum CanvasTool
 {
     Rectangle, AddToMask, SubtractFromMask, RestoreBrush, CloneBrush,
     MoveLayer, Pencil, Brush, Eraser, Eyedropper, Fill, Line, RectangleShape, FilledRectangle,
     TransformHandles, PlaceReference,
-    /// <summary>B5: Select by Color, Magic Wand and Lasso (selection only; never artwork).</summary>
+    /// <summary>Select by Color, Magic Wand and Lasso (selection only; never artwork).</summary>
     SelectColor, MagicWand, Lasso,
 }
 
-/// <summary>Handles of the rectangle selection (B3): move inside, resize at the edges and corners.</summary>
+/// <summary>Handles of the rectangle selection: move inside, resize at the edges and corners.</summary>
 public enum SelectionHandle { None, Move, Left, Right, Top, Bottom, TopLeft, TopRight, BottomLeft, BottomRight }
 
 /// <summary>
@@ -25,7 +25,7 @@ public enum SelectionHandle { None, Move, Left, Right, Top, Bottom, TopLeft, Top
 /// editing tabs, so one region can be compared, measured, painted inside and repaired across many frames. A rectangle is the common case;
 /// the mask brushes add or subtract pixels for regions a rectangle cannot represent.
 ///
-/// Irregular masks and the handles (B3): moving keeps the exact mask shape; resizing scales the mask shape (nearest neighbor) into the
+/// Irregular masks and the handles: moving keeps the exact mask shape; resizing scales the mask shape (nearest neighbor) into the
 /// new bounds, so its shape is never silently replaced by a rectangle.
 /// </summary>
 public sealed partial class MainWindowViewModel
@@ -150,7 +150,7 @@ public sealed partial class MainWindowViewModel
     public BitmapSource? SelectionOverlay { get => selectionOverlay; private set => Set(ref selectionOverlay, value); }
     /// <summary>Rectangle being dragged, in canvas pixels (empty when no rectangle gesture is active).</summary>
     public BoundsRect GestureRectangle { get => gestureRectangle; private set => Set(ref gestureRectangle, value); }
-    // Numeric selection bounds (B3): editing one moves or resizes the selection like the handles.
+    // Numeric selection bounds: editing one moves or resizes the selection like the handles.
     public int SelectionX { get => Selection?.Bounds.Left ?? 0; set => SetSelectionBounds(value, null, null, null); }
     public int SelectionY { get => Selection?.Bounds.Top ?? 0; set => SetSelectionBounds(null, value, null, null); }
     public int SelectionWidth { get => Selection?.Bounds.Width ?? 0; set => SetSelectionBounds(null, null, value, null); }

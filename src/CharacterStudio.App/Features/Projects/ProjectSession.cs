@@ -93,7 +93,7 @@ public sealed partial class MainWindowViewModel
     }
     async Task InstallSourceAsync(PreviewSource source)
     {
-        // The previous character's resources and presented frames are released (phase 4); its pending work is cancelled first.
+        // The previous character's resources and presented frames are released; its pending work is cancelled first.
         ReplaceWork();ClearPreview();var replaced=document;document=source;if(!ReferenceEquals(replaced,source))replaced?.Dispose();selectedIndex=-1;Changed(nameof(SelectedAnimationIndex));
         SourcePath=source.Project==null?source.Source:null;ProjectDirectory=source.Project==null?null:Path.GetDirectoryName(source.Source);
         Changed(nameof(SourcePath));Changed(nameof(ProjectDirectory));Changed(nameof(IsProject));ModeText=IsProject?"Editable ACS project":"Original ACS viewer";

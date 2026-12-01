@@ -7,7 +7,7 @@ using Xunit;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>Phase 4 (MEM-7): editable-project resources — the same lazy composition as the ACS path, resident blobs shared without copies,
+/// <summary>Editable-project resources — the same lazy composition as the ACS path, resident blobs shared without copies,
 /// and invalidation by content revision so no edit (pixels, palette, layers, mouth overlays, structure, Undo/Redo) can show stale frames.</summary>
 public sealed class ProjectResourceTests : IDisposable
 {

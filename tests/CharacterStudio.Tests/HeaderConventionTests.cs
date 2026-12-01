@@ -5,7 +5,7 @@ using CharacterStudio.Tests.Baseline;
 
 namespace CharacterStudio.Tests;
 
-/// <summary>3A-1 (research F-07, G-01, R1-2): newly authored characters use the corpus-backed header defaults (Style 0x00000110,
+/// <summary>Newly authored characters use the corpus-backed header defaults (Style 0x00000110,
 /// header word 2); existing projects and imported ACS files keep their values and are only diagnosed.</summary>
 public sealed class HeaderConventionTests : IDisposable
 {
@@ -26,7 +26,7 @@ public sealed class HeaderConventionTests : IDisposable
         Assert.Empty(HeaderConventions.Deviations(0x00000110, 2));
         Assert.Empty(HeaderConventions.Deviations(0x00110220, 2)); // Victor: TTS, balloon, size-to-text, system character
         Assert.Empty(HeaderConventions.Deviations(0x00000210, 2)); // balloon without voice
-        Assert.Equal(3, HeaderConventions.Deviations(0, 0).Count); // previous AgentStudio authoring: neither pair bit, word 0
+        Assert.Equal(3, HeaderConventions.Deviations(0, 0).Count); // previous editor authoring: neither pair bit, word 0
         Assert.Single(HeaderConventions.Deviations(0x00000130, 2)); // both voice bits: only the voice pair deviates
         Assert.Single(HeaderConventions.Deviations(0x00000110, 3));
         Assert.True(HeaderConventions.HasOneBitOfEachStylePair(HeaderConventions.AuthoredStyle));
@@ -62,7 +62,7 @@ public sealed class HeaderConventionTests : IDisposable
         Assert.Equal(DiagnosticSeverity.RuntimeConcern, d.Severity); Assert.False(d.BlocksCompilation); Assert.Equal("character", d.Target);
         Assert.Contains("header word after Style is 0", d.Message); Assert.Contains("voice pair", d.Message); Assert.Contains("balloon pair", d.Message);
 
-        // Phase 8 (7D F5): Microsoft Agent 6.1 refuses Style 0, so Compile ACS refuses it (style-invalid) instead of migrating it.
+        // Microsoft Agent 6.1 refuses Style 0, so Compile ACS refuses it (style-invalid) instead of migrating it.
         string output = Path.Combine(root, "old.acs"); Assert.ThrowsAny<AcsFormatException>(() => AcsCompiler.Compile(old, output)); Assert.False(File.Exists(output));
         Assert.Contains(ProjectDiagnostics.Analyze(old), x => x.Code == "style-invalid" && x.BlocksCompilation);
         Assert.Equal(0u, old.Model.Metadata.Style); Assert.Equal(0u, old.Model.Metadata.UnknownHeader); // analysis and refusal are read-only
@@ -78,7 +78,7 @@ public sealed class HeaderConventionTests : IDisposable
     [Fact] public void ImportedAcsFilesKeepTheirHeaderValues()
     {
         // Conforming synthetic character (0x110 / 2) and a non-conforming one (Style 0x100: neither voice bit, accepted by Microsoft Agent 6.1;
-        // header word 7). Phase 8 (7D F5): the previous AgentStudio default Style 0 can no longer be compiled, so it is not used here.
+        // header word 7). The previous default Style 0 can no longer be compiled, so it is not used here.
         string conforming = Path.Combine(root, "synthetic.acs"); File.WriteAllBytes(conforming, SyntheticAcs.Character(clean: true));
         var p = NewCharacter(); p.Model.Metadata.Style = 0x100; p.Model.Metadata.UnknownHeader = 7;
         string nonconforming = Path.Combine(root, "legacy.acs"); AcsCompiler.Compile(p, nonconforming);

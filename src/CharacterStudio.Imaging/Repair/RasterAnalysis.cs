@@ -5,7 +5,7 @@ namespace CharacterStudio.Imaging.Repair;
 public sealed record ComponentInfo(int Id, int Count, BoundsRect Bounds, bool TouchesBorder, int[] Pixels);
 
 /// <summary>
-/// Shared, bounded image-analysis primitives for A6 diagnostics (and anything else that needs them): connected components, enclosed
+/// Shared, bounded image-analysis primitives for diagnostics (and anything else that needs them): connected components, enclosed
 /// transparency, edge pixels, distances to transparency, local neighborhoods, robust statistics and small morphology. Everything works on
 /// canvas rasters or plain pixel predicates, allocates per call, and never touches WPF or project state.
 /// </summary>

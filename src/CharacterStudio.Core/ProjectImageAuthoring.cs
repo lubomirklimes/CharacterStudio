@@ -17,7 +17,7 @@ public sealed partial class ProjectDocument
         var model=new CharacterProject
         {
             IsAuthored=true,SourceBytes=0,SourceSha256="",ToolVersion="AgentStudio-GateI-1",
-            // Corpus-backed header defaults for a character without TTS and balloon blocks (HeaderConventions; research F-07, R1-2).
+            // Corpus-backed header defaults for a character without TTS and balloon blocks (HeaderConventions).
             Metadata=new(){Major=2,Minor=1,Id=Guid.NewGuid(),Width=(ushort)width,Height=(ushort)height,
                 Style=HeaderConventions.AuthoredStyle,UnknownHeader=HeaderConventions.ObservedHeaderWord,
                 Palette=palette.ToArray(),TransparentIndex=transparentIndex,
@@ -74,7 +74,7 @@ public sealed partial class ProjectDocument
             ProjectValidation.Require(seed.AsSpan(y*stride+image.Width,stride-image.Width).IndexOfAnyExcept((byte)0)<0,"Authored seed padding must be zero.");
         }
         // The stored image bytes must be exact; the region suffix must be the canonical silhouette region. The region is compared by its
-        // decoded geometry, not its compressed bytes: projects saved before phase 6B hold the former LZ encoder's output (DI-LZ-SEED).
+        // decoded geometry, not its compressed bytes: projects saved by earlier versions hold the former LZ encoder's output.
         byte[] expected=AuthoredSeed(image.Width,image.Height,seed,metadata.TransparentIndex);int prefix=10+seed.Length;
         bool exact=raw.AsSpan().SequenceEqual(expected);
         if(!exact)

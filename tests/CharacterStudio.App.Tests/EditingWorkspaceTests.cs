@@ -7,7 +7,7 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>B1 unified editing workspace: Preview | Edit, the task tabs, the tool activation policy, shared state, unapplied previews and
+/// <summary>Unified editing workspace: Preview | Edit, the task tabs, the tool activation policy, shared state, unapplied previews and
 /// the integrated Transform tab with direct manipulation.</summary>
 public sealed class EditingWorkspaceTests
 {

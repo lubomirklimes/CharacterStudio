@@ -9,7 +9,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App.Tests;
 
-// Gate J.1: batch import as one Undo step, replacing without duplicates, shared palette, canvas, states and settings persistence.
+// Batch import as one Undo step, replacing without duplicates, shared palette, canvas, states and settings persistence.
 public sealed class BatchImportTests : IDisposable
 {
     readonly string root = Path.Combine(Path.GetTempPath(), "agentstudio-batch-" + Guid.NewGuid().ToString("N"));

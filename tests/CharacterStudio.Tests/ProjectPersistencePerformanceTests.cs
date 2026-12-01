@@ -8,12 +8,12 @@ using CharacterStudio.Core;
 namespace CharacterStudio.Tests;
 
 /// <summary>
-/// Gate N2-B: the faster persistence passes must keep the exact revision identity (recovery journals written
+/// The faster persistence passes must keep the exact revision identity (recovery journals written
 /// by earlier builds compare against it), the same link refusals and the same failure outcomes.
 /// </summary>
 public sealed class ProjectPersistencePerformanceTests : IDisposable
 {
-    readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-n2b-"+Guid.NewGuid().ToString("N"));
+    readonly string root=Path.Combine(Path.GetTempPath(),"agentstudio-persistence-perf-"+Guid.NewGuid().ToString("N"));
     readonly string project;
 
     public ProjectPersistencePerformanceTests()
@@ -27,7 +27,7 @@ public sealed class ProjectPersistencePerformanceTests : IDisposable
         Directory.Delete(root,true);
     }
 
-    /// <summary>The Gate E.5 revision algorithm, copied verbatim in behavior, as the compatibility oracle.</summary>
+    /// <summary>The original revision algorithm, copied verbatim in behavior, as the compatibility oracle.</summary>
     static string ReferenceRevision(string directory)
     {
         string rootPath=Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));

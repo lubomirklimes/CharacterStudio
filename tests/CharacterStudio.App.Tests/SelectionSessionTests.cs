@@ -8,7 +8,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App.Tests;
 
-/// <summary>3A-3 (DI-SELECTION-RESET): editor browsing (animation, frame, preview mode) no longer ends an active runtime request session;
+/// <summary>Editor browsing (animation, frame, preview mode) no longer ends an active runtime request session;
 /// Stop, edits that change the project and character replacement still do. Uses the original synthetic regression character.</summary>
 public sealed class SelectionSessionTests : IDisposable
 {
@@ -108,7 +108,7 @@ public sealed class SelectionSessionTests : IDisposable
         Assert.True(await vm.RenameAnimationAsync("Renamed")); Assert.False(Presenting(vm));
     }
 
-    /// <summary>3B-4: the Branch &amp; Exit panel explains the shared CharacterRuntime rule for a first branch of 0 %, and the branching
+    /// <summary>The Branch &amp; Exit panel explains the shared CharacterRuntime rule for a first branch of 0 %, and the branching
     /// preview follows it.</summary>
     [UiFact] public async Task BranchPanelAndBranchingPreviewFollowTheRuntimeFirstWeightRule()
     {

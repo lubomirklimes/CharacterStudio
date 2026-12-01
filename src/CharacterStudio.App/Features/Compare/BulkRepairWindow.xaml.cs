@@ -7,8 +7,8 @@ using CharacterStudio.Core;
 namespace CharacterStudio.App;
 
 /// <summary>Review before a multi-frame operation: every target frame with its status, the exact proposed change, shared-image use and
-/// warnings, grouped by animation. The user excludes frames; Apply commits the rest as one Undo step. The A4 region repair uses its own
-/// summary; B4 propagation, B5 color replacement and A6 diagnostic repairs pass a <see cref="BulkReview"/>.</summary>
+/// warnings, grouped by animation. The user excludes frames; Apply commits the rest as one Undo step. The region repair uses its own
+/// summary; propagation, color replacement and diagnostic repairs pass a <see cref="BulkReview"/>.</summary>
 public partial class BulkRepairWindow : Window
 {
     readonly MainWindowViewModel model;
