@@ -1,4 +1,4 @@
 <Project><PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors><Deterministic>true</Deterministic></PropertyGroup>
-  <!-- The published CharacterRuntime packages (NuGet.org) used by every editor project. -->
-  <PropertyGroup><CharacterRuntimeVersion>0.1.0-preview.1</CharacterRuntimeVersion></PropertyGroup>
+  <!-- The CharacterRuntime SDK packages (NuGet.org) used by the editor projects: one centrally managed version. -->
+  <PropertyGroup><CharacterRuntimeVersion>1.0.0</CharacterRuntimeVersion></PropertyGroup>
 </Project>

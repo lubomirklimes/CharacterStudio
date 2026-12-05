@@ -20,13 +20,16 @@ public partial class MainWindow : Window
     bool frameSelectionRefreshQueued;
     readonly RecentFilesStore? recentFiles;
     readonly List<RecentFile> sessionRecent=[];
+    readonly ScriptSettingsStore scriptSettings;
+    ScriptWorkspaceViewModel? scripts;
+    PackageWorkspaceViewModel? packages;
     public MainWindow():this(null){}
-    public MainWindow(RecentFilesStore? recent)
+    public MainWindow(RecentFilesStore? recent,ScriptSettingsStore? scriptSettings=null)
     {
-        recentFiles=recent;
+        recentFiles=recent;this.scriptSettings=scriptSettings??new ScriptSettingsStore(null);
         InitializeComponent(); DataContext = model;InitializeDirectManipulation();InitializeCompareView();InitializeCanvasNavigation();
         // Every newly opened character or project starts on the Playback tab.
-        model.DocumentInstalled+=()=>DetailsTabs.SelectedItem=PlaybackTab;
+        model.DocumentInstalled+=()=>{DetailsTabs.SelectedItem=PlaybackTab;scripts?.OnEditableCharacterChanged();};
         model.DocumentLocationUsed+=RememberLocation;
         DataContextChanged+=(_,_)=>ObserveFrameSelection(DataContext as MainWindowViewModel);
         ObserveFrameSelection(DataContext as MainWindowViewModel);
@@ -55,7 +58,8 @@ public partial class MainWindow : Window
             {MessageBoxResult.Yes=>UnsavedChoice.Save,MessageBoxResult.No=>UnsavedChoice.Discard,_=>UnsavedChoice.Cancel});
         Closing+=OnClosing;
         var renderTick = new RenderTick(model.Tick);
-        Closed += (_, _) => {ObserveFrameSelection(null);renderTick.Dispose(); model.Dispose();};
+        Closed += (_, _) => {ObserveFrameSelection(null);renderTick.Dispose();packages?.Dispose();scripts?.Dispose(); model.Dispose();};
+        if(this.scriptSettings.Current.Workspace is "Script" or "Package")Loaded+=(_,_)=>{if(IsCharacterWorkspace&&model.SourcePath==null)(this.scriptSettings.Current.Workspace=="Script"?ScriptWorkspaceToggle:PackageWorkspaceToggle).IsChecked=true;};
     }
     /// <summary>Opens the editor section a Playback link points to: selects its tab, expands the section, scrolls it into view
     /// and focuses its first field.</summary>
@@ -195,10 +199,75 @@ public partial class MainWindow : Window
     async void OnClosing(object? sender,System.ComponentModel.CancelEventArgs e)
     {
         if(allowClose)return;e.Cancel=true;if(closePrompt)return;closePrompt=true;
-        try {if(await model.RequestCloseAsync()){allowClose=true;_ = Dispatcher.BeginInvoke(new Action(Close));}}
+        // the package first (its scripts open in the Script workspace are asked about with it), then the scripts, then the character
+        try {if((packages==null||await packages.RequestCloseAsync())&&(scripts==null||await scripts.RequestCloseAsync())&&await model.RequestCloseAsync()){allowClose=true;_ = Dispatcher.BeginInvoke(new Action(Close));}}
         finally {closePrompt=false;}
     }
-    public Task OpenPathAsync(string path) => model.OpenPathAsync(path);
+    /// <summary>Opens a character, project, CharacterScript or CharacterPack file (a script opens in the Script workspace, a package in the
+    /// Package workspace; opening a package never runs its scripts).</summary>
+    public async Task OpenPathAsync(string path)
+    {
+        string extension=Path.GetExtension(path);
+        if(extension.Equals(CharacterStudio.Core.Packaging.PackageFiles.Extension,StringComparison.OrdinalIgnoreCase)){PackageWorkspaceToggle.IsChecked=true;await Packages.OpenAsync(path);return;}
+        if(!extension.Equals(ScriptDocument.Extension,StringComparison.OrdinalIgnoreCase)){CharacterWorkspaceToggle.IsChecked=true;await model.OpenPathAsync(path);return;}
+        Scripts.Open(path);ScriptWorkspaceToggle.IsChecked=true;
+    }
+
+    // ─────────────── Script workspace ───────────────
+    /// <summary>The Script workspace (created when it is first shown).</summary>
+    internal ScriptWorkspaceViewModel Scripts
+    {
+        get
+        {
+            if(scripts!=null)return scripts;
+            scripts=new ScriptWorkspaceViewModel(scriptSettings);
+            scripts.Stage.SetEditableCharacter(()=>model.ScriptCharacterSource,()=>model.ScriptCharacterName);
+            ScriptWorkspaceHost.Content=new ScriptWorkspaceView{DataContext=scripts};
+            ScriptToolbarHost.Content=new ScriptToolbarView{DataContext=scripts};
+            return scripts;
+        }
+    }
+    /// <summary>The Package workspace (created when it is first shown). Its scripts are edited, run and debugged in the Script workspace.</summary>
+    internal PackageWorkspaceViewModel Packages
+    {
+        get
+        {
+            if(packages!=null)return packages;
+            packages=new PackageWorkspaceViewModel(scriptSettings,()=>Scripts)
+            {
+                ShowScriptWorkspace=()=>ScriptWorkspaceToggle.IsChecked=true,
+                OpenInCharacterWorkspace=async path=>{CharacterWorkspaceToggle.IsChecked=true;await model.OpenPathAsync(path);},
+                CharacterWorkspaceSnapshot=()=>{var bytes=model.PackageCharacterSnapshot(out var name,out var problem);return (bytes,name,problem);},
+            };
+            PackageWorkspaceHost.Content=new PackageWorkspaceView{DataContext=packages};
+            PackageToolbarHost.Content=new PackageToolbarView{DataContext=packages};
+            return packages;
+        }
+    }
+    public bool IsScriptWorkspace=>ScriptWorkspaceToggle.IsChecked==true;
+    public bool IsPackageWorkspace=>PackageWorkspaceToggle.IsChecked==true;
+    public bool IsCharacterWorkspace=>CharacterWorkspaceToggle.IsChecked==true;
+    void OnWorkspaceChecked(object sender,RoutedEventArgs e)
+    {
+        if(ScriptWorkspaceHost==null||PackageWorkspaceHost==null||PackageWorkspaceToggle==null)return; // during InitializeComponent
+        bool script=IsScriptWorkspace,package=IsPackageWorkspace,character=!script&&!package;
+        if(script){var s=Scripts;s.OnEditableCharacterChanged();if(s.Documents.Count==0)s.New(ScriptExamples.Template);}
+        if(package)_=Packages;
+        ScriptWorkspaceHost.Visibility=script?Visibility.Visible:Visibility.Collapsed;
+        ScriptToolbarHost.Visibility=script?Visibility.Visible:Visibility.Collapsed;
+        PackageWorkspaceHost.Visibility=package?Visibility.Visible:Visibility.Collapsed;
+        PackageToolbarHost.Visibility=package?Visibility.Visible:Visibility.Collapsed;
+        WorkspaceGrid.Visibility=character?Visibility.Visible:Visibility.Collapsed;
+        CharacterCommands.Visibility=character?Visibility.Visible:Visibility.Collapsed;
+        SoundToggle.Visibility=character?Visibility.Visible:Visibility.Collapsed;
+        Title=script?"CharacterStudio — Script Workspace":package?"CharacterStudio — Package Workspace":"CharacterStudio — Character Workspace";
+        // The status bar's activity text follows the workspace on screen (the other workspaces keep their own status).
+        System.Windows.Data.Binding Status()=>script?new(nameof(ScriptWorkspaceViewModel.Status)){Source=scripts}:package?new(nameof(PackageWorkspaceViewModel.Status)){Source=packages}:new(nameof(MainWindowViewModel.ActivityText));
+        ActivityStatus.SetBinding(TextBlock.TextProperty,Status());
+        ActivityStatus.SetBinding(ToolTipProperty,Status());
+        scriptSettings.Update(st=>st with{Workspace=script?"Script":package?"Package":"Character"});
+        if(script)Dispatcher.BeginInvoke(DispatcherPriority.Input,new Action(()=>scripts?.Editor.Editor.Focus()));
+    }
     void ShowBatchImport(){ if(model.CanAuthorAnimations) new BatchImportWindow(model){Owner=this}.ShowDialog(); }
     /// <summary>New Character: the wizard collects the settings, the session creates, saves and opens the project, and a chosen GIF
     /// is reviewed in the GIF import window, replacing the first animation's empty frame (one Undo step).</summary>
@@ -230,9 +299,9 @@ public partial class MainWindow : Window
     }
     async void PickFile()
     {
-        var dialog = new OpenFileDialog { Filter = MainWindowViewModel.SupportedOpenFilter, CheckFileExists = true, Title = "Open character or project" };
+        var dialog = new OpenFileDialog { Filter = MainWindowViewModel.SupportedOpenFilter+"|CharacterScript (*.charscript)|*.charscript|CharacterPack (*.charpack)|*.charpack", CheckFileExists = true, Title = "Open character or project" };
         dialog.InitialDirectory = DialogFolders.ForOpen(model.ProjectDirectory, DialogFolders.Parent(model.SourcePath), CharacterStudio.Imaging.ProtectedLocations.Corpus);
-        if (dialog.ShowDialog(this) == true) await model.OpenPathAsync(dialog.FileName);
+        if (dialog.ShowDialog(this) == true) await OpenPathAsync(dialog.FileName);
     }
     async void ExportGifFile()
     {

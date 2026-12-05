@@ -1,0 +1,152 @@
+<UserControl x:Class="CharacterStudio.App.ScriptDebugPanelsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App"
+             x:Name="Root" AutomationProperties.Name="Script debugger" Foreground="#27374D" FontFamily="Segoe UI" FontSize="12">
+    <!-- DataContext: ScriptDebugSession (supplied by the Script workspace). -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="MutedText" Color="#5B6A7E"/>
+            <SolidColorBrush x:Key="ErrorText" Color="#A33A28"/>
+            <Style x:Key="PanelTab" TargetType="TabItem">
+                <Setter Property="Padding" Value="8,2"/><Setter Property="Foreground" Value="#30445D"/>
+            </Style>
+            <Style x:Key="PanelGrid" TargetType="DataGrid">
+                <Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="CanUserAddRows" Value="False"/><Setter Property="CanUserDeleteRows" Value="False"/>
+                <Setter Property="HeadersVisibility" Value="Column"/><Setter Property="GridLinesVisibility" Value="Horizontal"/><Setter Property="HorizontalGridLinesBrush" Value="#E3E9F2"/>
+                <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D5DDE8"/><Setter Property="RowHeaderWidth" Value="0"/>
+                <Setter Property="SelectionMode" Value="Single"/><Setter Property="IsReadOnly" Value="True"/>
+            </Style>
+            <Style x:Key="SmallAction" TargetType="Button" BasedOn="{StaticResource CompactAction}">
+                <Setter Property="MinHeight" Value="22"/><Setter Property="Padding" Value="6,2"/>
+            </Style>
+            <Style x:Key="VariableItem" TargetType="TreeViewItem">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+            </Style>
+            <!-- one row of a variable tree: Name | Value | Type | Kind (parameter, local, static, module, field, element) -->
+            <HierarchicalDataTemplate DataType="{x:Type local:ScriptVariableNode}" ItemsSource="{Binding Children}">
+                <Grid ToolTip="{Binding Path}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="250"/><ColumnDefinition Width="120"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" Margin="0,0,8,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMore}" Value="True"><Setter Property="Foreground" Value="#224B90"/><Setter Property="TextDecorations" Value="Underline"/><Setter Property="Cursor" Value="Hand"/></DataTrigger>
+                        </Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Grid.Column="2" Text="{Binding Type}" Foreground="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Scope}" Foreground="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" Margin="6,0,0,0"/>
+                </Grid>
+            </HierarchicalDataTemplate>
+            <HierarchicalDataTemplate DataType="{x:Type local:ScriptWatchItem}" ItemsSource="{Binding Children}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*" MinWidth="160"/><ColumnDefinition Width="120"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding Expression, UpdateSourceTrigger=LostFocus}" Margin="0,0,8,0" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Watch name"
+                             ToolTip="A variable name, a record field path (A.B) or an array element (A(1, 2)); nothing is evaluated"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" Margin="0,0,8,0" TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAvailable}" Value="False"><Setter Property="Foreground" Value="{StaticResource MutedText}"/><Setter Property="FontStyle" Value="Italic"/></DataTrigger>
+                        </Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Grid.Column="2" Text="{Binding Type}" Foreground="{StaticResource MutedText}"/>
+                    <Button Grid.Column="3" Content="✕" Padding="4,0" Margin="4,0,0,0" BorderThickness="0" Background="Transparent" Foreground="{StaticResource MutedText}" ToolTip="Remove watch"
+                            AutomationProperties.Name="Remove watch" Command="{Binding DataContext.RemoveWatchCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                </Grid>
+            </HierarchicalDataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <TabControl x:Name="Tabs" Background="White" BorderBrush="#D5DDE8" Padding="2">
+        <TabItem x:Name="CallStackTab" Header="Call Stack" Style="{StaticResource PanelTab}" AutomationProperties.Name="Call stack">
+            <DockPanel>
+                <!-- the execution contexts (Parallel branches, DoEvents handlers): only when there is more than one; selecting one inspects it
+                     and never changes where the script is suspended or where a step continues -->
+                <DockPanel DockPanel.Dock="Top" Margin="2,1,2,3">
+                    <DockPanel.Style><Style TargetType="DockPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+                        <DataTrigger Binding="{Binding ShowsContexts}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+                    <TextBlock Text="Context:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource MutedText}"/>
+                    <ComboBox x:Name="ContextSelector" ItemsSource="{Binding Contexts}" SelectedItem="{Binding SelectedContext, Mode=TwoWay}" DisplayMemberPath="Display"
+                              AutomationProperties.Name="Execution context" MinWidth="160"
+                              ToolTip="The executions and Parallel branches of the run; ⏸ marks where the script is suspended (stepping continues there). Selecting another one only shows its call stack and variables."/>
+                </DockPanel>
+            <DataGrid x:Name="CallStackGrid" Style="{StaticResource PanelGrid}" ItemsSource="{Binding CallStack}" SelectedItem="{Binding SelectedFrame, Mode=TwoWay}" AutomationProperties.Name="Call stack frames"
+                      ToolTip="The call stack of the selected context, innermost first; select a frame to see its variables and its line">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="18"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                        <TextBlock Text="➜" Foreground="#C08A00"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Hidden"/><Style.Triggers>
+                            <DataTrigger Binding="{Binding IsTop}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                    </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Procedure" Binding="{Binding Procedure}" Width="180"/>
+                    <DataGridTextColumn Header="Line" Binding="{Binding Location}" Width="80"/>
+                    <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            </DockPanel>
+        </TabItem>
+        <TabItem x:Name="LocalsTab" Header="Locals" Style="{StaticResource PanelTab}" AutomationProperties.Name="Locals">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Margin="4,2" Foreground="{StaticResource MutedText}" Text="{Binding SelectedFrame.Display, StringFormat=Variables of {0}, FallbackValue=Not suspended, TargetNullValue=Not suspended}"/>
+                <TreeView x:Name="LocalsTree" ItemsSource="{Binding Locals}" ItemContainerStyle="{StaticResource VariableItem}" BorderBrush="#D5DDE8" AutomationProperties.Name="Local variables"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"/>
+            </DockPanel>
+        </TabItem>
+        <TabItem x:Name="GlobalsTab" Header="Globals" Style="{StaticResource PanelTab}" AutomationProperties.Name="Globals">
+            <TreeView x:Name="GlobalsTree" ItemsSource="{Binding Globals}" ItemContainerStyle="{StaticResource VariableItem}" BorderBrush="#D5DDE8" AutomationProperties.Name="Module variables"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"/>
+        </TabItem>
+        <TabItem x:Name="WatchTab" Header="Watch" Style="{StaticResource PanelTab}" AutomationProperties.Name="Watch">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,3,0,0">
+                    <Button x:Name="AddWatchButton" DockPanel.Dock="Right" Style="{StaticResource SmallAction}" Content="Add watch" Command="{Binding AddNewWatchCommand}" AutomationProperties.Name="Add watch"/>
+                    <TextBox x:Name="NewWatchBox" Text="{Binding NewWatchText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,4,0" VerticalContentAlignment="Center" AutomationProperties.Name="New watch name"
+                             ToolTip="A variable name, a record field path (A.B) or an array element (A(1, 2)); resolved in the selected frame, then the module">
+                        <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding AddNewWatchCommand}"/></TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+                <TreeView x:Name="WatchTree" ItemsSource="{Binding Watches}" ItemContainerStyle="{StaticResource VariableItem}" BorderBrush="#D5DDE8" AutomationProperties.Name="Watches"/>
+            </DockPanel>
+        </TabItem>
+        <TabItem x:Name="BreakpointsTab" Header="Breakpoints" Style="{StaticResource PanelTab}" AutomationProperties.Name="Breakpoints">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,3">
+                    <Button x:Name="RemoveBreakpointButton" Style="{StaticResource SmallAction}" Content="Remove" Command="{Binding RemoveBreakpointCommand}" CommandParameter="{Binding SelectedItem, ElementName=BreakpointGrid}" AutomationProperties.Name="Remove breakpoint"/>
+                    <Button x:Name="RemoveAllBreakpointsButton" Style="{StaticResource SmallAction}" Content="Remove all" Command="{Binding RemoveAllBreakpointsCommand}" AutomationProperties.Name="Remove all breakpoints"/>
+                </StackPanel>
+                <DataGrid x:Name="BreakpointGrid" Style="{StaticResource PanelGrid}" IsReadOnly="False" ItemsSource="{Binding Breakpoints.Items}" MouseDoubleClick="BreakpointDoubleClick" AutomationProperties.Name="Breakpoint list"
+                          ToolTip="Double-click a breakpoint to show its line">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="On" Binding="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}" Width="36"/>
+                        <DataGridTextColumn Header="Location" Binding="{Binding Location, Mode=OneWay}" IsReadOnly="True" Width="180"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status, Mode=OneWay}" IsReadOnly="True" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </TabItem>
+        <TabItem x:Name="EventsTab" Header="Events" Style="{StaticResource PanelTab}" AutomationProperties.Name="Events">
+            <DockPanel DataContext="{Binding Events}">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,3">
+                    <CheckBox Content="Lifecycle" IsChecked="{Binding ShowLifecycle}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="Requests" IsChecked="{Binding ShowRequests}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="Events" IsChecked="{Binding ShowRaised}" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="RaiseEvent and object events (queued, taken, dropped, removed)"/>
+                    <CheckBox Content="Errors" IsChecked="{Binding ShowErrors}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="Debugger" IsChecked="{Binding ShowDebugger}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="Host calls" IsChecked="{Binding ShowHostCalls}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="Runtime" IsChecked="{Binding ShowRuntime}" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="Agent events (frames, mouth shapes, words, positions and balloon reveal are not listed)"/>
+                    <Button x:Name="ClearEventsButton" Style="{StaticResource SmallAction}" Content="Clear" Command="{Binding ClearCommand}" AutomationProperties.Name="Clear events"/>
+                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource MutedText}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </WrapPanel>
+                <DataGrid x:Name="EventGrid" Style="{StaticResource PanelGrid}" ItemsSource="{Binding Items}" MouseDoubleClick="EventDoubleClick" AutomationProperties.Name="Event list"
+                          EnableRowVirtualization="True" ToolTip="Double-click an event with a line to show it">
+                    <DataGrid.RowStyle><Style TargetType="DataGridRow"><Style.Triggers>
+                        <DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{StaticResource ErrorText}"/></DataTrigger>
+                    </Style.Triggers></Style></DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Time" Binding="{Binding Time, Mode=OneWay}" Width="80"/>
+                        <DataGridTextColumn Header="Origin" Binding="{Binding Origin, Mode=OneWay}" Width="60"/>
+                        <DataGridTextColumn Header="Event" Binding="{Binding Kind, Mode=OneWay}" Width="140"/>
+                        <DataGridTextColumn Header="Line" Binding="{Binding LineText, Mode=OneWay}" Width="44"/>
+                        <DataGridTextColumn Header="Details" Binding="{Binding Text, Mode=OneWay}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</UserControl>

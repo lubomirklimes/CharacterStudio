@@ -1,0 +1,40 @@
+Version 1.0
+' Example 18 - A circular flight path from Sin, Cos and the built-in Pi (D-16); Parallel Any ends the flight on a click.
+
+Dim WithEvents Bee As Character
+Dim PathX(0 To 11) As Double
+Dim PathY(0 To 11) As Double
+
+Public Sub Main()
+    Dim i As Integer
+    Dim angle As Double
+
+    Set Bee = LoadCharacter("bee")
+    For i = 0 To 11
+        angle = 2 * Pi * i / 12
+        PathX(i) = 300 + 150 * Cos(angle)
+        PathY(i) = 200 + 100 * Sin(angle)
+    Next i
+    Bee.Left = PathX(0): Bee.Top = PathY(0)
+    Bee.Show
+    Bee.Speak "Click me when you want me to land."
+
+    Parallel Any
+    Branch
+        FlyRound 3
+    Branch
+        Wait For Bee.Click          ' a click that arrived earlier is not lost: it is already queued
+    End Parallel
+
+    Bee.Play "Land"
+End Sub
+
+Private Sub FlyRound(ByVal Laps As Integer)
+    Dim lap As Integer
+    Dim i As Integer
+    For lap = 1 To Laps
+        For i = 1 To 12
+            Bee.MoveTo PathX(i Mod 12), PathY(i Mod 12)
+        Next i
+    Next lap
+End Sub

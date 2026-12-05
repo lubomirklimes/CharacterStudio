@@ -10,8 +10,9 @@ namespace CharacterStudio.Tests;
 
 /// <summary>
 /// Editor architecture rules, checked from the project files, the compiled assemblies and the sources:
-/// CharacterStudio.Imaging → CharacterRuntime.Acs; CharacterStudio.Core → CharacterRuntime.Acs, CharacterRuntime.Core, CharacterStudio.Imaging;
-/// CharacterStudio.App → CharacterStudio.Core, CharacterRuntime.Wpf; CharacterStudio.Cli → CharacterRuntime.Acs, CharacterRuntime.Core,
+/// CharacterStudio.Imaging → CharacterRuntime.Acs; CharacterStudio.Core → CharacterRuntime.Acs, CharacterRuntime.Core, CharacterRuntime.Pack,
+/// CharacterRuntime.Script, CharacterRuntime.ScriptPack, CharacterStudio.Imaging; CharacterStudio.App → CharacterStudio.Core, CharacterRuntime.Wpf,
+/// CharacterRuntime.Script, CharacterRuntime.ScriptPack; CharacterStudio.Cli → CharacterRuntime.Acs, CharacterRuntime.Core,
 /// CharacterStudio.Core, CharacterStudio.Imaging. The runtime is consumed only as the published CharacterRuntime NuGet packages (one shared
 /// version), never as source or project references; no cycles; no other production packages; no stale projects or namespaces.
 /// </summary>
@@ -20,7 +21,9 @@ public sealed class ArchitectureTests
     static string Root([CallerFilePath] string path = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "..", ".."));
     static readonly string[] Production = ["CharacterStudio.Imaging", "CharacterStudio.Core", "CharacterStudio.App", "CharacterStudio.Cli"];
     /// <summary>The published runtime packages the editor may reference.</summary>
-    static readonly string[] RuntimePackages = ["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterRuntime.Wpf"];
+    static readonly string[] RuntimePackages = ["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterRuntime.Wpf", "CharacterRuntime.Script", "CharacterRuntime.Pack", "CharacterRuntime.ScriptPack"];
+    /// <summary>The only other package of a production project: the App's CharacterScript source editor.</summary>
+    static readonly string[] EditorComponentPackages = ["AvalonEdit"];
     static string ProjectFile(string project) => Path.Combine(Root(), "src", project, project + ".csproj");
     static IEnumerable<string> ProjectFiles() => Production.Select(ProjectFile).Concat(Directory.GetFiles(Path.Combine(Root(), "tests"), "*.csproj", SearchOption.AllDirectories));
 
@@ -51,8 +54,8 @@ public sealed class ArchitectureTests
     public void ProjectReferencesFollowTheDependencyRules()
     {
         Assert.Equal(["CharacterRuntime.Acs"], Dependencies("CharacterStudio.Imaging"));
-        Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterStudio.Imaging"], Dependencies("CharacterStudio.Core"));
-        Assert.Equal(["CharacterRuntime.Wpf", "CharacterStudio.Core"], Dependencies("CharacterStudio.App"));
+        Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterRuntime.Pack", "CharacterRuntime.Script", "CharacterRuntime.ScriptPack", "CharacterStudio.Imaging"], Dependencies("CharacterStudio.Core"));
+        Assert.Equal(["CharacterRuntime.Script", "CharacterRuntime.ScriptPack", "CharacterRuntime.Wpf", "CharacterStudio.Core"], Dependencies("CharacterStudio.App"));
         Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterStudio.Core", "CharacterStudio.Imaging"], Dependencies("CharacterStudio.Cli"));
         var graph = Production.ToDictionary(p => p, p => Dependencies(p).Where(d => d.StartsWith("CharacterStudio.")).ToArray());
         IEnumerable<string> Closure(string p) => graph[p].Concat(graph[p].SelectMany(Closure)).Distinct();
@@ -94,9 +97,10 @@ public sealed class ArchitectureTests
         foreach (string project in Production)
         {
             string text = File.ReadAllText(ProjectFile(project));
-            Assert.All(XDocument.Parse(text).Descendants("PackageReference"), p => Assert.Contains(p.Attribute("Include")!.Value, RuntimePackages));
-            Assert.DoesNotContain("COMReference", text);
             bool windows = project == "CharacterStudio.App";
+            Assert.All(XDocument.Parse(text).Descendants("PackageReference"), p => Assert.Contains(p.Attribute("Include")!.Value,
+                windows ? RuntimePackages.Concat(EditorComponentPackages) : RuntimePackages.Except(["CharacterRuntime.Wpf"])));
+            Assert.DoesNotContain("COMReference", text);
             Assert.Equal(windows, text.Contains("<UseWPF>true</UseWPF>"));
             Assert.Equal(windows, text.Contains("net10.0-windows"));
             Assert.Equal(windows, text.Contains("CharacterRuntime.Wpf"));
@@ -113,7 +117,7 @@ public sealed class ArchitectureTests
         var imaging = typeof(CharacterStudio.Imaging.ProtectedLocations).Assembly; var editor = typeof(CharacterStudio.Core.ProjectDocument).Assembly;
         var acs = typeof(AcsDocument).Assembly; var core = typeof(Agent<>).Assembly;
         Assert.Equal(["CharacterRuntime.Acs"], Libraries(imaging));
-        Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterStudio.Imaging"], Libraries(editor));
+        Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterRuntime.Pack", "CharacterRuntime.Script", "CharacterRuntime.ScriptPack", "CharacterStudio.Imaging"], Libraries(editor));
         Assert.Empty(Libraries(acs));
         Assert.Equal(["CharacterRuntime.Acs"], Libraries(core));
         foreach (var assembly in new[] { imaging, editor, acs, core }) Assert.DoesNotContain(Refs(assembly), Wpf);

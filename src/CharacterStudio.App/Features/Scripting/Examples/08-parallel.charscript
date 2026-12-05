@@ -1,0 +1,40 @@
+Version 1.0
+' Example 8 - Two characters acting at the same time.
+
+Dim Owl As Character
+Dim Fox As Character
+
+Public Sub Main()
+    Set Owl = LoadCharacter("owl")
+    Set Fox = LoadCharacter("fox")
+    Owl.Left = 60: Owl.Top = 200
+    Fox.Left = 500: Fox.Top = 200
+
+    ' Both appear at the same time; the block ends when both have finished.
+    Parallel
+    Branch
+        Owl.Show
+        Owl.Speak "Fox, let us meet in the middle."
+    Branch
+        Fox.Show
+        Fox.Play "Listen"
+    End Parallel
+
+    Parallel
+    Branch
+        Owl.MoveTo 220, 200
+    Branch
+        Fox.MoveTo 340, 200
+    End Parallel
+
+    ' Fox keeps dancing (a looping animation) until Owl has finished talking.
+    Parallel Any
+    Branch
+        Owl.Speak "Here we are. Fox is so happy that it cannot stop dancing."
+        Owl.Play "Laugh"
+    Branch
+        Fox.Play "Dance"
+    End Parallel
+
+    Fox.Speak "Phew."
+End Sub

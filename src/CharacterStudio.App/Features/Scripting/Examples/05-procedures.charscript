@@ -1,0 +1,31 @@
+Version 1.0
+' Example 5 - Procedures with parameters.
+' Used by CharacterPack example 03 (scripts/introductions.charscript).
+
+Dim Ada As Character
+Dim Bit As Character
+
+Public Sub Main()
+    Set Ada = LoadCharacter("ada")
+    Set Bit = LoadCharacter("bit")
+    Ada.Left = 100: Ada.Top = 200
+    Bit.Left = 400: Bit.Top = 200
+
+    Introduce Ada, "Ada", "I like algorithms."
+    Introduce Bit, "Bit", "I am the smallest piece of data."
+    Call Bow(Bit, 2)
+End Sub
+
+Sub Introduce(Who As Character, Name As String, Optional Detail As String = "")
+    Who.Show
+    Who.Play "Greet"
+    Who.Speak "Hello, my name is " & Name & "."
+    If Len(Detail) > 0 Then Who.Speak Detail
+End Sub
+
+Sub Bow(Who As Character, ByVal Times As Long)
+    Do While Times > 0
+        Who.Play "Bow"
+        Times = Times - 1          ' a ByVal parameter is a writable copy
+    Loop
+End Sub

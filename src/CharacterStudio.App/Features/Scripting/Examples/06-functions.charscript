@@ -1,0 +1,41 @@
+Version 1.0
+' Example 6 - Functions returning values, recursion and arrays.
+
+Dim Owl As Character
+
+Public Sub Main()
+    Dim names(1 To 3) As String
+    Dim i As Long
+
+    Set Owl = LoadCharacter("owl")
+    Owl.Show
+
+    names(1) = "Ada": names(2) = "Grace": names(3) = "Alan"
+    For i = LBound(names) To UBound(names)
+        Owl.Speak Greeting(names(i), i)
+    Next i
+
+    Owl.Speak "5! = " & Factorial(5)
+    Owl.Speak "The middle of the screen is at " & Midpoint(0, 640) & "."
+    Owl.MoveTo Midpoint(0, 640) - Owl.Width / 2, 150
+End Sub
+
+Function Greeting(Name As String, Position As Long) As String
+    If Position = 1 Then
+        Greeting = "First, welcome " & Name & "!"
+    Else
+        Greeting = "And welcome " & Name & ", number " & Position & "."
+    End If
+End Function
+
+Function Factorial(N As Long) As Long
+    If N <= 1 Then
+        Factorial = 1
+    Else
+        Factorial = N * Factorial(N - 1)
+    End If
+End Function
+
+Function Midpoint(A As Double, B As Double) As Double
+    Midpoint = (A + B) / 2
+End Function

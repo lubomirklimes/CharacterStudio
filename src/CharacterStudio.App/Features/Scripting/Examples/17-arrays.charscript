@@ -1,0 +1,47 @@
+Version 1.0
+' Example 17 - Multidimensional arrays, ReDim Preserve, Erase and array parameters (CharacterScript.md §5.2).
+
+Dim Owl As Character
+Dim Board(1 To 3, 1 To 3) As String       ' a fixed-size board
+Dim Visited() As String                    ' a dynamic list that grows
+
+Public Sub Main()
+    Dim row As Integer
+    Dim col As Integer
+
+    Set Owl = LoadCharacter("owl")
+    Owl.Show
+
+    For row = 1 To 3
+        For col = 1 To 3
+            Board(row, col) = "."
+        Next col
+    Next row
+    Board(2, 2) = "X"
+    Owl.Speak "The board has " & (UBound(Board, 1) - LBound(Board, 1) + 1) * (UBound(Board, 2) - LBound(Board, 2) + 1) & " squares."
+    Owl.Speak "The middle square holds " & Board(2, 2) & "."
+
+    Remember "kitchen"
+    Remember "garden"
+    Remember "library"
+    Owl.Speak "I visited " & CountItems(Visited) & " places. The last was the " & Visited(UBound(Visited)) & "."
+
+    Erase Board                    ' fixed-size: every square is "" again
+    Erase Visited                  ' dynamic: no storage any more
+    Owl.Speak "Now I remember " & CountItems(Visited) & " places."
+End Sub
+
+Private Sub Remember(ByVal Place As String)
+    Dim n As Long
+    n = CountItems(Visited)
+    ReDim Preserve Visited(0 To n)  ' keeps the old elements; on an empty array it is a plain ReDim
+    Visited(n) = Place
+End Sub
+
+Private Function CountItems(Items() As String) As Long
+    On Error GoTo NoStorage
+    CountItems = UBound(Items) - LBound(Items) + 1
+    Exit Function
+NoStorage:
+    CountItems = 0                  ' UBound of an array without storage is error 9 (VB6)
+End Function

@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Editor domain: editable character projects, persistence, Undo/Redo, editing, repair, diagnostics, comparison and the ACS compiler. -->
+  <!-- Editor domain: editable character projects, persistence, Undo/Redo, editing, repair, diagnostics, comparison, the ACS compiler and CharacterPack authoring. -->
   <ItemGroup>
     <PackageReference Include="CharacterRuntime.Acs" Version="$(CharacterRuntimeVersion)"/>
     <PackageReference Include="CharacterRuntime.Core" Version="$(CharacterRuntimeVersion)"/>
+    <!-- CharacterPack authoring (Packaging/): the package reader and validator, the CharacterScript SDK and their bridge. -->
+    <PackageReference Include="CharacterRuntime.Pack" Version="$(CharacterRuntimeVersion)"/>
+    <PackageReference Include="CharacterRuntime.Script" Version="$(CharacterRuntimeVersion)"/>
+    <PackageReference Include="CharacterRuntime.ScriptPack" Version="$(CharacterRuntimeVersion)"/>
     <ProjectReference Include="../CharacterStudio.Imaging/CharacterStudio.Imaging.csproj"/>
   </ItemGroup>
 </Project>

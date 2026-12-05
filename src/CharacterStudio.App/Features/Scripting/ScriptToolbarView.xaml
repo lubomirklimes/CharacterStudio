@@ -1,0 +1,62 @@
+<UserControl x:Class="CharacterStudio.App.ScriptToolbarView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App" AutomationProperties.Name="Script commands">
+    <!-- DataContext: ScriptWorkspaceViewModel. The commands of the Script workspace in the main toolbar row. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <Geometry x:Key="NewScriptIcon">M4,1 L12,1 16,5 16,19 4,19 Z M12,1 L12,5 16,5 M10,9 L10,15 M7,12 L13,12</Geometry>
+            <Geometry x:Key="ValidateIcon">M3,10 L8,15 17,4</Geometry>
+            <Geometry x:Key="DebugIcon">M4,2 L15,10 4,18 Z M15,15 L19,15 M17,13 L17,17</Geometry>
+            <Geometry x:Key="ContinueIcon">M3,2 L3,18 M7,2 L18,10 7,18 Z</Geometry>
+            <Geometry x:Key="StepIntoIcon">M10,1 L10,12 M6,8 L10,12 14,8 M10,16 A1.5,1.5 0 1 1 10,19 A1.5,1.5 0 1 1 10,16</Geometry>
+            <Geometry x:Key="StepOverIcon">M3,12 C3,2 17,2 17,11 M13,8 L17,12 20,8 M10,16 A1.5,1.5 0 1 1 10,19 A1.5,1.5 0 1 1 10,16</Geometry>
+            <Geometry x:Key="StepOutIcon">M10,13 L10,2 M6,6 L10,2 14,6 M10,16 A1.5,1.5 0 1 1 10,19 A1.5,1.5 0 1 1 10,16</Geometry>
+            <Geometry x:Key="BreakpointIcon">M10,4 A6,6 0 1 1 10,16 A6,6 0 1 1 10,4</Geometry>
+            <Style TargetType="Button" BasedOn="{StaticResource ActionButton}"><Setter Property="Padding" Value="6,7"/><Setter Property="Margin" Value="1,0"/></Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <WrapPanel Orientation="Horizontal" KeyboardNavigation.TabNavigation="Continue">
+        <Button x:Name="NewScriptButton" Tag="{StaticResource NewScriptIcon}" Content="_New ▾" Click="NewMenuClick" AutomationProperties.Name="New script"
+                ToolTip="New script (Ctrl+N) or one of the bundled examples"/>
+        <Button x:Name="OpenScriptButton" Tag="{StaticResource OpenIcon}" Content="_Open ▾" Click="OpenMenuClick" AutomationProperties.Name="Open script"
+                ToolTip="Open a .charscript file (Ctrl+O) or a recently used script"/>
+        <Button x:Name="SaveScriptButton" Tag="{StaticResource SaveIcon}" Command="{Binding SaveCommand}" AutomationProperties.Name="Save script" ToolTip="Save the script (Ctrl+S)"/>
+        <Button x:Name="SaveScriptAsButton" Tag="{StaticResource SaveIcon}" Content="Save _As…" Command="{Binding SaveAsCommand}" AutomationProperties.Name="Save script as"
+                ToolTip="Save the script to another file (Ctrl+Shift+S)"/>
+        <Separator Style="{StaticResource StripSeparator}"/>
+        <Button x:Name="ValidateButton" Tag="{StaticResource ValidateIcon}" Content="_Validate" Command="{Binding ValidateCommand}" AutomationProperties.Name="Validate"
+                ToolTip="Validate the script now with the CharacterScript SDK against the current bindings (it is also validated while you type)"/>
+        <ComboBox x:Name="EntrySelector" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" MinWidth="90" MaxWidth="180" Margin="4,0" VerticalAlignment="Center"
+                  AutomationProperties.Name="Entry procedure" ToolTip="Entry procedure (Public Sub) that Run and Debug start"/>
+        <Button x:Name="RunScriptButton" Tag="{StaticResource PlayIcon}" Content="_Run" Command="{Binding RunCommand}" AutomationProperties.Name="Run"
+                ToolTip="{Binding RunBlockedReason, Converter={x:Static local:ScriptToolbarView.RunTip}}"/>
+        <Button x:Name="DebugScriptButton" Tag="{StaticResource DebugIcon}" Content="_Debug" Command="{Binding DebugCommand}" AutomationProperties.Name="Start debugging or continue"
+                ToolTip="Start debugging with breakpoints, or Continue when paused (F5)"/>
+        <Button x:Name="PauseScriptButton" Tag="{StaticResource PauseIcon}" Command="{Binding Session.PauseCommand}" AutomationProperties.Name="Pause script">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="ToolTip" Value="Pause before the next statement; logical time stops for every character"/>
+                    <Style.Triggers>
+                        <!-- a pause is pending (it takes effect at the next statement): the same button withdraws it -->
+                        <DataTrigger Binding="{Binding Session.IsPauseRequested}" Value="True">
+                            <Setter Property="ToolTip" Value="Pause requested: it takes effect before the next statement. Click to withdraw the request."/>
+                            <Setter Property="Background" Value="#FFF1C2"/>
+                            <Setter Property="BorderBrush" Value="#D9A400"/>
+                            <Setter Property="AutomationProperties.HelpText" Value="Pause requested; activate to withdraw it"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+        <Button x:Name="StopScriptButton" Tag="{StaticResource StopIcon}" Command="{Binding Session.StopCommand}" AutomationProperties.Name="Stop script"
+                ToolTip="Stop: cancel the run and end its instance (Shift+F5)"/>
+        <Button x:Name="RestartScriptButton" Tag="{StaticResource RestartIcon}" Command="{Binding Session.RestartCommand}" AutomationProperties.Name="Restart script"
+                ToolTip="Restart the same snapshot and entry (Ctrl+Shift+F5)"/>
+        <Separator Style="{StaticResource StripSeparator}"/>
+        <Button x:Name="StepIntoButton" Tag="{StaticResource StepIntoIcon}" Command="{Binding Session.StepIntoCommand}" AutomationProperties.Name="Step Into" ToolTip="Step Into (F11)"/>
+        <Button x:Name="StepOverButton" Tag="{StaticResource StepOverIcon}" Command="{Binding Session.StepOverCommand}" AutomationProperties.Name="Step Over" ToolTip="Step Over (F10)"/>
+        <Button x:Name="StepOutButton" Tag="{StaticResource StepOutIcon}" Command="{Binding Session.StepOutCommand}" AutomationProperties.Name="Step Out" ToolTip="Step Out (Shift+F11)"/>
+        <Button x:Name="ToggleBreakpointButton" Tag="{StaticResource BreakpointIcon}" Command="{Binding ToggleBreakpointCommand}" AutomationProperties.Name="Toggle breakpoint"
+                ToolTip="Toggle a breakpoint on the caret line (F9); click the editor margin to toggle any line"/>
+    </WrapPanel>
+</UserControl>

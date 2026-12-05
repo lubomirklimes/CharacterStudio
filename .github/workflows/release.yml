@@ -87,7 +87,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The published CLI did not run.' }
           if (-not (Test-Path "$root/cli/THIRD-PARTY-NOTICES.txt")) { throw 'CharacterStudio.Cli archive lacks THIRD-PARTY-NOTICES.txt.' }
           Expand-Archive "artifacts/release/CharacterStudio-$env:RELEASE_VERSION-win-x64.zip" "$root/app"
-          foreach ($file in 'CharacterStudio.App.exe', 'CharacterRuntime.Wpf.dll', 'CharacterRuntime.Core.dll', 'CharacterRuntime.Acs.dll', 'THIRD-PARTY-NOTICES.txt', 'licenses/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE') {
+          foreach ($file in 'CharacterStudio.App.exe', 'CharacterRuntime.Wpf.dll', 'CharacterRuntime.Core.dll', 'CharacterRuntime.Acs.dll', 'CharacterRuntime.Script.dll', 'CharacterRuntime.Pack.dll', 'CharacterRuntime.ScriptPack.dll', 'THIRD-PARTY-NOTICES.txt', 'licenses/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE') {
             if (-not (Test-Path "$root/app/$file")) { throw "CharacterStudio archive lacks $file." }
           }
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,17 @@
+Version 1.0
+' Example 1 - Introduction: load a character, show it, greet.
+' Used by CharacterPack example 02 (scripts/intro.charscript).
+
+Dim Robot As Character
+
+Public Sub Main()
+    Set Robot = LoadCharacter("robot")
+    Robot.Left = 120
+    Robot.Top = 80
+    With Robot
+        .Show
+        .Play "Greet"
+        .Speak "Hello! I am Robot."
+        .Play "RestPose"
+    End With
+End Sub

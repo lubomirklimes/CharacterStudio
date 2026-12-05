@@ -1,0 +1,30 @@
+Version 1.0
+' Example 10 - Handling character events. Main returns; the handlers run whenever the user clicks.
+
+Dim WithEvents Owl As Character
+Dim Clicks As Long
+
+Public Sub Main()
+    Set Owl = LoadCharacter("owl")
+    Owl.Show
+    Owl.Speak "Click me!"
+End Sub
+
+Private Sub Owl_Click()
+    Clicks = Clicks + 1
+    Select Case Clicks
+        Case 1
+            Owl.Play "Surprised"
+            Owl.Speak "Oh, hello!"
+        Case 2 To 4
+            Owl.Play "Laugh"
+        Case Else
+            Owl.Speak "That is enough clicking for today."
+            Owl.Hide
+    End Select
+End Sub
+
+Private Sub Owl_DoubleClick()
+    Owl.Play "Wave"
+    Owl.Speak "You found my secret: double click!"
+End Sub
