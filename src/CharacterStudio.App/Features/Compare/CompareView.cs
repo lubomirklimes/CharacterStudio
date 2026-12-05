@@ -11,10 +11,10 @@ using CharacterStudio.Imaging.Repair;
 
 namespace CharacterStudio.App;
 
-/// <summary>Edit-workspace view plumbing: canvas pointer input (converted to sub-pixel canvas coordinates), overlays (selection and its
+/// <summary>Edit-workspace view plumbing of the character canvas: canvas pointer input (converted to sub-pixel canvas coordinates), overlays (selection and its
 /// handles, transform guides and handles, reference placement, brush footprint), keyboard shortcuts, synchronized side-by-side scrolling
 /// and zoom helpers. All state and calculations live in the view model; this only converts positions and draws outlines.</summary>
-public partial class MainWindow
+public partial class CharacterCanvasView
 {
     bool compareDragging, syncingScroll;
     Point? hoverCanvas;
@@ -32,7 +32,7 @@ public partial class MainWindow
         CharacterSurface.PreviewMouseMove += (_, e) =>
         {
             if (ActiveEditor is not { EditMode: true } vm) return;
-            var p = e.GetPosition(CharacterSurface); double zoom = Math.Max(1, vm.Zoom); var (x, y) = CanvasPixel(new(p.X / zoom, p.Y / zoom)); vm.UpdateCanvasCursor(x, y);
+            var p = e.GetPosition(CharacterSurface); double zoom = vm.Zoom; var (x, y) = CanvasPixel(new(p.X / zoom, p.Y / zoom)); vm.UpdateCanvasCursor(x, y);
         };
         CharacterSurface.MouseLeave += (_, _) => ActiveEditor?.ClearCanvasCursor();
         CompareCanvas.LostMouseCapture += (_, _) => { if (compareDragging) { compareDragging = false; ActiveEditor?.CancelCanvasPointer(); DrawCompareOverlay(); } };
@@ -41,47 +41,36 @@ public partial class MainWindow
         ReferenceViewport.ScrollChanged += (_, e) => SyncScroll(ReferenceViewport, PreviewViewport);
         DataContextChanged += (_, e) =>
         {
-            if (e.OldValue is MainWindowViewModel old) old.PropertyChanged -= OnComparePropertyChanged;
-            if (e.NewValue is MainWindowViewModel next) next.PropertyChanged += OnComparePropertyChanged;
+            if (e.OldValue is CharacterEditorViewModel old) old.PropertyChanged -= OnComparePropertyChanged;
+            if (e.NewValue is CharacterEditorViewModel next) next.PropertyChanged += OnComparePropertyChanged;
         };
         if (ActiveEditor is { } vm) vm.PropertyChanged += OnComparePropertyChanged;
-        PreviewKeyDown += WorkspaceKeyDown;
-        model.BulkRepairReviewRequested += rows => new BulkRepairWindow(model, rows) { Owner = this }.ShowDialog();
-        model.BulkReviewRequested += (review, rows) => new BulkRepairWindow(model, rows, review) { Owner = this }.ShowDialog();
-        model.DiagnosticsPanelRequested += () => DetailsTabs.SelectedItem = DiagnosticsResultsTab;
-        model.DiagnosticProfileEditorRequested += () => new DiagnosticProfileWindow(model) { Owner = this }.ShowDialog();
-        model.ConfirmPrompt = text => Task.FromResult(MessageBox.Show(this, text, "CharacterStudio", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
-        model.NamePrompt = (title, initial) =>
-        {
-            var dialog = new AnimationNameDialog(new(title, initial, "Save", name => string.IsNullOrWhiteSpace(name) ? "Enter a name." : name.Trim().Length > 80 ? "Use at most 80 characters." : null)) { Owner = this };
-            return Task.FromResult(dialog.ShowDialog() == true ? dialog.AcceptedName : null);
-        };
     }
 
     void OnComparePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
-            case nameof(MainWindowViewModel.IsSideBySide):
+            case nameof(CharacterEditorViewModel.IsSideBySide):
                 ReferenceViewportColumn.Width = ActiveEditor?.IsSideBySide == true ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
                 if (ActiveEditor?.IsSideBySide == true) Dispatcher.BeginInvoke(() => SyncScroll(PreviewViewport, ReferenceViewport), System.Windows.Threading.DispatcherPriority.Loaded);
                 break;
-            case nameof(MainWindowViewModel.Selection) or nameof(MainWindowViewModel.SelectionText) or nameof(MainWindowViewModel.GestureRectangle)
-                or nameof(MainWindowViewModel.CompareBounds) or nameof(MainWindowViewModel.Zoom) or nameof(MainWindowViewModel.IsCompareVisible) or nameof(MainWindowViewModel.EditMode)
-                or nameof(MainWindowViewModel.CompareImage) or nameof(MainWindowViewModel.StrokePreview) or nameof(MainWindowViewModel.CloneSource)
-                or nameof(MainWindowViewModel.TransformGuides) or nameof(MainWindowViewModel.CanvasTool) or nameof(MainWindowViewModel.ExternalBounds)
-                or nameof(MainWindowViewModel.ExternalVisibleBounds) or nameof(MainWindowViewModel.IsReferenceDragging) or nameof(MainWindowViewModel.BrushSize) or nameof(MainWindowViewModel.BrushShape)
-                or nameof(MainWindowViewModel.EditTab) or nameof(MainWindowViewModel.LassoPoints) or nameof(MainWindowViewModel.ShowSelectionOutline) or nameof(MainWindowViewModel.DiagnosticBounds) or nameof(MainWindowViewModel.DiagnosticMarkers):
+            case nameof(CharacterEditorViewModel.Selection) or nameof(CharacterEditorViewModel.SelectionText) or nameof(CharacterEditorViewModel.GestureRectangle)
+                or nameof(CharacterEditorViewModel.CompareBounds) or nameof(CharacterEditorViewModel.Zoom) or nameof(CharacterEditorViewModel.IsCompareVisible) or nameof(CharacterEditorViewModel.EditMode)
+                or nameof(CharacterEditorViewModel.CompareImage) or nameof(CharacterEditorViewModel.StrokePreview) or nameof(CharacterEditorViewModel.CloneSource)
+                or nameof(CharacterEditorViewModel.TransformGuides) or nameof(CharacterEditorViewModel.CanvasTool) or nameof(CharacterEditorViewModel.ExternalBounds)
+                or nameof(CharacterEditorViewModel.ExternalVisibleBounds) or nameof(CharacterEditorViewModel.IsReferenceDragging) or nameof(CharacterEditorViewModel.BrushSize) or nameof(CharacterEditorViewModel.BrushShape)
+                or nameof(CharacterEditorViewModel.EditTab) or nameof(CharacterEditorViewModel.LassoPoints) or nameof(CharacterEditorViewModel.ShowSelectionOutline) or nameof(CharacterEditorViewModel.DiagnosticBounds) or nameof(CharacterEditorViewModel.DiagnosticMarkers):
                 DrawCompareOverlay(); break;
         }
-        if (e.PropertyName is nameof(MainWindowViewModel.EditMode) or nameof(MainWindowViewModel.CanvasTool) && ActiveEditor is { EditMode: true } vm)
+        if (e.PropertyName is nameof(CharacterEditorViewModel.EditMode) or nameof(CharacterEditorViewModel.CanvasTool) && ActiveEditor is { EditMode: true } vm)
             Dispatcher.BeginInvoke(() => { if (vm.IsMoveLayerTool) LayerCanvas.Focus(); else CompareCanvas.Focus(); }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     /// <summary>Canvas coordinates (sub-pixel) of the pointer.</summary>
     Point CanvasPoint(MouseEventArgs e)
     {
-        var vm = ActiveEditor!; var p = e.GetPosition(CompareCanvas); double zoom = Math.Max(1, vm.Zoom);
+        var vm = ActiveEditor!; var p = e.GetPosition(CompareCanvas); double zoom = vm.Zoom;
         return new(p.X / zoom, p.Y / zoom);
     }
 
@@ -117,7 +106,7 @@ public partial class MainWindow
         compareDragging = false; var p = CanvasPoint(e); CompareCanvas.ReleaseMouseCapture(); vm.EndCanvasPointer(p.X, p.Y); DrawCompareOverlay(); e.Handled = true;
     }
 
-    Cursor CursorFor(MainWindowViewModel vm, Point p)
+    Cursor CursorFor(CharacterEditorViewModel vm, Point p)
     {
         static Cursor Of(SelectionHandle h) => h switch
         {
@@ -162,8 +151,8 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Tool shortcuts of the Edit workspace (never while typing in a text field): V M P B E I G L U (Shift+U), [ ], Ctrl+A, Ctrl+Shift+A.</summary>
-    void WorkspaceKeyDown(object sender, KeyEventArgs e)
+    /// <summary>Tool shortcuts of the Edit workspace (window-wide, never while typing in a text field): V M P B E I G L U (Shift+U), [ ], Ctrl+A, Ctrl+Shift+A.</summary>
+    void WorkspaceKeyDown(KeyEventArgs e)
     {
         if (ActiveEditor is not { EditMode: true } vm || Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or ComboBox || compareDragging) return;
         var modifiers = Keyboard.Modifiers;
@@ -323,8 +312,6 @@ public partial class MainWindow
         try { to.ScrollToHorizontalOffset(from.HorizontalOffset); to.ScrollToVerticalOffset(from.VerticalOffset); }
         finally { syncingScroll = false; }
     }
-
-    void FitZoomClick(object sender, RoutedEventArgs e) => FitZoom();
 
     /// <summary>Largest zoom level at which the canvas fits the viewport (side by side: half of it); 44 DIPs are the surface padding and border.</summary>
     public void FitZoom()

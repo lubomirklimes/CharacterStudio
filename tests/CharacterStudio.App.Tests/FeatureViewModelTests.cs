@@ -25,7 +25,7 @@ public sealed class FeatureViewModelTests : IDisposable
 
     [UiFact]public void AnimationActionsAreDisabledWithReasonsWithoutProject()
     {
-        using var model=new MainWindowViewModel();var animations=model.Animations;
+        using var model=new CharacterEditorViewModel();var animations=model.Animations;
         foreach(var command in new[]{animations.NewCommand,animations.DuplicateCommand,animations.RenameCommand,animations.DeleteCommand})Assert.False(command.CanExecute(null));
         Assert.Equal(model.StructureAuthoringHint,animations.NewHint);Assert.Equal(model.StructureAuthoringHint,animations.DeleteHint);
         Assert.Null(animations.SelectedAnimationName);
@@ -33,7 +33,7 @@ public sealed class FeatureViewModelTests : IDisposable
 
     [UiFact]public async Task PromptedNewDuplicateRenameAndDeleteUseSharedSelectionAndHistory()
     {
-        using var model=new MainWindowViewModel();await model.OpenProjectAsync(Seed());var animations=model.Animations;
+        using var model=new CharacterEditorViewModel();await model.OpenProjectAsync(Seed());var animations=model.Animations;
         var requests=new List<AnimationNameRequest>();string? answer="Wave";
         animations.NamePrompt=r=>{requests.Add(r);return Task.FromResult<string?>(answer);};
         Assert.True(animations.NewCommand.CanExecute(null));Assert.True(animations.DuplicateCommand.CanExecute(null));
@@ -54,7 +54,7 @@ public sealed class FeatureViewModelTests : IDisposable
 
     [UiFact]public async Task CancelInvalidNoOpAndRefusedActionsNeverDirtyHistory()
     {
-        using var model=new MainWindowViewModel();await model.OpenProjectAsync(Seed(dependencies:true));var animations=model.Animations;
+        using var model=new CharacterEditorViewModel();await model.OpenProjectAsync(Seed(dependencies:true));var animations=model.Animations;
         animations.NamePrompt=_=>Task.FromResult<string?>(null);
         animations.NewCommand.Execute(null);await animations.OperationTask;Assert.False(model.IsDirty);Assert.Contains("Cancelled",animations.StatusText);
         animations.RenameCommand.Execute(null);await animations.OperationTask;Assert.False(model.IsDirty);
@@ -68,7 +68,7 @@ public sealed class FeatureViewModelTests : IDisposable
 
     [UiFact]public async Task DraftsDisableAnimationActionsWithSessionReason()
     {
-        using var model=new MainWindowViewModel();await model.OpenProjectAsync(Seed());var animations=model.Animations;
+        using var model=new CharacterEditorViewModel();await model.OpenProjectAsync(Seed());var animations=model.Animations;
         model.DurationTicksText="bad";
         Assert.False(animations.NewCommand.CanExecute(null));Assert.False(animations.DeleteCommand.CanExecute(null));
         Assert.Contains("draft",animations.NewHint);
@@ -76,14 +76,14 @@ public sealed class FeatureViewModelTests : IDisposable
 
     [UiFact]public void SuggestedNamesAreUniqueIgnoringCaseAndBounded()
     {
-        using var model=new MainWindowViewModel();var animations=model.Animations;
+        using var model=new CharacterEditorViewModel();var animations=model.Animations;
         Assert.Equal("Animation",animations.SuggestName(""));
         Assert.Equal(AnimationsViewModel.MaxNameLength,animations.SuggestName(new string('a',300)).Length);
     }
 
     [UiFact]public async Task PropertiesProjectDocumentAndFollowSourceFrameSelection()
     {
-        using var model=new MainWindowViewModel();var properties=model.Properties;
+        using var model=new CharacterEditorViewModel();var properties=model.Properties;
         Assert.Equal("",properties.AssetSummary);Assert.Equal("",properties.SelectedFrameDetails);
         var changed=new List<string?>();properties.PropertyChanged+=(_,e)=>changed.Add(e.PropertyName);
         await model.OpenProjectAsync(Seed());
@@ -97,7 +97,7 @@ public sealed class FeatureViewModelTests : IDisposable
 
     [UiFact]public async Task ShellDisposalReleasesFeatureSubscriptions()
     {
-        var model=new MainWindowViewModel();await model.OpenProjectAsync(Seed());var animations=model.Animations;var properties=model.Properties;
+        var model=new CharacterEditorViewModel();await model.OpenProjectAsync(Seed());var animations=model.Animations;var properties=model.Properties;
         model.Dispose();
         int raised=0;animations.PropertyChanged+=(_,_)=>raised++;properties.PropertyChanged+=(_,_)=>raised++;
         Assert.False(animations.NewCommand.CanExecute(null));
@@ -112,13 +112,13 @@ public sealed class FeatureViewModelTests : IDisposable
         {
             try
             {
-                var window=new MainWindow();var vm=(MainWindowViewModel)window.DataContext;var content=(FrameworkElement)window.Content;content.Measure(new Size(964,640));content.Arrange(new Rect(0,0,964,640));content.UpdateLayout();
-                Assert.Same(vm.Animations,Assert.IsType<AnimationsView>(window.FindName("AnimationsPane")).DataContext);
-                Assert.Same(vm.Properties,Assert.IsType<PropertiesView>(window.FindName("PropertiesPane")).DataContext);
-                Assert.Same(vm,Assert.IsType<FrameEditorView>(window.FindName("FrameEditorPane")).DataContext);
-                Assert.Same(vm,Assert.IsType<PlaybackView>(window.FindName("PlaybackPane")).DataContext);
-                Assert.Null(typeof(MainWindow).Assembly.GetType("CharacterStudio.App.AnimationAuthoringWindow"));
-                foreach(var name in new[]{"AnimationList","SourceFrameList","EditPixelsButton","FrameEditorViewport","PlaybackViewport","PropertiesViewport"})Assert.Null(window.FindName(name));
+                var window=new CharacterEditorWindow();var vm=(CharacterEditorViewModel)window.DataContext;var content=(FrameworkElement)window.Content;content.Measure(new Size(964,640));content.Arrange(new Rect(0,0,964,640));content.UpdateLayout();
+                Assert.Same(vm.Animations,Assert.IsType<AnimationsView>(window.Named("AnimationsPane")).DataContext);
+                Assert.Same(vm.Properties,Assert.IsType<PropertiesView>(window.Named("PropertiesPane")).DataContext);
+                Assert.Same(vm,Assert.IsType<FrameEditorView>(window.Named("FrameEditorPane")).DataContext);
+                Assert.Same(vm,Assert.IsType<PlaybackView>(window.Named("PlaybackPane")).DataContext);
+                Assert.Null(typeof(CharacterEditorWindow).Assembly.GetType("CharacterStudio.App.AnimationAuthoringWindow"));
+                foreach(var name in new[]{"AnimationList","SourceFrameList","EditPixelsButton","FrameEditorViewport","PlaybackViewport","PropertiesViewport"})Assert.Null(window.FindName(name)); // no legacy lists or viewports in the window itself
                 window.Close();
             }
             catch(Exception ex){error=ex;}

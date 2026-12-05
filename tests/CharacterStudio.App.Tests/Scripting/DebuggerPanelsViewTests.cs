@@ -40,12 +40,13 @@ public sealed class ScriptingDebuggerPanelsViewTests
             Start(session, Valid(Text, host), set);
             host.Frame();
             Assert.True(session.IsSuspended);
-            foreach (string tab in new[] { "Call Stack", "Locals", "Globals", "Watch", "Breakpoints", "Events" })
+            foreach (string tab in new[] { "Diagnostics", "Call Stack", "Locals", "Globals", "Watch", "Breakpoints", "Events" })
             {
                 view.ShowTab(tab);
                 window.UpdateLayout();
             }
             Assert.Single(((DataGrid)view.FindName("CallStackGrid")).Items);
+            Assert.Empty(((DataGrid)((FrameworkElement)view.FindName("DiagnosticsPanel")).FindName("DiagnosticGrid")).Items);   // no workspace: no diagnostics
             Assert.Equal(2, ((DataGrid)view.FindName("BreakpointGrid")).Items.Count);
             Assert.True(((DataGrid)view.FindName("EventGrid")).Items.Count >= 3);
             Assert.Equal("1", session.Watches.Single().Value);

@@ -6,7 +6,7 @@ using Microsoft.Win32;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// The compact binding list of the Script workspace: one row per requirement of the analyzed script (identifier, kind, the bound
+/// The compact binding list of the Script editor: one row per requirement of the analyzed script (identifier, kind, the bound
 /// character, its source type, status in color) and the stage's character list with Add ACS… and Remove. A row's "Choose ACS file…"
 /// entry and Add ACS… show a normal file dialog; the chosen file is only read.
 /// </summary>

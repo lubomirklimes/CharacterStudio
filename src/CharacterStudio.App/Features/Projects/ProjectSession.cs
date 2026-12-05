@@ -7,7 +7,7 @@ namespace CharacterStudio.App;
 
 public enum UnsavedChoice { SaveAs,Discard,Cancel,Save }
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     Func<string,CancellationToken,Task<ProjectDocument>> loadProject=null!;
     CancellationTokenSource fileWork=new();

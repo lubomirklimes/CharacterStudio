@@ -57,13 +57,13 @@ public sealed class NewCharacterTests : IDisposable
     [UiFact] public async Task NewCharacterFromGifSavesEditsCompilesAndReopens()
     {
         var gif = GifDecoder.Decode(RingGif());
-        var suggestion = MainWindowViewModel.SuggestCharacter(gif, transparentBackground: true);
+        var suggestion = CharacterEditorViewModel.SuggestCharacter(gif, transparentBackground: true);
         // Visible ring 14×14 (+2 margin each side, clamped) – no scaling needed, and its 3 colors (white inside kept) plus a key.
         Assert.Equal(1.0, suggestion.Scale); Assert.Equal(20, suggestion.Width); Assert.Equal(18, suggestion.Height);
         Assert.Equal(4, suggestion.Palette.Length); Assert.Contains(0x00FFFFFFu, suggestion.Palette);
 
         string directory = Path.Combine(root, "Panda");
-        using var vm = new MainWindowViewModel();
+        using var vm = new CharacterEditorViewModel();
         Assert.True(await vm.CreateCharacterAsync(new("Panda", "Test panda.", suggestion.Width, suggestion.Height, suggestion.Palette, 0, "EatingBamboo"), directory));
         Assert.True(vm.IsProject); Assert.False(vm.IsDirty); Assert.Equal(new[] { "EatingBamboo" }, vm.AnimationNames);
         Assert.Equal("Panda", vm.CharacterNameDraft); Assert.Contains("Created character Panda", vm.FileStatus);
@@ -87,7 +87,7 @@ public sealed class NewCharacterTests : IDisposable
         Assert.True(await vm.SaveAsync()); Assert.False(vm.IsDirty);
 
         // Reopen and compile: metadata, palette, frames and timing survive.
-        using var reopened = new MainWindowViewModel(); await reopened.OpenProjectAsync(directory);
+        using var reopened = new CharacterEditorViewModel(); await reopened.OpenProjectAsync(directory);
         Assert.Equal("Panda Bear", reopened.CharacterNameDraft); Assert.Equal("Eats bamboo.", reopened.CharacterDescriptionDraft);
         string acs = Path.Combine(root, "Panda.acs"); AcsCompiler.Compile(ProjectDocument.Open(directory), acs);
         var compiled = AcsDocument.Open(acs).Character;

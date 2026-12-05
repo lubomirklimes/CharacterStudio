@@ -12,7 +12,7 @@ namespace CharacterStudio.App;
 public partial class FrameEditorView : UserControl
 {
     public FrameEditorView() => InitializeComponent();
-    MainWindowViewModel? Model => DataContext as MainWindowViewModel;
+    CharacterEditorViewModel? Model => DataContext as CharacterEditorViewModel;
 
     /// <summary>Expands and scrolls to the sound, exit-route and branch editor so other panels can link to it.</summary>
     public void RevealFrameControls() => Reveal(EditorSection.Transitions);
@@ -110,7 +110,7 @@ public partial class FrameEditorView : UserControl
 
     void ImagesClick(object sender, RoutedEventArgs e)
     {
-        if (DataContext is MainWindowViewModel model && model.CanManageImages)
+        if (DataContext is CharacterEditorViewModel model && model.CanManageImages)
             new ImageAssetsWindow(model) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
@@ -173,7 +173,7 @@ public partial class FrameEditorView : UserControl
 
     void PixelEditorClick(object sender, RoutedEventArgs e)
     {
-        if (DataContext is MainWindowViewModel model && model.CreatePixelEditorSession() is { } session)
+        if (DataContext is CharacterEditorViewModel model && model.CreatePixelEditorSession() is { } session)
             new PixelEditorWindow(session) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 }

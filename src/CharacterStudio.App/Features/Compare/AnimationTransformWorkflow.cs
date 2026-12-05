@@ -26,7 +26,7 @@ public sealed record CanvasGuide(BoundsRect Rect, string Kind);
 /// scale and re-pivot directly. Canvas gestures change the same values as the numeric fields, in character-canvas coordinates, and one
 /// transform is always computed for the whole scope. Nothing changes until Apply, which commits the scope as one Undo step.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     bool transformActive, transformSuspended, transformMirrorX, transformMirrorY, transformCompareOriginal = true, transformUseSelection;
     double transformScale = 100;

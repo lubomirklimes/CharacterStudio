@@ -113,7 +113,7 @@ public sealed class PackageValidationBuildTests
         Assert.Equal((1, 1, 2), (result.Characters, result.Scripts, result.Resources));
         Assert.Equal(new FileInfo(output).Length, result.Size);
         Assert.Equal(PackValidationResult.Valid, result.Report!.Result);
-        Assert.Contains("1 character(s), 1 script(s), 2 resource(s)", h.Packages.BuildLog);
+        Assert.Contains("1 character, 1 script, 2 resources", h.Packages.BuildLog);
         Assert.Contains("Built", h.Packages.Status);
         Assert.Empty(TempFiles(temp.Root));
         Assert.True(h.Packages.Document!.IsModified);                                   // building does not save the document

@@ -23,7 +23,7 @@ public sealed class ControlEditorTests : IDisposable
     public void Dispose()=>Directory.Delete(root,true);
     [UiFact] public async Task ControlsApplyThroughSharedHistoryAndPersistWithoutLosingSignedFields()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);
         Assert.False(vm.HasPendingControlEdit);Assert.True(vm.CanEditFrameControls);
         vm.SelectedFrameSound=vm.FrameSoundChoices.Single(s=>s.Id==null&&s.Sentinel==-2);
         vm.ControlExitTarget=1;vm.BranchDrafts[0].Enabled=true;vm.BranchDrafts[0].Target=1;vm.BranchDrafts[0].Probability="100";
@@ -37,7 +37,7 @@ public sealed class ControlEditorTests : IDisposable
     }
     [UiFact] public async Task ReturnAndStateEditsRefreshCatalogAndCompileWithExactOrder()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);
         vm.AnimationReturnMode=0;vm.AnimationReturnName="rEtUrN";Assert.True(vm.ApplyReturnCommand.CanExecute(null));
         vm.ApplyReturnCommand.Execute(null);await vm.EditorTask;Assert.False(vm.HasPendingControlEdit);
         vm.StateAnimationsText="Return\nGreet";Assert.True(vm.ApplyStatesCommand.CanExecute(null));vm.ApplyStatesCommand.Execute(null);await vm.EditorTask;
@@ -49,7 +49,7 @@ public sealed class ControlEditorTests : IDisposable
     }
     [UiFact] public async Task InvalidOrUnrelatedDraftsCannotBeAppliedOrLostThroughControlRefresh()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);
         vm.BranchDrafts[0].Enabled=true;vm.BranchDrafts[0].Probability="101";
         Assert.Contains("100",vm.FrameControlError);Assert.False(vm.ApplyFrameControlsCommand.CanExecute(null));Assert.True(vm.HasPendingControlEdit);
         vm.RevertControlDraftsCommand.Execute(null);Assert.False(vm.HasPendingControlEdit);Assert.False(vm.IsDirty);
@@ -64,7 +64,7 @@ public sealed class ControlEditorTests : IDisposable
     [UiFact] public async Task OriginalAcsControlsStayReadOnly()
     {
         string compiled=Path.Combine(root,"original.acs");AcsCompiler.Compile(ProjectDocument.Open(root),compiled);
-        using var vm=new MainWindowViewModel();await vm.OpenPathAsync(compiled);
+        using var vm=new CharacterEditorViewModel();await vm.OpenPathAsync(compiled);
         Assert.False(vm.IsProject);Assert.False(vm.CanEditFrameControls);Assert.False(vm.CanEditAnimationReturn);Assert.False(vm.CanEditStateMappings);
         Assert.False(vm.ApplyFrameControlsCommand.CanExecute(null));Assert.False(vm.ApplyReturnCommand.CanExecute(null));Assert.False(vm.ApplyStatesCommand.CanExecute(null));
         Assert.False(vm.HasPendingControlEdit);
@@ -72,7 +72,7 @@ public sealed class ControlEditorTests : IDisposable
     [UiFact] public async Task RejectedStateAddAndMoveKeepPriorSelectionAndDraft()
     {
         var project=ProjectDocument.Open(root);project.Model.States.Add(new(){Name="Hiding",Animations=["Return"]});
-        using var vm=new MainWindowViewModel(projectLoader:(_,_)=>Task.FromResult(project));await vm.OpenProjectAsync(root);
+        using var vm=new CharacterEditorViewModel(projectLoader:(_,_)=>Task.FromResult(project));await vm.OpenProjectAsync(root);
         Assert.Equal(0,vm.SelectedEditableStateIndex);project.Model.Metadata.Style^=1; // deliberately invalidate the history guard
         vm.StateNameText="Another";vm.StateAnimationsText="Return";Assert.True(vm.AddStateCommand.CanExecute(null));vm.AddStateCommand.Execute(null);
         Assert.Equal(0,vm.SelectedEditableStateIndex);Assert.Equal("Another",vm.StateNameText);Assert.Equal(2,vm.EditableStates.Length);Assert.False(vm.IsDirty);Assert.Contains("outside",vm.ControlEditStatus);
@@ -90,7 +90,7 @@ public sealed class ControlEditorTests : IDisposable
                 try
                 {
                     // State mappings are edited in the States tab; its list must follow the edited state through rename and add.
-                    using var vm=new MainWindowViewModel();var editor=new StatesView{DataContext=vm};
+                    using var vm=new CharacterEditorViewModel();var editor=new StatesView{DataContext=vm};
                     var stateInput=Assert.IsType<System.Windows.Controls.ListBox>(editor.FindName("StateList"));
                     editor.Measure(new System.Windows.Size(330,600));editor.Arrange(new System.Windows.Rect(0,0,330,600));
                     await vm.OpenProjectAsync(root);await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);

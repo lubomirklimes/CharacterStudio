@@ -71,7 +71,7 @@ public sealed record BulkReview(string Title, string Header, string Detail, Func
 /// scope), and a reviewed bulk repair committed as ONE Undo step. Results are keyed by (animation, frame) and invalidated whenever their
 /// inputs change. A difference is not a defect: differences, review candidates and declared static-region inconsistencies stay distinct.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     RepairScope repairScope = RepairScope.Animation;
     int repairRangeFrom = 1, repairRangeTo = 1;

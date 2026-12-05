@@ -7,6 +7,6 @@ namespace CharacterStudio.App;
 public partial class BrushSizeControl : UserControl
 {
     public BrushSizeControl() { InitializeComponent(); }
-    void SmallerClick(object sender, RoutedEventArgs e) { if (DataContext is MainWindowViewModel vm) vm.BrushSize--; }
-    void LargerClick(object sender, RoutedEventArgs e) { if (DataContext is MainWindowViewModel vm) vm.BrushSize++; }
+    void SmallerClick(object sender, RoutedEventArgs e) { if (DataContext is CharacterEditorViewModel vm) vm.BrushSize--; }
+    void LargerClick(object sender, RoutedEventArgs e) { if (DataContext is CharacterEditorViewModel vm) vm.BrushSize++; }
 }

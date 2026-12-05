@@ -20,12 +20,12 @@ public sealed class BitmapToolsWorkflowTests
         doc.Model.Animations[0].Frames[1].Layers[0].ImageId = doc.Model.Animations[0].Frames[0].Layers[1].ImageId; // shared back image
     });
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; vm.EditMode = true; return vm;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; vm.EditMode = true; return vm;
     }
 
-    static int At(MainWindowViewModel vm, int frame, int x, int y, int animation = 0) { var r = vm.FrameCanvasOf(animation, frame)!.Raster; return r.IndexAt(y * r.Width + x); }
+    static int At(CharacterEditorViewModel vm, int frame, int x, int y, int animation = 0) { var r = vm.FrameCanvasOf(animation, frame)!.Raster; return r.IndexAt(y * r.Width + x); }
 
     [UiFact] public async Task PencilAndBrushStrokesArePreviewedThenCommittedAsOneUndoStep()
     {

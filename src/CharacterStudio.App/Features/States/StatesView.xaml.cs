@@ -7,15 +7,15 @@ namespace CharacterStudio.App;
 // States tab: searchable state list bound to the shared state selection, plus routing for name dialogs.
 public partial class StatesView : UserControl
 {
-    MainWindowViewModel? observed;
+    CharacterEditorViewModel? observed;
     bool syncing;
     public StatesView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) => Observe(DataContext as MainWindowViewModel);
-        Loaded += (_, _) => Observe(DataContext as MainWindowViewModel);
+        DataContextChanged += (_, _) => Observe(DataContext as CharacterEditorViewModel);
+        Loaded += (_, _) => Observe(DataContext as CharacterEditorViewModel);
     }
-    void Observe(MainWindowViewModel? model)
+    void Observe(CharacterEditorViewModel? model)
     {
         if (ReferenceEquals(observed, model)) return;
         if (observed != null) observed.PropertyChanged -= ModelChanged;
@@ -24,8 +24,8 @@ public partial class StatesView : UserControl
     }
     void ModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainWindowViewModel.StateNames) or nameof(MainWindowViewModel.SelectedStateIndex)) RefreshStates();
-        if (e.PropertyName is nameof(MainWindowViewModel.AnimationNames)) RefreshAnimations();
+        if (e.PropertyName is nameof(CharacterEditorViewModel.StateNames) or nameof(CharacterEditorViewModel.SelectedStateIndex)) RefreshStates();
+        if (e.PropertyName is nameof(CharacterEditorViewModel.AnimationNames)) RefreshAnimations();
     }
     void RefreshAnimations()
     {

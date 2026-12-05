@@ -6,7 +6,7 @@ namespace CharacterStudio.App;
 /// presentation changes; the character, its palette and the PNG file are never modified. While dragging, the view shows a light ghost and
 /// the numbers update; the comparison is rendered once on release.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     (SelectionHandle Handle, double X, double Y, double Scale, int OffsetX, int OffsetY)? referenceGesture;
 

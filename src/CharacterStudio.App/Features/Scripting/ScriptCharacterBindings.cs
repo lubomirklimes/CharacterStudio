@@ -10,15 +10,15 @@ namespace CharacterStudio.App;
 public enum ScriptBindingKind { LoadCharacter, HostCharacter, Resource, HostObject }
 
 /// <summary>Bound: the row is satisfied. Missing: nothing (usable) is chosen. Invalid: the chosen character cannot be read.
-/// Unsupported: resources and host objects, which the Script workspace does not provide.</summary>
+/// Unsupported: resources and host objects, which the Script editor does not provide.</summary>
 public enum ScriptBindingStatus { Bound, Missing, Invalid, Unsupported }
 
 /// <summary>Where a character choice comes from.</summary>
 public enum ScriptCharacterSourceKind
 {
-    /// <summary>The character opened in the Character workspace (project or ACS), frozen when a run starts.</summary>
+    /// <summary>The character opened in the Character editor (project or ACS), frozen when a run starts.</summary>
     EditableCharacter,
-    /// <summary>An ACS added to the Script workspace's character list.</summary>
+    /// <summary>An ACS added to the Script editor's character list.</summary>
     OpenedAcs,
     /// <summary>An ACS file chosen for one binding row.</summary>
     AcsFile,
@@ -126,7 +126,24 @@ public sealed class ScriptBindingRow : ScriptObservable
     /// <summary>The bound character's source type (Editable character / Opened ACS / ACS file), or empty.</summary>
     public string SourceType { get => sourceType; private set => Set(ref sourceType, value); }
 
+    /// <summary>One natural line for the view: "Bound to the editable character", "Provided by the package", or the status text.</summary>
+    public string Summary => Status != ScriptBindingStatus.Bound ? StatusText
+        : ProvidedByPackage && SourceType == "Package" ? "Provided by the package"
+        : selected?.Kind switch
+        {
+            ScriptCharacterSourceKind.EditableCharacter => "Bound to the editable character",
+            ScriptCharacterSourceKind.OpenedAcs => "Bound to an opened ACS",
+            ScriptCharacterSourceKind.AcsFile => "Bound to an ACS file",
+            _ => StatusText,
+        };
+
     internal void Evaluate(Func<ICharacterSource?> editable, ScriptPackageContext? package)
+    {
+        EvaluateCore(editable, package);
+        Changed(nameof(Summary));
+    }
+
+    void EvaluateCore(Func<ICharacterSource?> editable, ScriptPackageContext? package)
     {
         if (ProvidedByPackage && package is not null)
         {
@@ -150,7 +167,7 @@ public sealed class ScriptBindingRow : ScriptObservable
             ICharacterSource? current;
             try { current = editable(); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { (Status, StatusText) = (ScriptBindingStatus.Invalid, "Invalid — " + ex.Message); return; }
-            if (current is null) { (Status, StatusText) = (ScriptBindingStatus.Missing, "Missing — no character is open in the Character workspace"); return; }
+            if (current is null) { (Status, StatusText) = (ScriptBindingStatus.Missing, "Missing — no character is open in a Character editor"); return; }
             (Status, StatusText) = (ScriptBindingStatus.Bound, "Bound");
             return;
         }
@@ -160,7 +177,7 @@ public sealed class ScriptBindingRow : ScriptObservable
 }
 
 /// <summary>
-/// The binding rows of the analyzed script and the Script workspace's character list. Every required <c>LoadCharacter</c> id and
+/// The binding rows of the analyzed script and the Script editor's character list. Every required <c>LoadCharacter</c> id and
 /// <c>HostCharacter</c> name (<see cref="ScriptFacts.CharacterIds"/>, <see cref="ScriptFacts.HostCharacters"/>) gets a row bound to the
 /// editable character, an opened ACS or an ACS file chosen for that row; resources and host objects get rows that block a run. Script
 /// strings are never treated as file paths: ids resolve only through these rows (CharacterScript.md §8.1 "ids are opaque").
@@ -184,7 +201,7 @@ public sealed class ScriptCharacterBindings : ScriptObservable
 
     /// <summary>The rows of the latest analyzed script, in the order: LoadCharacter ids, HostCharacter names, resources, host objects.</summary>
     public ObservableCollection<ScriptBindingRow> Rows { get; } = [];
-    /// <summary>The Script workspace's character list (opened ACS files, read-only).</summary>
+    /// <summary>The Script editor's character list (opened ACS files, read-only).</summary>
     public ObservableCollection<ScriptCharacterChoice> Characters { get; } = [];
     public ScriptCharacterChoice? SelectedCharacter
     {
@@ -229,7 +246,7 @@ public sealed class ScriptCharacterBindings : ScriptObservable
 
     // ─────────────────────────────── character list ───────────────────────────────
 
-    /// <summary>The character opened in the Character workspace (null accessor result: none) and its display name. Call
+    /// <summary>The character opened in the Character editor (null accessor result: none) and its display name. Call
     /// <see cref="RefreshEditableCharacter"/> when another character is opened or closed.</summary>
     public void SetEditableCharacter(Func<ICharacterSource?> current, Func<string> displayName)
     {
@@ -368,6 +385,7 @@ public sealed class ScriptCharacterBindings : ScriptObservable
         if (c.Kind == ScriptCharacterSourceKind.EditableCharacter)
         {
             names.Add(SafeName());
+            names.Add(System.IO.Path.GetFileNameWithoutExtension(SafeName()));               // "owl" for an opened owl.acs, as for an ACS file choice
             try { if (editable()?.Character.Names.FirstOrDefault()?.Name is { } n) names.Add(n); } catch (Exception ex) when (ex is not OutOfMemoryException) { }
         }
         else
@@ -453,7 +471,7 @@ public sealed class ScriptCharacterBindings : ScriptObservable
     /// <summary>
     /// The validation environment matching <see cref="CreateBindings"/>: the bound LoadCharacter ids with their animations and states
     /// (an invalid binding is described as <c>IsInvalid</c>, a missing one is absent, so validation reports it), the bound HostCharacter
-    /// names, no resources and no host objects (the Script workspace provides neither). Before the first analysis nothing is checked.
+    /// names, no resources and no host objects (the Script editor provides neither). Before the first analysis nothing is checked.
     /// <paramref name="facts"/>, when given, updates the rows first.
     /// </summary>
     public ScriptEnvironment Environment(ScriptFacts? facts)
@@ -529,7 +547,7 @@ public sealed class ScriptCharacterBindings : ScriptObservable
                     if (snapshot is null)
                     {
                         var current = SafeEditable();
-                        if (current is null) { problem = $"Cannot run: {row.KindText} \"{row.Identifier}\": no character is open in the Character workspace."; return null; }
+                        if (current is null) { problem = $"Cannot run: {row.KindText} \"{row.Identifier}\": no character is open in a Character editor."; return null; }
                         snapshot = new EditableCharacterSnapshot(current);
                     }
                     source = snapshot;

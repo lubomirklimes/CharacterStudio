@@ -58,8 +58,8 @@ public sealed class MouthImportRow:INotifyPropertyChanged
     public void RefreshImages()
     {
         var c=Candidate;
-        SourceThumb=c.Source!=null&&!c.Crop.IsEmpty?MainWindowViewModel.ImageAuthoringBitmap(CropRgba(c.Source.Rgba,c.Crop)):c.Source!=null?MainWindowViewModel.ImageAuthoringBitmap(c.Source.Rgba):null;
-        ConvertedThumb=c.ConvertedCrop is {} converted?MainWindowViewModel.ImageAuthoringBitmap(converted):null;
+        SourceThumb=c.Source!=null&&!c.Crop.IsEmpty?CharacterEditorViewModel.ImageAuthoringBitmap(CropRgba(c.Source.Rgba,c.Crop)):c.Source!=null?CharacterEditorViewModel.ImageAuthoringBitmap(c.Source.Rgba):null;
+        ConvertedThumb=c.ConvertedCrop is {} converted?CharacterEditorViewModel.ImageAuthoringBitmap(converted):null;
         SizeText=c.Source==null?"Not readable":c.Trim&&!c.Crop.IsEmpty&&(c.Crop.Width!=c.SourceWidth||c.Crop.Height!=c.SourceHeight)
             ?$"{c.SourceWidth}×{c.SourceHeight} → {c.Crop.Width}×{c.Crop.Height} at ({c.Crop.X}, {c.Crop.Y})":$"{c.SourceWidth}×{c.SourceHeight}";
         On(nameof(SourceThumb));On(nameof(ConvertedThumb));On(nameof(SizeText));
@@ -79,7 +79,7 @@ public sealed class MouthImportRow:INotifyPropertyChanged
 /// <summary>Review window for importing one mouth overlay or a whole seven-shape set onto the current frame.</summary>
 public partial class MouthOverlayImportWindow:Window
 {
-    readonly MainWindowViewModel model;
+    readonly CharacterEditorViewModel model;
     readonly List<MouthImportRow> rows=[];
     readonly MouthShape? singleShape;
     readonly uint[] palette;readonly byte key;
@@ -90,7 +90,7 @@ public partial class MouthOverlayImportWindow:Window
     public string[]? ImportedIds {get;private set;}
 
     /// <param name="singleShape">Import one PNG for this shape (Import…); null imports a set (Import Set…).</param>
-    public MouthOverlayImportWindow(MainWindowViewModel model,MouthShape? singleShape)
+    public MouthOverlayImportWindow(CharacterEditorViewModel model,MouthShape? singleShape)
     {
         this.model=model;this.singleShape=singleShape;InitializeComponent();
         Width=Math.Min(Width,Math.Max(MinWidth,SystemParameters.WorkArea.Width-24));Height=Math.Min(Height,Math.Max(MinHeight,SystemParameters.WorkArea.Height-24));

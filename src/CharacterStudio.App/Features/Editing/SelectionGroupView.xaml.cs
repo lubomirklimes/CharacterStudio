@@ -12,7 +12,7 @@ public partial class SelectionGroupView : UserControl
     /// <summary>The region preset menu (also used by tests).</summary>
     public ContextMenu BuildPresetMenu()
     {
-        var vm = DataContext as MainWindowViewModel; var menu = new ContextMenu { DataContext = vm, Name = "RegionPresetMenu" };
+        var vm = DataContext as CharacterEditorViewModel; var menu = new ContextMenu { DataContext = vm, Name = "RegionPresetMenu" };
         if (vm == null) return menu;
         menu.Items.Add(new MenuItem { Header = "_Save Selection as New Region…", Command = vm.SaveRegionPresetCommand });
         menu.Items.Add(new MenuItem { Header = "_Update Region from Selection", Command = vm.UpdateRegionPresetCommand });

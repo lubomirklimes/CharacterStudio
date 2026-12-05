@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace CharacterStudio.App;
 
-/// <summary>Property-change notification for the view models of the Script workspace.</summary>
+/// <summary>Property-change notification for the view models of the Script editor.</summary>
 public abstract class ScriptObservable : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;

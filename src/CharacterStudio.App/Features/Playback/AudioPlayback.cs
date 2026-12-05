@@ -6,7 +6,7 @@ using CharacterRuntime.Wpf;
 
 namespace CharacterStudio.App;
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     IAudioSink? injectedAudioSink;
     /// <summary>Sound effects of the current character (runtime <see cref="AgentAudio"/>): clip cache, effect durations and one voice.

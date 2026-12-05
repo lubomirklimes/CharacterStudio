@@ -10,7 +10,7 @@ public partial class AssetEditor : UserControl
     public AssetEditor()=>InitializeComponent();
     async void ReplacePcmClick(object sender,RoutedEventArgs e)
     {
-        if(DataContext is not MainWindowViewModel vm||!vm.CanReplaceSoundAsset)return;
+        if(DataContext is not CharacterEditorViewModel vm||!vm.CanReplaceSoundAsset)return;
         string id=vm.ReplacementSoundId;
         var dialog=new OpenFileDialog{Title="Replace shared sound "+id,Filter="WAVE sound (*.wav)|*.wav",CheckFileExists=true};
         if(dialog.ShowDialog(Window.GetWindow(this))!=true)return;

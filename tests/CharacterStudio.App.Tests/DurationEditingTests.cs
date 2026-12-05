@@ -22,7 +22,7 @@ public sealed class DurationEditingTests : IDisposable
     [UiTheory] [InlineData("0",0)] [InlineData("65535",65535)] [InlineData("42",42)]
     public async Task ExactTickBoundsChangeTimingAndPauseSelectedFrame(string text,int expected)
     {
-        double now=0;using var vm=new MainWindowViewModel(milliseconds:()=>now);await vm.OpenProjectAsync(root);
+        double now=0;using var vm=new CharacterEditorViewModel(milliseconds:()=>now);await vm.OpenProjectAsync(root);
         vm.SelectedFrameIndex=1;vm.DurationTicksText=text;vm.ApplyDurationCommand.Execute(null);
         Assert.True(vm.IsDirty);Assert.Equal(expected,vm.FrameRows[1].Ticks);Assert.Equal(expected*10,vm.FrameRows[1].Milliseconds);Assert.Contains("unsaved",vm.ModeText);
         Assert.Contains("Frame 2 / 3",vm.Position);Assert.Contains("Paused",vm.Position);
@@ -31,20 +31,20 @@ public sealed class DurationEditingTests : IDisposable
     [UiTheory] [InlineData("-1")] [InlineData("65536")] [InlineData("1.5")] [InlineData("10 ms")] [InlineData("")]
     public async Task InvalidInputDoesNotChangeModelOrDirtyState(string text)
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);vm.DurationTicksText=text;
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);vm.DurationTicksText=text;
         Assert.NotEmpty(vm.DurationError);Assert.False(vm.ApplyDurationCommand.CanExecute(null));vm.ApplyDurationCommand.Execute(null);
         Assert.False(vm.IsDirty);Assert.Equal(5,vm.FrameRows[0].Ticks);
     }
     [UiFact] public async Task NoopAndFrameSteppingPreserveSourceOrder()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);vm.ApplyDurationCommand.Execute(null);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);vm.ApplyDurationCommand.Execute(null);
         Assert.False(vm.IsDirty);Assert.Contains("No change",vm.EditStatus);vm.StepCommand.Execute(null);Assert.Equal(1,vm.SelectedFrameIndex);
         Assert.Equal(new[]{0,1,2},vm.FrameRows.Select(f=>f.Index));Assert.Contains("exit continue",vm.FrameRows[0].Controls);
     }
     [LocalCorpusFact] public async Task RawAcsRemainsReadOnlyAndDurationEditReusesUnchangedPixels()
     {
         string source=Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!,"Best","Genie.acs");
-        using var vm=new MainWindowViewModel();await vm.OpenAsync(source);Assert.False(vm.CanEditDuration);Assert.False(vm.ApplyDurationCommand.CanExecute(null));
+        using var vm=new CharacterEditorViewModel();await vm.OpenAsync(source);Assert.False(vm.CanEditDuration);Assert.False(vm.ApplyDurationCommand.CanExecute(null));
         string destination=Path.Combine(root,"Genie");await vm.DecompileAsync(source,destination);var before=vm.CurrentImage;ushort originalTicks=vm.FrameRows[0].Ticks;
         vm.DurationTicksText="42";vm.ApplyDurationCommand.Execute(null);Assert.Same(before,vm.CurrentImage);Assert.True(vm.IsDirty);
         Assert.Equal(42,vm.FrameRows[0].Ticks);Assert.Equal(originalTicks,ProjectDocument.Open(destination).Model.Animations.Single(a=>a.Name=="Greet").Frames[0].DurationTicks);

@@ -11,7 +11,7 @@ public sealed record GenderChoice(ushort Value, string Label);
 // Character Style, Text-to-Speech and Speech Balloon sections of the Properties tab. Original ACS files show the same values
 // read-only; projects edit them through ProjectDocument (one Undo step per change). Text fields apply on Enter or when the section loses
 // focus, Esc reverts (the convention of the character name editor); check boxes apply immediately.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     string ttsEngineDraft = "", ttsModeDraft = "", ttsSpeedDraft = "", ttsPitchDraft = "", ttsLanguageDraft = "", ttsAgeDraft = "", ttsStyleDraft = "";
     string balloonLinesDraft = "", balloonCharsDraft = "", balloonForeDraft = "", balloonBackDraft = "", balloonBorderDraft = "", balloonFontDraft = "", balloonHeightDraft = "";

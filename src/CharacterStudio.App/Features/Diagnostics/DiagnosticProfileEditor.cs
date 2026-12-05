@@ -49,7 +49,7 @@ public sealed class SequenceEditRow
 }
 
 /// <summary>Working copy of a diagnostic profile for the profile window. Saving a built-in profile creates a customized copy; the project is
-/// changed only by <see cref="MainWindowViewModel.SaveDiagnosticEditorAsync"/> (one Undo step).</summary>
+/// changed only by <see cref="CharacterEditorViewModel.SaveDiagnosticEditorAsync"/> (one Undo step).</summary>
 public sealed class DiagnosticProfileEditor
 {
     public string ProfileId { get; init; } = "";
@@ -84,7 +84,7 @@ public sealed class DiagnosticProfileEditor
     }
 }
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     /// <summary>A working copy of the active profile for the profile window.</summary>
     public DiagnosticProfileEditor CreateDiagnosticProfileEditor()

@@ -20,7 +20,7 @@ public enum MouthTargetScope { CurrentFrame, NextFrame, SelectedFrames, FrameRan
 
 // Mouth overlay set authoring for the Frame Editor's Mouth overlays toolbar. Every operation goes through ProjectDocument and the
 // global edit history as one Undo step; images are shared by reference and only the Image Assets library creates new ones.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     MouthOverlayClipboard? mouthClipboard;
     bool mouthPlacementMode;

@@ -170,14 +170,14 @@ public sealed class ScriptingWorkspaceTests
         try
         {
             var store = new ScriptSettingsStore(file);
-            store.Update(s => s with { FontSize = 17, TabWidth = 2, Workspace = "Script", LeftPanelWidth = 300 });
+            store.Update(s => s with { FontSize = 17, TabWidth = 2, LeftPanelWidth = 300 });
             store.Remember(@"C:\scripts\a.charscript"); store.Remember(@"C:\scripts\b.charscript"); store.Remember(@"C:\scripts\A.charscript");
             var read = new ScriptSettingsStore(file).Current;
-            Assert.Equal((17d, 2, "Script", 300d), (read.FontSize, read.TabWidth, read.Workspace, read.LeftPanelWidth));
+            Assert.Equal((17d, 2, 300d), (read.FontSize, read.TabWidth, read.LeftPanelWidth));
             Assert.Equal([@"C:\scripts\A.charscript", @"C:\scripts\b.charscript"], read.RecentScripts);
-            File.WriteAllText(file, """{"FontSize": 900, "TabWidth": 0, "Workspace": "Other", "BottomPanelHeight": -5}""");
+            File.WriteAllText(file, """{"FontSize": 900, "TabWidth": 0, "Workspace": "Other", "BottomPanelHeight": -5}""");   // a former "Workspace" value is ignored
             var normalized = new ScriptSettingsStore(file).Current;
-            Assert.Equal((ScriptSettings.MaxFontSize, 4, "Character", 90d), (normalized.FontSize, normalized.TabWidth, normalized.Workspace, normalized.BottomPanelHeight));
+            Assert.Equal((ScriptSettings.MaxFontSize, 4, 90d), (normalized.FontSize, normalized.TabWidth, normalized.BottomPanelHeight));
             File.WriteAllText(file, "{ damaged");
             Assert.Equal(new ScriptSettings().FontSize, new ScriptSettingsStore(file).Current.FontSize);
         }
@@ -195,36 +195,5 @@ public sealed class ScriptingWorkspaceTests
             Assert.Contains(CharacterScript.Inspect(parsed.Tree!).Entries, e => e.Name == "Main");
             Assert.Empty(CharacterScript.Inspect(parsed.Tree!).HostObjects);                  // runnable with character bindings alone
         }
-    }
-
-    [UiFact]
-    public async Task MainWindowSwitchesWorkspacesAndOpensScriptsInTheScriptWorkspace()
-    {
-        using var folder = new StageTestSupport.TempFolder();
-        string path = folder.Write("guide.charscript", System.Text.Encoding.UTF8.GetBytes(Script));
-        var window = new MainWindow();
-        try
-        {
-            var grid = (Grid)window.FindName("WorkspaceGrid");
-            var host = (ContentControl)window.FindName("ScriptWorkspaceHost");
-            var characterCommands = (FrameworkElement)window.FindName("CharacterCommands");
-            Assert.Equal(Visibility.Visible, grid.Visibility);
-            Assert.Equal(Visibility.Collapsed, host.Visibility);
-            Assert.Null(host.Content);                                                       // created when first shown
-
-            await window.OpenPathAsync(path);
-            Assert.True(window.IsScriptWorkspace);
-            Assert.Equal(Visibility.Collapsed, grid.Visibility);
-            Assert.Equal(Visibility.Collapsed, characterCommands.Visibility);
-            Assert.IsType<ScriptWorkspaceView>(host.Content);
-            Assert.Equal("guide.charscript", window.Scripts.ActiveDocument!.Title);
-
-            ((System.Windows.Controls.Primitives.ToggleButton)window.FindName("CharacterWorkspaceToggle")).IsChecked = true;
-            Assert.Equal(Visibility.Visible, grid.Visibility);
-            Assert.Equal(Visibility.Visible, characterCommands.Visibility);
-            Assert.Equal(Visibility.Collapsed, host.Visibility);
-            Assert.Single(window.Scripts.Documents, d => d.Title == "guide.charscript");      // the script stays open
-        }
-        finally { window.Close(); }
     }
 }

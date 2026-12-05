@@ -8,128 +8,38 @@ using System.Windows.Shapes;
 
 namespace CharacterStudio.App;
 
-public partial class MainWindow
+/// <summary>Direct manipulation on the character canvas: dragging and nudging the selected layer (with snap grid and adorners) and
+/// positioning a mouth overlay on the preview. The gestures are previewed here and applied through the view model (one Undo step each).</summary>
+public partial class CharacterCanvasView
 {
-    bool syncingTimeline,layerDragging,mouthDragging;
+    bool layerDragging,mouthDragging;
     Point mouthDown;(int X,int Y) mouthStart,mouthDraft;
-    Point timelineDown,layerDown;
-    EditorFrameRow? dragFrame;
-    ListBoxItem? dropTarget;
-    bool dropAfter;
+    Point layerDown;
     PreviewLayer[] gestureLayers=[];
-    int durationFrame=-1,durationStart;
-    double durationDelta;
-    MainWindowViewModel? ActiveEditor=>DataContext as MainWindowViewModel;
 
     void InitializeDirectManipulation()
     {
-        SourceTimeline.PreviewMouseLeftButtonDown+=TimelineMouseDown;
-        SourceTimeline.PreviewMouseMove+=TimelineMouseMove;
-        SourceTimeline.PreviewMouseLeftButtonUp+=(_,e)=>
-        {
-            if(dragFrame!=null&&Keyboard.Modifiers==ModifierKeys.None&&SourceTimeline.SelectedItems.Count>1)
-            {SourceTimeline.SelectedItems.Clear();SourceTimeline.SelectedItems.Add(dragFrame);}
-            dragFrame=null;
-        };
-        SourceTimeline.DragOver+=TimelineDragOver;SourceTimeline.Drop+=TimelineDrop;
-        SourceTimeline.DragLeave+=(_,_)=>ClearDropTarget();
-        SourceTimeline.PreviewMouseRightButtonDown+=(_,e)=>
-        {
-            if(ItemsControl.ContainerFromElement(SourceTimeline,e.OriginalSource as DependencyObject) is ListBoxItem item&&!item.IsSelected)
-            {SourceTimeline.SelectedItems.Clear();item.IsSelected=true;}
-        };
         LayerCanvas.MouseLeftButtonDown+=LayerMouseDown;LayerCanvas.MouseMove+=LayerMouseMove;LayerCanvas.MouseLeftButtonUp+=LayerMouseUp;
         LayerCanvas.LostMouseCapture+=(_,_)=>{if(layerDragging)CancelPlacement();};
         LayerCanvas.PreviewKeyDown+=LayerKeyDown;
         DataContextChanged+=(_,e)=>
         {
-            if(e.OldValue is MainWindowViewModel old)old.PropertyChanged-=OnDirectPropertyChanged;
-            if(e.NewValue is MainWindowViewModel next)next.PropertyChanged+=OnDirectPropertyChanged;
+            if(e.OldValue is CharacterEditorViewModel old)old.PropertyChanged-=OnDirectPropertyChanged;
+            if(e.NewValue is CharacterEditorViewModel next)next.PropertyChanged+=OnDirectPropertyChanged;
             DrawLayerAdorners();
         };
         if(ActiveEditor is {} vm)vm.PropertyChanged+=OnDirectPropertyChanged;
     }
     void OnDirectPropertyChanged(object? sender,PropertyChangedEventArgs e)
     {
-        if(e.PropertyName is nameof(MainWindowViewModel.CanDirectEdit) or nameof(MainWindowViewModel.SelectedLayerIndex) or nameof(MainWindowViewModel.LayerRows)
-            or nameof(MainWindowViewModel.Zoom) or nameof(MainWindowViewModel.SnapToGrid) or nameof(MainWindowViewModel.GridSize) or nameof(MainWindowViewModel.CurrentImage)
-            or nameof(MainWindowViewModel.MouthPlacementGhost) or nameof(MainWindowViewModel.CanPlaceMouthOnPreview))
+        if(e.PropertyName is nameof(CharacterEditorViewModel.CanDirectEdit) or nameof(CharacterEditorViewModel.SelectedLayerIndex) or nameof(CharacterEditorViewModel.LayerRows)
+            or nameof(CharacterEditorViewModel.Zoom) or nameof(CharacterEditorViewModel.SnapToGrid) or nameof(CharacterEditorViewModel.GridSize) or nameof(CharacterEditorViewModel.CurrentImage)
+            or nameof(CharacterEditorViewModel.MouthPlacementGhost) or nameof(CharacterEditorViewModel.CanPlaceMouthOnPreview))
         {
             if(mouthDragging&&ActiveEditor?.CanPlaceMouthOnPreview!=true)CancelMouthPlacement();
             if(layerDragging&&ActiveEditor?.CanDirectEdit!=true)CancelPlacement();
             if(!layerDragging)DrawLayerAdorners();
         }
-    }
-    void PreviewModeChecked(object sender,RoutedEventArgs e){if(ActiveEditor is {} vm)vm.EditMode=false;}
-    void BatchDurationClick(object sender,RoutedEventArgs e)=>ActiveEditor?.ApplyBatchDuration();
-    void TimelineSelectionChanged(object sender,SelectionChangedEventArgs e)
-    {
-        if(syncingTimeline||ActiveEditor is not {} vm||vm.FrameRows.Length!=SourceTimeline.Items.Count)return;
-        if(SourceTimeline.SelectedItems.Count==0)return;
-        int lead=e.AddedItems.OfType<EditorFrameRow>().LastOrDefault()?.Index??SourceTimeline.SelectedItems.OfType<EditorFrameRow>().Last().Index;
-        vm.SetTimelineSelection(SourceTimeline.SelectedItems.OfType<EditorFrameRow>().Select(f=>f.Index),lead);
-    }
-    void TimelineMouseDown(object sender,MouseButtonEventArgs e)
-    {
-        dragFrame=null;
-        if(FindParent<Thumb>(e.OriginalSource as DependencyObject)!=null)return;
-        if(ItemsControl.ContainerFromElement(SourceTimeline,e.OriginalSource as DependencyObject) is not ListBoxItem item||item.DataContext is not EditorFrameRow row)return;
-        timelineDown=e.GetPosition(SourceTimeline);dragFrame=row;
-        // Keep the group intact until click-up, so a drag of a selected card moves the group.
-        if(item.IsSelected&&Keyboard.Modifiers==ModifierKeys.None){item.Focus();e.Handled=true;}
-    }
-    static T? FindParent<T>(DependencyObject? value) where T:DependencyObject
-    {
-        while(value!=null){if(value is T found)return found;value=VisualTreeHelper.GetParent(value);}return null;
-    }
-    void TimelineMouseMove(object sender,MouseEventArgs e)
-    {
-        if(e.LeftButton!=MouseButtonState.Pressed||dragFrame==null||ActiveEditor?.CanTimelineEdit!=true)return;
-        Point now=e.GetPosition(SourceTimeline);
-        if(Math.Abs(now.X-timelineDown.X)<SystemParameters.MinimumHorizontalDragDistance&&Math.Abs(now.Y-timelineDown.Y)<SystemParameters.MinimumVerticalDragDistance)return;
-        dragFrame=null;
-        try{DragDrop.DoDragDrop(SourceTimeline,new DataObject("CharacterStudio.Frames",SourceTimeline),DragDropEffects.Move);}finally{ClearDropTarget();}
-    }
-    void ClearDropTarget(){if(dropTarget!=null)dropTarget.ClearValue(Control.BorderBrushProperty);if(dropTarget!=null)dropTarget.ClearValue(Control.BorderThicknessProperty);dropTarget=null;}
-    void TimelineDragOver(object sender,DragEventArgs e)
-    {
-        ClearDropTarget();e.Effects=DragDropEffects.None;e.Handled=true;
-        if(!ReferenceEquals(e.Data.GetData("CharacterStudio.Frames"),SourceTimeline)||ActiveEditor?.CanTimelineEdit!=true)return;
-        if(ItemsControl.ContainerFromElement(SourceTimeline,e.OriginalSource as DependencyObject) is ListBoxItem item)
-        {
-            dropTarget=item;dropAfter=e.GetPosition(item).X>item.ActualWidth/2;
-            item.BorderBrush=Brushes.DodgerBlue;item.BorderThickness=dropAfter?new(0,0,3,0):new(3,0,0,0);
-        }
-        e.Effects=DragDropEffects.Move;
-    }
-    async void TimelineDrop(object sender,DragEventArgs e)
-    {
-        if(!ReferenceEquals(e.Data.GetData("CharacterStudio.Frames"),SourceTimeline)||ActiveEditor is not {} vm)return;
-        // DragLeave can clear the insertion marker immediately before Drop. Resolve the final hit afresh.
-        var hit=SourceTimeline.InputHitTest(e.GetPosition(SourceTimeline)) as DependencyObject;
-        var item=hit==null?null:ItemsControl.ContainerFromElement(SourceTimeline,hit) as ListBoxItem;
-        int boundary=item?.DataContext is EditorFrameRow row?row.Index+(e.GetPosition(item).X>item.ActualWidth/2?1:0):vm.FrameRows.Length;
-        ClearDropTarget();e.Handled=true;await vm.MoveTimelineFramesAsync(boundary);
-    }
-    void DurationDragStarted(object sender,DragStartedEventArgs e)
-    {
-        if(sender is not Thumb {DataContext:EditorFrameRow row}||ActiveEditor?.CanTimelineEdit!=true)return;
-        ActiveEditor.SetTimelineSelection([row.Index],row.Index);
-        durationFrame=row.Index;durationStart=row.Ticks;durationDelta=0;
-    }
-    void DurationDragDelta(object sender,DragDeltaEventArgs e)
-    {
-        if(durationFrame<0)return;durationDelta+=e.HorizontalChange;
-        int ticks=Math.Clamp(durationStart+(int)Math.Round(durationDelta/2),0,65535);
-        ActiveEditor?.ShowDurationFeedback(ticks);
-        if(sender is Thumb thumb){thumb.ToolTip=$"{ticks} ticks · {ticks*10} ms";ToolTipService.SetIsEnabled(thumb,true);
-            if(thumb.Parent is Grid card)card.Width=Math.Clamp(64+ticks*2,88,320);}
-    }
-    void DurationDragCompleted(object sender,DragCompletedEventArgs e)
-    {
-        int frame=durationFrame;durationFrame=-1;
-        if(sender is Thumb thumb){if(thumb.Parent is Grid card)card.SetBinding(WidthProperty,new System.Windows.Data.Binding(nameof(EditorFrameRow.TimelineWidth)));thumb.ToolTip="Drag duration boundary · 2 px = 10 ms";}
-        if(frame>=0&&!e.Canceled)ActiveEditor?.ApplyTimelineDuration([frame],Math.Clamp(durationStart+(int)Math.Round(durationDelta/2),0,65535));
     }
     void DrawLayerAdorners(Point? draft=null)
     {
@@ -147,7 +57,7 @@ public partial class MainWindow
         }
         if(vm.SnapToGrid)
         {
-            int step=vm.GridSize*vm.Zoom;
+            double step=vm.GridSize*vm.Zoom;
             for(double x=0;x<vm.PreviewWidth;x+=step)LayerCanvas.Children.Add(new Line{X1=x,X2=x,Y2=vm.PreviewHeight,Stroke=Brushes.SteelBlue,Opacity=.15,IsHitTestVisible=false});
             for(double y=0;y<vm.PreviewHeight;y+=step)LayerCanvas.Children.Add(new Line{Y1=y,Y2=y,X2=vm.PreviewWidth,Stroke=Brushes.SteelBlue,Opacity=.15,IsHitTestVisible=false});
         }

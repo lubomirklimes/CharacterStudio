@@ -47,7 +47,7 @@ public sealed partial class ScriptEditor : UserControl
             WordWrap = false,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Background = Brushes.White,
+            Background = ScriptEditorTheme.Background,
             Foreground = ScriptEditorTheme.Text,
             LineNumbersForeground = ScriptEditorTheme.LineNumbers,
             Document = new TextDocument { },
@@ -154,6 +154,8 @@ public sealed partial class ScriptEditor : UserControl
     public int CaretOffset => Editor.TextArea.Caret.Offset;
     /// <summary>The 1-based caret line.</summary>
     public int CaretLine => Editor.TextArea.Caret.Line;
+    /// <summary>The 1-based caret column.</summary>
+    public int CaretColumn => Editor.TextArea.Caret.Column;
 
     /// <summary>The latest analysis shown for the current document (null when none matched its version yet).</summary>
     public ScriptAnalysisResult? Analysis => current?.Analysis;

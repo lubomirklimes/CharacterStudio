@@ -4,7 +4,7 @@ using CharacterStudio.Core.Packaging;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// The package open in the Package workspace: its editable authoring state (<see cref="Content"/>, immutable snapshots replaced on every
+/// The package open in the Package editor: its editable authoring state (<see cref="Content"/>, immutable snapshots replaced on every
 /// edit), the <c>.charpack</c> file it was opened from or saved to, and whether it changed since. The document is the package file itself:
 /// Save writes a CharacterPack that the SDK opens again (CharacterStudio adds no project format of its own); external source files are
 /// read once when they are added and never written.

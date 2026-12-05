@@ -36,7 +36,7 @@ public sealed class RequestStep(string name, bool interrupt = false, int delayMs
 /// <summary>One plain-language line of what the scheduler actually did.</summary>
 public sealed record PlaybackLogEntry(string Time, string Text, string Kind);
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     int sequenceIndex = -1;
     bool playingSequence, sequenceSubmitting;

@@ -2,7 +2,7 @@ using System.IO;
 
 namespace CharacterStudio.App;
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     string activityText = "Ready";
     public string SourceModeText => document == null ? "" : IsProject ? "Editable project" : document.Legacy is { } legacy ? $"Original ACS {legacy.Header.Version}" : "Original ACS";

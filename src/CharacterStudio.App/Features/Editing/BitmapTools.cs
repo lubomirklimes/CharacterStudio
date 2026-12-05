@@ -24,7 +24,7 @@ public sealed record PaletteEntry(int Index, Brush Swatch, bool IsTransparent, s
 /// is on, the image grows when paint reaches outside it, and other layers and frames are never touched. Nothing is committed per pointer
 /// move, and a cancelled stroke changes nothing.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     int activePaletteIndex = -1;
     SampleSource sampleSource = SampleSource.Composite;

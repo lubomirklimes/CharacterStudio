@@ -22,7 +22,7 @@ public sealed class WorkspaceStatusTests : IDisposable
 
     [UiFact] public async Task DocumentStatusFollowsDirtyHistorySaveAsAndRawMode()
     {
-        using var vm=new MainWindowViewModel();var changes=new List<string?>();vm.PropertyChanged+=(_,e)=>changes.Add(e.PropertyName);
+        using var vm=new CharacterEditorViewModel();var changes=new List<string?>();vm.PropertyChanged+=(_,e)=>changes.Add(e.PropertyName);
         Assert.Equal("Ready",vm.ActivityText);Assert.Empty(vm.DocumentStatusText);Assert.Empty(vm.Details);
         await vm.OpenProjectAsync(root);Assert.Equal("Editable project",vm.SourceModeText);Assert.Equal(Path.GetFileName(root),vm.DocumentStatusText);
         vm.DurationTicksText="42";vm.ApplyDurationCommand.Execute(null);Assert.Contains("unsaved",vm.DocumentStatusText);
@@ -37,7 +37,7 @@ public sealed class WorkspaceStatusTests : IDisposable
     [UiFact] public async Task BusyCancellationErrorAndStaleLoadsReportCurrentOperation()
     {
         var pending=new TaskCompletionSource<ProjectDocument>();int count=0;
-        using var vm=new MainWindowViewModel(projectLoader:(_,_)=>++count==1?pending.Task:Task.FromResult(ProjectDocument.Open(root)),
+        using var vm=new CharacterEditorViewModel(projectLoader:(_,_)=>++count==1?pending.Task:Task.FromResult(ProjectDocument.Open(root)),
             decompiler:(_,_,token)=>Task.Delay(Timeout.Infinite,token));
         Task older=vm.OpenProjectAsync("older");Assert.True(vm.IsFileBusy);Assert.Contains("Opening older",vm.ActivityText);Assert.True(vm.CancelFileCommand.CanExecute(null));
         await vm.OpenProjectAsync(root);string current=vm.ActivityText;pending.SetException(new IOException("stale failure"));await older;
@@ -50,7 +50,7 @@ public sealed class WorkspaceStatusTests : IDisposable
     [UiFact] public async Task CancelledLoaderThatReturnsNormallyDoesNotLeaveOpeningStatus()
     {
         var pending=new TaskCompletionSource<ProjectDocument>();
-        using var vm=new MainWindowViewModel(projectLoader:(_,_)=>pending.Task);
+        using var vm=new CharacterEditorViewModel(projectLoader:(_,_)=>pending.Task);
         Task opening=vm.OpenProjectAsync(root);vm.CancelFileCommand.Execute(null);
         pending.SetResult(ProjectDocument.Open(root));await opening;
         Assert.False(vm.IsFileBusy);Assert.Null(vm.DocumentPath);Assert.Contains("cancelled",vm.ActivityText);

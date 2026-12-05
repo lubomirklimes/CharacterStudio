@@ -20,7 +20,7 @@ public sealed record ScriptDiagnosticRow(ScriptDocument Document, int Version, S
 }
 
 /// <summary>
-/// The Script workspace: open <c>.charscript</c> documents (each with its source-level breakpoints), the SDK analysis of the active one
+/// The Script editor's model: open <c>.charscript</c> documents (each with its source-level breakpoints), the SDK analysis of the active one
 /// (diagnostics, entries, outline, bindings), the one script stage (logical clock, characters, bindings) and the one debug session. The
 /// session runs the immutable snapshot of a valid analysis; while it is active the document it runs is read-only, so the execution marker
 /// and breakpoints always map to the text being executed. Every state word comes from the SDK through the session.
@@ -34,6 +34,8 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
     ScriptOutlineItem? selectedProcedure;
     ScriptDiagnosticRow? selectedDiagnostic;
     string? selectedEntry;
+    /// <summary>The activity text of the current run ("Running Main of …"), cleared when the run ends.</summary>
+    string? runStatus;
     string status = "";
     bool disposed, syncingProcedure;
     IScriptPackageLink? observedLink;
@@ -52,7 +54,17 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         Analyzer.Analyzed += OnAnalyzed;
         Stage.Bindings.BindingsChanged += (_, _) => { if (active is { } d) Analyzer.Schedule(d); RefreshCommands(); };
         Stage.PropertyChanged += OnStageChanged;
-        Session.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(ScriptDebugSession.IsActive) or nameof(ScriptDebugSession.State)) RefreshExecution(); };
+        Session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is not (nameof(ScriptDebugSession.IsActive) or nameof(ScriptDebugSession.State))) return;
+            RefreshExecution();
+            // "Running Main of …" describes the run only while it runs: the run state chip reports how it ended
+            if (runStatus is not null && Session.State is not (ScriptSessionState.Starting or ScriptSessionState.Running or ScriptSessionState.Suspended))
+            {
+                if (Status == runStatus) Status = "";
+                runStatus = null;
+            }
+        };
         Session.Suspended += (_, _) => ShowExecutionPoint(reveal: true);
         Session.Resumed += (_, _) => Editor.SetExecutionMarker(null, true);
         Session.Ended += (_, _) => { Editor.SetExecutionMarker(null, true); RefreshExecution(); };
@@ -61,10 +73,17 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         Editor.LinesChanged += (_, e) => { if (active is { } d && !IsRunning(d)) BreakpointsOf(d).ApplyTextChange(e.Line, e.Delta); };
         Editor.FontSizeChanged += (_, size) => settings.Update(s => s with { FontSize = size });
         Editor.StatusMessage += (_, text) => Status = text;
+        Editor.CaretMoved += (_, _) => { SyncProcedure(); Changed(nameof(CaretText)); };
 
         NewCommand = new(() => New(ScriptExamples.Template));
         NewFromExampleCommand = new(e => New(e), e => e is not null);
-        OpenCommand = new(() => { if (PickOpenPath?.Invoke() is { } path) Open(path); });
+        OpenCommand = new(() =>
+        {
+            if (PickOpenPath?.Invoke() is not { } path) return;
+            // another kind of document chosen in this editor's Open dialog opens in its own editor
+            if (DocumentKinds.Classify(path) is { } kind && kind != DocumentKind.Script && OpenOtherDocument is { } other) other(path);
+            else Open(path);
+        });
         OpenRecentCommand = new(p => Open(p), p => !string.IsNullOrEmpty(p));
         SaveCommand = new(() => _ = Save(active), () => active is not null);
         SaveAsCommand = new(() => _ = SaveAs(active), () => active is not null);
@@ -92,14 +111,18 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
     public ObservableCollection<ScriptOutlineItem> Procedures { get; } = [];
     public string DiagnosticsSummary { get { int e = Diagnostics.Count(d => d.IsError); int w = Diagnostics.Count - e; return $"{e} error{(e == 1 ? "" : "s")}, {w} warning{(w == 1 ? "" : "s")}"; } }
 
-    /// <summary>The script workspace's status line (file operations, refusals, editor messages).</summary>
+    /// <summary>The Script editor's status line (file operations, refusals, editor messages).</summary>
     public string Status { get => status; set => Set(ref status, value ?? ""); }
 
     // ─────────────────────────── host callbacks (dialogs) ───────────────────────────
     /// <summary>Open dialog: the chosen path or null.</summary>
     public Func<string?>? PickOpenPath { get; set; }
+    /// <summary>Opens a document that is not a script (a character, project or package) in its own editor.</summary>
+    public Action<string>? OpenOtherDocument { get; set; }
     /// <summary>Save dialog for a document: the chosen path or null.</summary>
     public Func<ScriptDocument, string?>? PickSavePath { get; set; }
+    /// <summary>A script file was opened or saved under a new name successfully (the application's recent documents).</summary>
+    public event Action<string>? DocumentUsed;
     /// <summary>Unsaved-changes question for a document: Save, Discard or Cancel.</summary>
     public Func<ScriptDocument, Task<UnsavedChoice>>? UnsavedPrompt { get; set; }
 
@@ -134,13 +157,16 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
             // a package script is validated and completed against its package (CP §12.1); a standalone script against the bindings
             Stage.Bindings.SetPackage(observedLink?.Context());
             Editor.Document = active;
-            Changed(); Changed(nameof(Title));
+            Changed(); Changed(nameof(Title)); Changed(nameof(CaretText));
             if (!Session.IsActive) Session.Breakpoints = active is null ? null : BreakpointsOf(active);
             ShowLatest();
             RefreshExecution();
             if (active is not null && Latest(active) is null) Analyzer.Schedule(active);
         }
     }
+
+    /// <summary>The caret position in the active document for the status bar ("Ln 12, Col 5"), or empty.</summary>
+    public string CaretText => active is null ? "" : $"Ln {Editor.CaretLine}, Col {Editor.CaretColumn}";
 
     /// <summary>The active document's name with a modified mark.</summary>
     public string Title => active is null ? "" : active.Title + (active.IsModified ? " *" : "");
@@ -166,7 +192,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         try
         {
             var document = Add(ScriptDocument.Open(full));
-            settings.Remember(full); Changed(nameof(RecentScripts));
+            settings.Remember(full); Changed(nameof(RecentScripts)); DocumentUsed?.Invoke(full);
             Status = "Opened " + full;
             return document;
         }
@@ -193,7 +219,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
     {
         if (document is null || PickSavePath?.Invoke(document) is not { } path) return false;
         if (!Write(document, () => document.SaveAs(path))) return false;
-        settings.Remember(path); Changed(nameof(RecentScripts));
+        settings.Remember(path); Changed(nameof(RecentScripts)); DocumentUsed?.Invoke(document.FilePath ?? path);
         return true;
     }
 
@@ -202,7 +228,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         try
         {
             write();
-            Status = document.Package is { } link ? $"Applied {link.ItemTitle} to the package {link.PackageTitle}. Save the package in the Package workspace to keep it."
+            Status = document.Package is { } link ? $"Applied {link.ItemTitle} to the package {link.PackageTitle}. Save the package in the Package editor to keep it."
                 : "Saved " + document.FilePath;
             Changed(nameof(Title)); return true;
         }
@@ -256,7 +282,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
     // ─────────────────────────── package scripts ───────────────────────────
 
     /// <summary>Opens a script entry of the package in the editor (or activates its open document). Save applies the edited text to the
-    /// package; the package is saved in the Package workspace.</summary>
+    /// package; the package is saved in the Package editor.</summary>
     public ScriptDocument OpenPackageScript(IScriptPackageLink link, string text)
     {
         ArgumentNullException.ThrowIfNull(link);
@@ -348,6 +374,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         SelectedEntry = Entries.FirstOrDefault(e => e == keep) ?? Entries.FirstOrDefault(e => e.Equals("Main", StringComparison.OrdinalIgnoreCase)) ?? Entries.FirstOrDefault();
         Procedures.Clear();
         if (result is not null) foreach (var p in ScriptOutline.From(result).Procedures) Procedures.Add(p);
+        SyncProcedure();
         RefreshMarkers();
     }
 
@@ -368,7 +395,8 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
 
     public string? SelectedEntry { get => selectedEntry; set { if (Set(ref selectedEntry, value)) RefreshCommands(); } }
 
-    /// <summary>The procedure selector: follows the caret; choosing one moves the caret to it.</summary>
+    /// <summary>The selected procedure (the explorer's Procedures list): follows the caret; choosing one shows it in the code (the view
+    /// returns the focus to the code when the choice is confirmed).</summary>
     public ScriptOutlineItem? SelectedProcedure
     {
         get => selectedProcedure;
@@ -376,7 +404,6 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         {
             if (!Set(ref selectedProcedure, value) || value is null || syncingProcedure) return;
             if (Latest(active) is { } r && r.Version == active!.Version) Editor.Reveal(value.NameSpan, select: false);
-            Editor.Editor.Focus();
         }
     }
 
@@ -446,7 +473,8 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
             if (package is null) { Status = "Not run: " + problem; return; }
         }
         if (!Session.Start(snapshot, entry, set, debug, out var refusal, package)) { Status = "Not run: " + refusal; return; }
-        Status = (debug ? "Debugging " : "Running ") + entry + " of " + active.Title + (package is not null ? " (package snapshot: later package edits apply to the next run)" : "");
+        Status = runStatus = (debug ? "Debugging " : "Running ") + entry + " of " + active.Title + (package is not null ? " (package snapshot: later package edits apply to the next run)" : "");
+        if (Session.State is not (ScriptSessionState.Starting or ScriptSessionState.Running or ScriptSessionState.Suspended)) { Status = ""; runStatus = null; }   // it already ended
         RefreshExecution();
     }
 
@@ -494,7 +522,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         if (e.PropertyName == nameof(ScriptStage.IsIdle)) RefreshCommands();
     }
 
-    /// <summary>The Character workspace opened, closed or edited its character: the binding rows follow (a running snapshot does not).</summary>
+    /// <summary>The Character editor opened, closed or edited its character: the binding rows follow (a running snapshot does not).</summary>
     public void OnEditableCharacterChanged() => Stage.Bindings.RefreshEditableCharacter();
 
     void RefreshCommands()

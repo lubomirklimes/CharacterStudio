@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 
 namespace CharacterStudio.App;
 
-/// <summary>The Package workspace's commands in the main toolbar row: document, add, remove, validate, build and the preview language.</summary>
+/// <summary>The Package editor's commands in the main toolbar row: document, add, remove, validate, build and the preview language.</summary>
 public partial class PackageToolbarView : UserControl
 {
     public PackageToolbarView() => InitializeComponent();
@@ -33,13 +33,13 @@ public partial class PackageToolbarView : UserControl
         if (Model is not { } model) return;
         var menu = new ContextMenu { Name = "AddPackageMenu" };
         menu.Items.Add(new MenuItem { Header = "Character from _ACS file…", Command = model.AddCharacterFileCommand });
-        menu.Items.Add(new MenuItem { Header = "Character from the _Character workspace", Command = model.AddCharacterFromWorkspaceCommand,
-            ToolTip = "An ACS snapshot of the character open in the Character workspace (an editable project is compiled; nothing is saved there)" });
+        menu.Items.Add(new MenuItem { Header = "Character from the _Character editor", Command = model.AddCharacterFromWorkspaceCommand,
+            ToolTip = "An ACS snapshot of the character in the active Character editor (an editable project is compiled; nothing is saved there)" });
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "_New script", Command = model.NewScriptCommand });
         menu.Items.Add(new MenuItem { Header = "_Script file…", Command = model.AddScriptFileCommand });
-        menu.Items.Add(new MenuItem { Header = "Script from the Script _workspace", Command = model.AddScriptFromWorkspaceCommand,
-            ToolTip = "A copy of the active standalone script of the Script workspace" });
+        menu.Items.Add(new MenuItem { Header = "Script from the Script _editor", Command = model.AddScriptFromWorkspaceCommand,
+            ToolTip = "A copy of the active standalone script of the Script editor" });
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "_Resource files…", Command = model.AddResourceFileCommand, ToolTip = "PNG, JPEG, WAV, MP3, text, Markdown or JSON (added unchanged)" });
         menu.Items.Add(new MenuItem { Header = "New _text resource", Command = model.NewTextResourceCommand });

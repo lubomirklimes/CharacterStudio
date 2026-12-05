@@ -9,7 +9,7 @@ namespace CharacterStudio.App;
 /// value before the operation returns. Command re-queries are likewise raised once per command at the end.
 /// Nothing is postponed past the operation: the scope ends synchronously, before the dispatcher renders.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     int notifyDepth;
     int scopeThread;
@@ -29,7 +29,7 @@ public sealed partial class MainWindowViewModel
         nameof(BranchDrafts), nameof(MouthEditorShape), nameof(MouthPoses),
     };
 
-    readonly struct NotificationScope(MainWindowViewModel? owner) : IDisposable { public void Dispose() => owner?.EndNotifications(); }
+    readonly struct NotificationScope(CharacterEditorViewModel? owner) : IDisposable { public void Dispose() => owner?.EndNotifications(); }
 
     /// <summary>Test hook: false restores the uncoalesced cascade so tests can compare both on the same operation.</summary>
     internal bool CoalesceNotifications { get; set; } = true;
@@ -88,7 +88,7 @@ public sealed partial class MainWindowViewModel
     {
         int current = Environment.CurrentManagedThreadId;
         if (current != scopeThread)
-            throw new InvalidOperationException($"MainWindowViewModel is single-threaded: a notification scope is open on thread {scopeThread}, but thread {current} raised a change. Resume view-model work on the dispatcher.");
+            throw new InvalidOperationException($"CharacterEditorViewModel is single-threaded: a notification scope is open on thread {scopeThread}, but thread {current} raised a change. Resume view-model work on the dispatcher.");
     }
 
     /// <summary>Raises only the event (no derived refreshes), with the same coalescing as <see cref="Changed"/>.</summary>

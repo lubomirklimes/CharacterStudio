@@ -31,7 +31,7 @@ public sealed class SettingsWindowTests : IDisposable
             Assert.True(window.Save());
             Assert.Equal([a], applied);
             Assert.Equal([a], ProtectedLocations.LoadSettings(File));
-            Assert.Equal("Add protected directory", AutomationProperties.GetName(Assert.IsType<Button>(window.FindName("AddButton"))));
+            Assert.Equal("Add protected directory", AutomationProperties.GetName(Assert.IsType<Button>(window.Named("AddButton"))));
         }
         finally { window.Close(); }
         var reopened = new SettingsWindow(File);
@@ -51,9 +51,9 @@ public sealed class SettingsWindowTests : IDisposable
         finally { window.Close(); }
     }
 
-    [UiFact] public void TheMainWindowUsesTheApplicationIconWithEverySize()
+    [UiFact] public void TheCharacterEditorUsesTheApplicationIconWithEverySize()
     {
-        var window = new MainWindow();
+        var window = new CharacterEditorWindow();
         try
         {
             var icon = Assert.IsAssignableFrom<System.Windows.Media.Imaging.BitmapFrame>(window.Icon);
@@ -65,7 +65,7 @@ public sealed class SettingsWindowTests : IDisposable
 
     [UiFact] public void TheOpenMenuOffersSettings()
     {
-        var window = new MainWindow();
+        var window = new CharacterEditorWindow();
         try { Assert.Contains(window.BuildOpenMenu().Items.OfType<MenuItem>(), i => Equals(i.Header, "_Settings…")); }
         finally { window.Close(); }
     }

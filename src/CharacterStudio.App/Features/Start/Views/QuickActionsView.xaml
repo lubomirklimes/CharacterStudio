@@ -1,0 +1,31 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.QuickActionsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App" Focusable="False" IsTabStop="False">
+    <!-- DataContext: StartViewModel. New documents in each editor, and Open for any supported document. -->
+    <UserControl.Resources><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Start/Views/StartStyles.xaml"/></UserControl.Resources>
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Style="{StaticResource StartSectionHeader}">
+            <ContentControl Style="{StaticResource StartGlyph}" Tag="{StaticResource PlusCircleIcon}"/>
+            <TextBlock Text="Quick Actions" Style="{StaticResource StartSectionTitle}"/>
+        </StackPanel>
+        <Border VerticalAlignment="Top" AutomationProperties.Name="Quick actions">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource StartPanel}">
+                    <Setter Property="Padding" Value="20,18,20,8"/>
+                    <Style.Triggers><Trigger Property="local:StartWindow.Compact" Value="True"><Setter Property="Padding" Value="12,12,12,5"/></Trigger></Style.Triggers>
+                </Style>
+            </Border.Style>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel>
+                    <Button x:Name="NewCharacterAction" Style="{StaticResource QuickAction}" Content="New Character…" Tag="{StaticResource CharacterDocIcon}" ToolTip="Create a new character in a Character editor"
+                            Command="{Binding NewDocumentCommand}" CommandParameter="{x:Static local:EditorKind.Character}"/>
+                    <Button x:Name="NewScriptAction" Style="{StaticResource QuickAction}" Content="New Script…" Tag="{StaticResource ScriptDocIcon}" ToolTip="Create a new script in the Script editor"
+                            Command="{Binding NewDocumentCommand}" CommandParameter="{x:Static local:EditorKind.Script}"/>
+                    <Button x:Name="NewPackageAction" Style="{StaticResource QuickAction}" Content="New Package…" Tag="{StaticResource PackageDocIcon}" ToolTip="Create a new CharacterPack in the Package editor"
+                            Command="{Binding NewDocumentCommand}" CommandParameter="{x:Static local:EditorKind.Package}"/>
+                    <Button x:Name="OpenAction" Style="{StaticResource QuickAction}" Content="Open…" Tag="{StaticResource OpenIcon}" ToolTip="Open a character, project, script or package"
+                            Command="{Binding OpenCommand}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,30 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.PackageCharacterPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="Character entry">
+    <!-- DataContext: PackageWorkspaceViewModel. The selected character's ACS information and an animation preview on the runtime's WPF stage. -->
+    <UserControl.Resources>
+        <ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Packaging/Views/PackageStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+    </UserControl.Resources>
+    <Grid Margin="12,8">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="110" MaxWidth="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <StackPanel Grid.ColumnSpan="2">
+            <DockPanel>
+                <Button x:Name="OpenCharacterButton" DockPanel.Dock="Right" Style="{StaticResource CompactAction}" Tag="{StaticResource ExternalLinkIcon}" Content="Open in Character editor"
+                        Command="{Binding OpenCharacterCommand}" AutomationProperties.Name="Open character in Character editor"
+                        ToolTip="Opens a temporary copy of the package's ACS data in a Character editor (the package is not changed by edits there; replace the character with the edited result)"/>
+                <TextBlock Style="{StaticResource PanelTitle}" VerticalAlignment="Center" DataContext="{Binding Editor}">
+                    <Run Text="{Binding AcsName, Mode=OneWay}"/><Run Text=" — ACS character" Foreground="{StaticResource TextSecondaryBrush}"/></TextBlock>
+            </DockPanel>
+            <StackPanel DataContext="{Binding Editor}">
+                <TextBlock Style="{StaticResource Value}" Text="{Binding Summary}"/>
+                <TextBlock Style="{StaticResource Code}"><Run Text="ACS GUID "/><Run Text="{Binding AcsGuid, Mode=OneWay}"/></TextBlock>
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding Problem}"/>
+            </StackPanel>
+        </StackPanel>
+        <ListBox x:Name="AnimationList" Grid.Row="1" Margin="0,6,6,0" BorderBrush="{StaticResource PanelBorderBrush}" ItemsSource="{Binding SelectedCharacterInfo.Animations}"
+                 SelectionChanged="OnAnimationSelected" AutomationProperties.Name="Animations" ToolTip="Select an animation to play it"/>
+        <Border Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" Background="{StaticResource SurfaceAltBrush}" ClipToBounds="True">
+            <ContentControl x:Name="PreviewHost" Focusable="False" AutomationProperties.Name="Character preview"/>
+        </Border>
+    </Grid>
+</UserControl>

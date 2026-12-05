@@ -1,0 +1,133 @@
+<ResourceDictionary xmlns:cs="clr-namespace:CharacterStudio.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:CharacterStudio.App">
+    <!-- The properties panel of the Package editor: one template per editor type (the selected tree item). Workspace commands and
+         package values are reached through the enclosing PackageWorkspaceView, whose DataContext is the PackageWorkspaceViewModel. -->
+    <ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Packaging/Views/PackageStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate DataType="{x:Type local:PackageMetadataEditor}">
+        <StackPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}">
+            <TextBlock Text="Package" Style="{StaticResource PanelTitle}"/>
+            <TextBlock Style="{StaticResource Label}" Text="File"/>
+            <TextBlock Style="{StaticResource PathValue}" Text="{Binding Document.FilePath, Converter={StaticResource PathPart}, ConverterParameter=name, TargetNullValue='Not saved yet'}"
+                       ToolTip="{Binding Document.FilePath}"/>
+            <TextBlock Style="{StaticResource PathValue}" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Document.FilePath, Converter={StaticResource PathPart}, ConverterParameter=folder}"
+                       ToolTip="{Binding Document.FilePath}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Contents"/>
+            <TextBlock Style="{StaticResource Value}" Text="{Binding ContentsSummary}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Read-only" Visibility="{Binding Document.IsReadOnly, Converter={StaticResource BoolToVisibility}}"/>
+            <TextBlock Style="{StaticResource Value}" Foreground="{StaticResource ErrorBrush}" Text="{Binding Document.ReadOnlyReason}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:PackageCharacterEditor}">
+        <StackPanel>
+            <TextBlock Text="Character entry" Style="{StaticResource PanelTitle}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Package id (LoadCharacter)"/>
+            <TextBox Style="{StaticResource IdBox}" Text="{Binding Id, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Character id"
+                     ToolTip="The id scripts load with LoadCharacter(&quot;id&quot;); not the ACS character name"/>
+            <TextBlock Style="{StaticResource Hint}" Text="{Binding IdHint}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Display name (manifest)"/>
+            <ContentControl Content="{Binding Name}" ContentTemplate="{StaticResource LocalizedText}" Focusable="False"/>
+            <TextBlock Style="{StaticResource Label}" Text="Description"/>
+            <ContentControl Content="{Binding Description}" ContentTemplate="{StaticResource LocalizedText}" Focusable="False"/>
+            <TextBlock Style="{StaticResource Label}" Text="Intended languages (comma separated)"/>
+            <TextBox Text="{Binding Languages, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Intended languages"/>
+            <TextBlock Style="{StaticResource Label}" Text="Preview · icon"/>
+            <UniformGrid Columns="2"><ComboBox Style="{StaticResource IdCombo}" ItemsSource="{Binding ImageResources}" SelectedItem="{Binding Preview}" Margin="0,0,3,0" AutomationProperties.Name="Character preview" ToolTip="Preview image resource"/>
+                <ComboBox Style="{StaticResource IdCombo}" ItemsSource="{Binding ImageResources}" SelectedItem="{Binding Icon}" AutomationProperties.Name="Character icon" ToolTip="Icon image resource"/></UniformGrid>
+            <CheckBox Content="Declare the ACS GUID" IsChecked="{Binding DeclareGuid}" Margin="0,8,0,0" ToolTip="Writes guid; a mismatch with the ACS file is character-mismatch when the character is opened"/>
+            <TextBlock Style="{StaticResource Code}" Text="{Binding ManifestGuid}"/>
+            <StackPanel Visibility="{Binding GuidMismatch, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource Hint}" Text="The declared GUID differs from the ACS file's GUID."/>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource ApplyIcon}" Content="Use the ACS GUID" HorizontalAlignment="Left"
+                        Command="{Binding DataContext.UseAcsGuidCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Label}" Text="Used by scripts"/>
+            <TextBlock Style="{StaticResource Code}" Text="{Binding ReferencedBy, TargetNullValue='none'}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Archive path · source"/>
+            <TextBlock Style="{StaticResource CodePath}" Text="{Binding Path}"/>
+            <TextBlock Style="{StaticResource Muted}" FontSize="11" Text="{Binding Origin}"/>
+            <WrapPanel>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource SwapIcon}" Content="Replace…" Command="{Binding DataContext.ReplaceCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="Replace the ACS data from a file"/>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource DeleteIcon}" Content="Remove" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="Remove the character from the package (Delete in the contents tree)"/>
+            </WrapPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:PackageScriptEditor}">
+        <StackPanel>
+            <TextBlock Text="Script entry" Style="{StaticResource PanelTitle}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Package id"/>
+            <TextBox Style="{StaticResource IdBox}" Text="{Binding Id, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Script id"/>
+            <TextBlock Style="{StaticResource Hint}" Text="{Binding IdHint}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Language (empty: language-neutral)"/>
+            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="Script language"/>
+            <TextBlock Style="{StaticResource Label}" Text="Title"/>
+            <ContentControl Content="{Binding Title}" ContentTemplate="{StaticResource LocalizedText}" Focusable="False"/>
+            <CheckBox Content="Entries and host requirements follow the script" IsChecked="{Binding DeriveDeclarations}" Margin="0,8,0,0"
+                      ToolTip="Derived with the CharacterScript SDK when the package is built (CP §5.4: they must equal what the script declares)"/>
+            <StackPanel Visibility="{Binding IsManual, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource Label}" Text="entries (Public Sub names)"/>
+                <TextBox Text="{Binding Entries, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Entries"/>
+                <TextBlock Style="{StaticResource Label}" Text="hostCharacters"/>
+                <TextBox Text="{Binding HostCharacters, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Host characters"/>
+                <TextBlock Style="{StaticResource Label}" Text="hostObjects (name:Interface)"/>
+                <TextBox Text="{Binding HostObjects, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Host objects"/>
+                <Button Style="{StaticResource Small}" HorizontalAlignment="Left" Tag="{StaticResource ApplyIcon}" Content="Take them from the script"
+                        Command="{Binding DataContext.SyncDeclarationsCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="Replace the entries and host requirements with what the script declares"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Label}" Text="Archive path · source"/>
+            <TextBlock Style="{StaticResource CodePath}" Text="{Binding Path}"/>
+            <TextBlock Style="{StaticResource Muted}" FontSize="11" Text="{Binding Origin}"/>
+            <WrapPanel>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource SwapIcon}" Content="Replace…" Command="{Binding DataContext.ReplaceCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="Replace the script text from a file"/>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource DuplicateIcon}" Content="Add variant" Command="{Binding DataContext.AddVariantCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="A copy of this script in another package language"/>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource DeleteIcon}" Content="Remove" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="Remove the script from the package (Delete in the contents tree)"/>
+            </WrapPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:PackageResourceEditor}">
+        <StackPanel>
+            <TextBlock Text="Resource entry" Style="{StaticResource PanelTitle}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Package id (LoadResource, LoadResString)"/>
+            <TextBox Style="{StaticResource IdBox}" Text="{Binding Id, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Resource id"/>
+            <TextBlock Style="{StaticResource Hint}" Text="{Binding IdHint}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Language (empty: language-neutral)"/>
+            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="Resource language"/>
+            <TextBlock Style="{StaticResource Label}" Text="Media type"/>
+            <TextBlock Style="{StaticResource Value}" Text="{Binding Type}"/>
+            <StackPanel Visibility="{Binding IsMpeg, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource Label}" Text="durationMs (the logical speech duration)"/>
+                <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource Small}" Tag="{StaticResource ClockIcon}" Content="Estimate" Margin="4,0,0,0"
+                                   Command="{Binding DataContext.UseEstimatedDurationCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                                   ToolTip="Use the frame-count estimate of the MP3 data (CP §8.1)"/>
+                    <TextBox Text="{Binding DurationMs, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Duration in milliseconds"/></DockPanel>
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding DurationHint}"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Label}" Text="Description"/>
+            <ContentControl Content="{Binding Description}" ContentTemplate="{StaticResource LocalizedText}" Focusable="False"/>
+            <TextBlock Style="{StaticResource Label}" Text="Language variants"/>
+            <TextBlock Style="{StaticResource Value}" Text="{Binding Variants}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Used by scripts"/>
+            <TextBlock Style="{StaticResource Value}" Text="{Binding ReferencedBy}"/>
+            <TextBlock Style="{StaticResource Label}" Text="Archive path · source"/>
+            <TextBlock Style="{StaticResource CodePath}" Text="{Binding Path}"/>
+            <TextBlock Style="{StaticResource Muted}" FontSize="11" Text="{Binding Origin}"/>
+            <WrapPanel>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource SwapIcon}" Content="Replace…" Command="{Binding DataContext.ReplaceCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="Replace the data from a file of the same media type"/>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource DuplicateIcon}" Content="Add variant" Command="{Binding DataContext.AddVariantCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="A copy of this resource in another package language"/>
+                <Button Style="{StaticResource Small}" Tag="{StaticResource DeleteIcon}" Content="Remove" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=local:PackageWorkspaceView}}"
+                        ToolTip="Remove the resource from the package (Delete in the contents tree); scripts that use it are listed first"/>
+            </WrapPanel>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

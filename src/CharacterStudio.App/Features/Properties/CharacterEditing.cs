@@ -24,7 +24,7 @@ public sealed record DiagnosticRow(ProjectDiagnostic Diagnostic)
 public sealed record LanguageChoice(int Index, ushort Language, string Label);
 
 // Palette colors, palette remap with preview, localized names and authoring checks, all through the shared history.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     int selectedPaletteIndex = -1, selectedLanguage;
     string paletteColorDraft = "", paletteEditStatus = "", remapTargetDraft = "", remapPreviewText = "", newLanguageDraft = "";

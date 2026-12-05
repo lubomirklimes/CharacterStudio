@@ -11,11 +11,11 @@ using CharacterStudio.Imaging;
 namespace CharacterStudio.App;
 
 // Compact GIF import review: choose a file, see the converted frames play at the imported timing, read what was lost,
-// then import as one Undo step through MainWindowViewModel.ImportGifAsync.
+// then import as one Undo step through CharacterEditorViewModel.ImportGifAsync.
 public partial class GifImportWindow : Window
 {
     public const int MaxFileBytes = 64 * 1024 * 1024;
-    readonly MainWindowViewModel model;
+    readonly CharacterEditorViewModel model;
     readonly DispatcherTimer timer = new();
     GifAnimation? gif;
     GifImportPlan? plan;
@@ -28,7 +28,7 @@ public partial class GifImportWindow : Window
     /// <param name="replaceSelected">Start in "Replace frames of the selected animation" mode.</param>
     /// <param name="background">Preset for background removal (otherwise decided from the first frame's corner).</param>
     /// <param name="cropToContent">Preset for using only the visible area of the GIF.</param>
-    public GifImportWindow(MainWindowViewModel model, string? path = null, bool replaceSelected = false, bool? background = null, bool cropToContent = false)
+    public GifImportWindow(CharacterEditorViewModel model, string? path = null, bool replaceSelected = false, bool? background = null, bool cropToContent = false)
     {
         this.model = model;
         InitializeComponent();

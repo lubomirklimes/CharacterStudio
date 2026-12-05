@@ -3,7 +3,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     Func<string,string,CancellationToken,Task> decompile=null!;
     public event Action? DecompileRequested;

@@ -1,0 +1,41 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.PackageResultsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext: PackageWorkspaceViewModel. Validation diagnostics (select: show the item; double-click: go to it) and the output: the notes of the
+         opened package, then the log of the latest build or save. -->
+    <UserControl.Resources>
+        <ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Packaging/Views/PackageStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+    </UserControl.Resources>
+    <TabControl x:Name="BottomTabs" Padding="0" BorderBrush="{StaticResource PanelBorderBrush}" AutomationProperties.Name="Package results">
+        <TabItem x:Name="DiagnosticsTab" Header="Diagnostics" Padding="10,5" ToolTip="Problems found by the latest validation (select a row to show its item, double-click to go to it)">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding ValidationSummary}" Style="{StaticResource Muted}" Margin="6,3,0,3" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           AutomationProperties.Name="Validation summary"/>
+                <DataGrid x:Name="DiagnosticGrid" ItemsSource="{Binding Diagnostics}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{StaticResource SeparatorBrush}" RowHeaderWidth="0" SelectionMode="Single" BorderThickness="0,1,0,0" BorderBrush="{StaticResource PanelBorderBrush}"
+                          Background="{StaticResource SurfaceBrush}" AutomationProperties.Name="Package diagnostics" EnableRowVirtualization="True"
+                          SelectionChanged="OnDiagnosticSelected" MouseDoubleClick="OnDiagnosticDoubleClick" KeyDown="OnDiagnosticKey">
+                    <DataGrid.RowStyle><Style TargetType="DataGridRow"><Style.Triggers><DataTrigger Binding="{Binding IsStale}" Value="True"><Setter Property="Opacity" Value="0.55"/>
+                        <Setter Property="ToolTip" Value="Outdated: the package changed since this validation"/></DataTrigger></Style.Triggers></Style></DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="" Width="22">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <Ellipse Width="9" Height="9" ToolTip="{Binding Severity}"><Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="{StaticResource WarningMarkBrush}"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Fill" Value="{StaticResource ErrorBrush}"/></DataTrigger></Style.Triggers></Style></Ellipse.Style></Ellipse>
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Level" Binding="{Binding Source}" Width="70"/>
+                        <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="150"/>
+                        <DataGridTextColumn Header="Item" Binding="{Binding Item}" Width="120"/>
+                        <DataGridTextColumn Header="Path · position" Binding="{Binding Location}" Width="150"/>
+                        <DataGridTemplateColumn Header="Message" Width="*" MinWidth="120">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Message}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Message}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </TabItem>
+        <TabItem x:Name="BuildTab" Header="Output" Padding="10,5" ToolTip="Notes of the opened package and the log of the latest build">
+            <TextBox Text="{Binding BuildLog, Mode=OneWay}" IsReadOnly="True" VerticalContentAlignment="Top" FontFamily="{StaticResource CodeFontFamily}" FontSize="12" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto" BorderThickness="0" Padding="4,2" AutomationProperties.Name="Build output"/>
+        </TabItem>
+    </TabControl>
+</UserControl>

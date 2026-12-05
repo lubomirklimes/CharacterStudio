@@ -11,7 +11,7 @@ using CharacterStudio.Core;
 namespace CharacterStudio.App;
 
 // New Character wizard: identity, project folder, optional first-animation GIF (which proposes the canvas and palette),
-// palette source and transparent index. It only collects a CharacterCreation; MainWindowViewModel.CreateCharacterAsync creates it.
+// palette source and transparent index. It only collects a CharacterCreation; CharacterEditorViewModel.CreateCharacterAsync creates it.
 public partial class NewCharacterWindow : Window
 {
     readonly NewProjectLocationViewModel location;
@@ -83,7 +83,7 @@ public partial class NewCharacterWindow : Window
     {
         if (gif == null) return;
         bool removeBackground = BackgroundOption.IsChecked == true; var source = gif;
-        suggestion = await Task.Run(() => MainWindowViewModel.SuggestCharacter(source, removeBackground));
+        suggestion = await Task.Run(() => CharacterEditorViewModel.SuggestCharacter(source, removeBackground));
         bool full = FullCanvasOption.IsChecked == true && gif.Width <= ProjectDocument.MaxAuthoringDimension && gif.Height <= ProjectDocument.MaxAuthoringDimension;
         WidthInput.Text = (full ? gif.Width : suggestion.Width).ToString(); HeightInput.Text = (full ? gif.Height : suggestion.Height).ToString();
         GifText.Text = $"{gif.Width}×{gif.Height}, {gif.Frames.Count} frames. Visible content {suggestion.ContentWidth}×{suggestion.ContentHeight} at {suggestion.ContentLeft},{suggestion.ContentTop}"

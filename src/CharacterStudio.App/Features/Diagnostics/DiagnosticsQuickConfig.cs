@@ -5,7 +5,7 @@ using CharacterStudio.Core;
 namespace CharacterStudio.App;
 
 /// <summary>Compact expectation and sensitivity controls of the Diagnostics tab's second row (the full editor is the profile window).</summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     string? expectationRegion; string expectationMode = "static";
 

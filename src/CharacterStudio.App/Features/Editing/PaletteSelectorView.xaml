@@ -1,6 +1,6 @@
-<UserControl x:Class="CharacterStudio.App.PaletteSelectorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.PaletteSelectorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              AutomationProperties.Name="Palette selector">
-    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
         <!-- One palette swatch: the actual color, or a checker with a red diagonal for the transparent index. -->
         <DataTemplate x:Key="Swatch">
             <Grid Width="15" Height="15" ToolTip="{Binding ToolTip}" AutomationProperties.Name="{Binding}">
@@ -16,8 +16,8 @@
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
                 <Border x:Name="Ring" BorderThickness="1.5" BorderBrush="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="2"><ContentPresenter/></Border>
                 <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#96B3E7"/></Trigger>
-                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#224B90"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource AccentSoftBorderBrush}"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource AccentStrongBrush}"/></Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate></Setter.Value></Setter>
         </Style>
@@ -32,9 +32,9 @@
             </StackPanel>
         </ToggleButton>
         <Popup IsOpen="{Binding IsChecked, ElementName=PaletteToggle}" PlacementTarget="{Binding ElementName=PaletteToggle}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-            <Border Background="White" BorderBrush="#C9D7EA" BorderThickness="1" CornerRadius="4" Padding="8,6">
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource ChromeStrokeBrush}" BorderThickness="1" CornerRadius="4" Padding="8,6">
                 <StackPanel>
-                    <TextBlock Text="Character palette · index order · the crossed swatch is the transparent index" Foreground="#64758C" Margin="0,0,0,5"/>
+                    <TextBlock Text="Character palette · index order · the crossed swatch is the transparent index" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,5"/>
                     <ListBox x:Name="PaletteList" ItemsSource="{Binding PaletteEntries}" SelectedValuePath="Index" SelectedValue="{Binding ActivePaletteIndex}" ItemTemplate="{StaticResource Swatch}"
                              ItemContainerStyle="{StaticResource SwatchItem}" BorderThickness="0" Width="324" MaxHeight="340" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Palette"
                              SelectionChanged="PaletteChosen">

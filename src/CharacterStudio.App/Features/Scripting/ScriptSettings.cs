@@ -3,8 +3,8 @@ using System.Text.Json;
 
 namespace CharacterStudio.App;
 
-/// <summary>User preferences of the Script workspace: editor font size and tab width, panel sizes, the selected bottom panel, the last
-/// selected workspace, the recently used script files and the recently used packages of the Package workspace. Nothing about a run (values, events, breakpoints) is stored.</summary>
+/// <summary>User preferences of the Script and Package editors: editor font size and tab width, panel sizes, the selected bottom panel,
+/// the recently used script files and the recently used packages. Nothing about a run (values, events, breakpoints) is stored.</summary>
 public sealed record ScriptSettings
 {
     public const double DefaultFontSize = 13, MinFontSize = 8, MaxFontSize = 32;
@@ -12,16 +12,14 @@ public sealed record ScriptSettings
     public int TabWidth { get; init; } = 4;
     public double LeftPanelWidth { get; init; } = 270;
     public double StagePanelWidth { get; init; } = 380;
-    public double BottomPanelHeight { get; init; } = 210;
+    public double BottomPanelHeight { get; init; } = 160;
     public int BottomPanelTab { get; init; }
-    /// <summary>"Character", "Script" or "Package".</summary>
-    public string Workspace { get; init; } = "Character";
     public IReadOnlyList<string> RecentScripts { get; init; } = [];
     public IReadOnlyList<string> RecentPackages { get; init; } = [];
-    /// <summary>Package workspace panels: contents tree width, properties width, diagnostics height.</summary>
+    /// <summary>Package editor panels: contents tree width, properties width, diagnostics height.</summary>
     public double PackageTreeWidth { get; init; } = 240;
     public double PackagePropertiesWidth { get; init; } = 300;
-    public double PackageBottomHeight { get; init; } = 170;
+    public double PackageBottomHeight { get; init; } = 130;
 
     /// <summary>The same settings with values outside their ranges replaced by defaults.</summary>
     public ScriptSettings Normalized() => this with
@@ -30,14 +28,13 @@ public sealed record ScriptSettings
         TabWidth = TabWidth is >= 1 and <= 16 ? TabWidth : 4,
         LeftPanelWidth = Size(LeftPanelWidth, 140, 600, 270),
         StagePanelWidth = Size(StagePanelWidth, 200, 1200, 380),
-        BottomPanelHeight = Size(BottomPanelHeight, 90, 900, 210),
+        BottomPanelHeight = Size(BottomPanelHeight, 90, 900, 160),
         BottomPanelTab = Math.Max(0, BottomPanelTab),
-        Workspace = Workspace is "Script" or "Package" ? Workspace : "Character",
         RecentScripts = [.. (RecentScripts ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).Take(ScriptSettingsStore.RecentCapacity)],
         RecentPackages = [.. (RecentPackages ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).Take(ScriptSettingsStore.RecentCapacity)],
         PackageTreeWidth = Size(PackageTreeWidth, 150, 600, 240),
         PackagePropertiesWidth = Size(PackagePropertiesWidth, 200, 700, 300),
-        PackageBottomHeight = Size(PackageBottomHeight, 80, 900, 170),
+        PackageBottomHeight = Size(PackageBottomHeight, 80, 900, 130),
     };
 
     static double Size(double value, double min, double max, double fallback) => double.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;

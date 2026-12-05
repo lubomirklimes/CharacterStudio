@@ -53,9 +53,9 @@ public sealed class PlaybackDiagnosticsTests : IDisposable
     }
     public void Dispose() => Directory.Delete(root, true);
 
-    async Task<MainWindowViewModel> Open(Func<double> clock, int animation = 0)
+    async Task<CharacterEditorViewModel> Open(Func<double> clock, int animation = 0)
     {
-        var vm = new MainWindowViewModel(milliseconds: clock); await vm.OpenProjectAsync(root);
+        var vm = new CharacterEditorViewModel(milliseconds: clock); await vm.OpenProjectAsync(root);
         vm.SelectedAnimationIndex = animation; await vm.SelectionTask; return vm;
     }
 
@@ -147,7 +147,7 @@ public sealed class PlaybackDiagnosticsTests : IDisposable
         double time = 0; using var vm = await Open(() => time);
         Assert.Contains("Open Frame Editor", vm.EditMouthOverlaysHint);
         vm.Dispose();
-        using var empty = new MainWindowViewModel(milliseconds: () => time);
+        using var empty = new CharacterEditorViewModel(milliseconds: () => time);
         Assert.False(empty.CanEditMouthOverlaysFromPlayback); Assert.Equal("Open a character first.", empty.EditMouthOverlaysHint);
         Assert.False(empty.FindMouthFrameCommand.CanExecute(null)); Assert.False(empty.ExitCommand.CanExecute(null));
     }
@@ -160,20 +160,20 @@ public sealed class PlaybackDiagnosticsTests : IDisposable
             try
             {
                 SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
-                var window = new MainWindow { Width = 1280, Height = 850, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false };
+                var window = new CharacterEditorWindow { Width = 1280, Height = 850, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false };
                 window.Show();
-                var vm = (MainWindowViewModel)window.DataContext;
+                var vm = (CharacterEditorViewModel)window.DataContext;
                 Wait(vm.OpenProjectAsync(root)); vm.SelectedAnimationIndex = 0; Wait(vm.SelectionTask); Pump();
-                var tabs = (TabControl)window.FindName("DetailsTabs");
-                var playback = (PlaybackView)window.FindName("PlaybackPane");
-                var editor = (FrameEditorView)window.FindName("FrameEditorPane");
+                var tabs = (TabControl)window.Named("DetailsTabs");
+                var playback = (PlaybackView)window.Named("PlaybackPane");
+                var editor = (FrameEditorView)window.Named("FrameEditorPane");
                 var mouth = (Expander)editor.FindName("MouthOverlaysSection");
                 mouth.IsExpanded = false;
 
                 // Lip-sync → Mouth overlays on the frame the preview shows, expanded, with the shape picker focused.
                 vm.SelectedFrameIndex = 2; Pump();
                 Click((Button)playback.FindName("EditMouthOverlaysButton")); Pump();
-                Assert.Same(window.FindName("FrameEditorTab"), tabs.SelectedItem);
+                Assert.Same(window.Named("FrameEditorTab"), tabs.SelectedItem);
                 Assert.True(mouth.IsExpanded); Assert.Equal(2, vm.SelectedFrameIndex);
                 var shapePicker = (ComboBox)editor.FindName("MouthImagePicker");
                 Assert.Same(shapePicker, FocusManager.GetFocusedElement(FocusManager.GetFocusScope(shapePicker)));
@@ -185,21 +185,21 @@ public sealed class PlaybackDiagnosticsTests : IDisposable
                 tabs.SelectedIndex = 0; Pump();
                 var controls = (Expander)editor.FindName("FrameControlsExpander"); controls.IsExpanded = false;
                 Click((Button)playback.FindName("EditFrameControlsButton")); Pump();
-                Assert.Same(window.FindName("FrameEditorTab"), tabs.SelectedItem); Assert.True(controls.IsExpanded);
+                Assert.Same(window.Named("FrameEditorTab"), tabs.SelectedItem); Assert.True(controls.IsExpanded);
                 var exitPicker = (ComboBox)editor.FindName("ExitTargetPicker");
                 Assert.Same(exitPicker, FocusManager.GetFocusedElement(FocusManager.GetFocusScope(exitPicker)));
 
                 // After the animation → Properties › Animation return, focused.
                 tabs.SelectedIndex = 0; Pump();
                 Click((Button)playback.FindName("EditReturnButton")); Pump();
-                Assert.Same(window.FindName("PropertiesTab"), tabs.SelectedItem);
-                var properties = (PropertiesView)window.FindName("PropertiesPane");
+                Assert.Same(window.Named("PropertiesTab"), tabs.SelectedItem);
+                var properties = (PropertiesView)window.Named("PropertiesPane");
                 Assert.True(((Expander)properties.FindName("AnimationSection")).IsExpanded);
                 var returnPicker = (ComboBox)properties.FindName("ReturnModePicker");
                 Assert.Same(returnPicker, FocusManager.GetFocusedElement(FocusManager.GetFocusScope(returnPicker)));
 
                 // Timeline thumbnails carry their indicators without extra rows.
-                var timeline = (ListBox)window.FindName("SourceTimeline");
+                var timeline = (ListBox)window.Named("SourceTimeline");
                 Assert.Equal(104, timeline.Height);
                 window.Close(); Pump();
             }

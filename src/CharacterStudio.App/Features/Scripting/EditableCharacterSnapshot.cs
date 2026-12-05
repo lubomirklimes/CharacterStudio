@@ -6,7 +6,7 @@ using CharacterStudio.Core;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// A frozen runtime character source over the character opened in the Character workspace, taken when a script run starts. Edits made
+/// A frozen runtime character source over the character opened in the Character editor, taken when a script run starts. Edits made
 /// in the editor during the run apply to the next run; the authored project is never written and the Playback tab's agent is never used.
 /// </summary>
 /// <remarks>

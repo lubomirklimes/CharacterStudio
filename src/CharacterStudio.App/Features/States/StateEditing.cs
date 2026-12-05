@@ -13,7 +13,7 @@ public sealed record StateMappingRow(int Index, string Name, bool Plays, bool Mi
 // States tab. Selection is shared with Play state (the playback StateCatalog); editing reuses the existing project
 // state-mapping drafts and commands (StateNameText, StateAnimationsText, Apply/Add/Remove/Up/Down), so validation,
 // one-step Undo/Redo, Save and Compile behave exactly as before.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     StateMappingRow[] stateMappingRows = [];
     int selectedMappingIndex = -1;

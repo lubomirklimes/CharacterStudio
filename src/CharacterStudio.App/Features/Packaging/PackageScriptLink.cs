@@ -6,7 +6,7 @@ using CharacterStudio.Core.Packaging;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// The link of one script entry of the open package to its document in the Script workspace (<see cref="IScriptPackageLink"/>). It
+/// The link of one script entry of the open package to its document in the Script editor (<see cref="IScriptPackageLink"/>). It
 /// reads the package's current authoring state on every call, so renames and new characters or resources are seen at once; a run takes an
 /// immutable snapshot (<see cref="CreateRun"/>).
 /// </summary>
@@ -46,7 +46,7 @@ public sealed class PackageScriptLink(PackageWorkspaceViewModel workspace, Guid 
         if (document.IsReadOnly) { problem = document.ReadOnlyReason; return false; }
         var bytes = PackageScripts.EncodeText(text, PackageScripts.HasBom(script.Bytes.Span));
         if (bytes.AsSpan().SequenceEqual(script.Bytes.Span)) { problem = null; return true; }
-        workspace.Edit(c => c.With(script with { Bytes = bytes, Origin = PackageItemOrigin.Editor }), $"Script {script.Id} applied from the Script workspace");
+        workspace.Edit(c => c.With(script with { Bytes = bytes, Origin = PackageItemOrigin.Editor }), $"Script {script.Id} applied from the Script editor");
         problem = null;
         return true;
     }

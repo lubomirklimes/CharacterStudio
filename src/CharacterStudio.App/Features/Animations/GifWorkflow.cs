@@ -21,7 +21,7 @@ public sealed record GifImportPlan(IReadOnlyList<IndexedFrameImport> Frames, IRe
 
 // Animated GIF import/export. Decoding, palette mapping and encoding live in CharacterStudio.Core; the project change is one
 // ProjectDocument.ImportIndexedAnimation history entry, and export uses the same composited frames as the preview.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     public event Action? ExportGifRequested;
     /// <summary>Asks the window for a .gif destination, then calls <see cref="ExportGifAsync"/>; enabled like Export Sheet.</summary>

@@ -1,0 +1,17 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.EditorCardsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App" Focusable="False" IsTabStop="False">
+    <!-- DataContext: StartViewModel. One card per editor; a click (or Enter / Space) opens the editor immediately. -->
+    <UserControl.Resources><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Start/Views/StartStyles.xaml"/></UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Button x:Name="CharacterCard" Grid.Column="0" Style="{StaticResource EditorCard}" Content="Character" Tag="{StaticResource CharacterIllustration}"
+                AutomationProperties.HelpText="Create and edit animated characters in ACS format." ToolTip="Open the Character editor"
+                Command="{Binding OpenEditorCommand}" CommandParameter="{x:Static local:EditorKind.Character}"/>
+        <Button x:Name="ScriptCard" Grid.Column="2" Style="{StaticResource EditorCard}" Content="Script" Tag="{StaticResource ScriptIllustration}"
+                AutomationProperties.HelpText="Write, run and debug CharacterScript." ToolTip="Open the Script editor"
+                Command="{Binding OpenEditorCommand}" CommandParameter="{x:Static local:EditorKind.Script}"/>
+        <Button x:Name="PackageCard" Grid.Column="4" Style="{StaticResource EditorCard}" Content="Package" Tag="{StaticResource PackageIllustration}"
+                AutomationProperties.HelpText="Author, build and validate CharacterPacks." ToolTip="Open the Package editor"
+                Command="{Binding OpenEditorCommand}" CommandParameter="{x:Static local:EditorKind.Package}"/>
+    </Grid>
+</UserControl>

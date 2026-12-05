@@ -33,9 +33,9 @@ public sealed class ColorToolsWorkflowTests
     static RepairProject Project() => new(12, 8, [(Face, 0, 0), (FaceMoved, 0, 0), (Face, 0, 0)], null, (doc, history) =>
         doc.SetRegionPresets(history, [ProjectDocument.CreateRegionPreset("region-001", "Mouth", CanvasMask.FromRectangle(12, 8, new(2, 4, 10, 7)))], "Mouth region"));
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.EditMode = true; vm.EditTab = EditTab.Tools; return vm;
     }
 
@@ -84,7 +84,7 @@ public sealed class ColorToolsWorkflowTests
     [UiFact] public async Task TheStatusBarCarriesToolAndPixelContextWithoutOverwritingActivity()
     {
         using var p = Project(); using var vm = await Open(p);
-        vm.CanvasTool = CanvasTool.Brush; vm.BrushSize = 9; Assert.Contains("Brush · 9 px round", vm.ToolStatusText); Assert.Contains("2×", vm.ToolStatusText);
+        vm.CanvasTool = CanvasTool.Brush; vm.BrushSize = 9; Assert.Contains("Brush · 9 px round", vm.ToolStatusText); Assert.Contains("200 %", vm.ToolStatusText);
         vm.CanvasTool = CanvasTool.Pencil; vm.ActivePaletteIndex = 6; vm.SelectRectangle(2, 4, 8, 3);
         Assert.Contains("Pencil", vm.ToolStatusText); Assert.Contains("6 · #FFFFFF", vm.ToolStatusText); Assert.Contains("sel 8×3", vm.ToolStatusText);
         string activity = vm.ActivityText;
@@ -98,16 +98,16 @@ public sealed class ColorToolsWorkflowTests
     [UiFact] public async Task NoInstructionalTooltipOrStatusChipCoversTheArtwork()
     {
         using var p = Project();
-        var window = new MainWindow { Width = 1400, Height = 900, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        var window = new CharacterEditorWindow { Width = 1400, Height = 900, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
         window.Show();
         try
         {
-            var vm = (MainWindowViewModel)window.DataContext; await vm.OpenPathAsync(Path.Combine(p.Directory, ProjectStore.ManifestName)); await vm.SelectionTask;
-            var surface = (FrameworkElement)window.FindName("CharacterSurface"); var viewport = (FrameworkElement)window.FindName("PreviewViewport");
+            var vm = (CharacterEditorViewModel)window.DataContext; await vm.OpenPathAsync(Path.Combine(p.Directory, ProjectStore.ManifestName)); await vm.SelectionTask;
+            var surface = (FrameworkElement)window.Named("CharacterSurface"); var viewport = (FrameworkElement)window.Named("PreviewViewport");
             void Check(string state)
             {
                 window.UpdateLayout();
-                Assert.Null(((FrameworkElement)window.FindName("LayerCanvas")).ToolTip); Assert.Null(((FrameworkElement)window.FindName("CompareCanvas")).ToolTip);
+                Assert.Null(((FrameworkElement)window.Named("LayerCanvas")).ToolTip); Assert.Null(((FrameworkElement)window.Named("CompareCanvas")).ToolTip);
                 foreach (var e in Descendants(viewport).OfType<FrameworkElement>()) Assert.True(e.ToolTip == null, $"{state}: {e.GetType().Name} '{e.Name}' over the artwork has a tooltip: {e.ToolTip}");
                 Assert.DoesNotContain(Descendants(viewport).OfType<TextBlock>(), t => t.IsVisible && !string.IsNullOrWhiteSpace(t.Text));
             }
@@ -115,11 +115,11 @@ public sealed class ColorToolsWorkflowTests
             vm.EditMode = true; foreach (var tab in new[] { EditTab.Tools, EditTab.Compare, EditTab.Transform, EditTab.Repair }) { vm.EditTab = tab; vm.CompareView = CompareView.PixelDifference; Check(tab.ToString()); }
             // The comparison result lives in the status bar, not on the canvas.
             vm.EditTab = EditTab.Compare; vm.SelectedFrameIndex = 1; window.UpdateLayout();
-            var chip = (FrameworkElement)window.FindName("CanvasStatus"); Assert.True(chip.IsVisible); Assert.Contains(Ancestors(chip), a => a is StatusBar);
+            var chip = (FrameworkElement)window.Named("CanvasStatus"); Assert.True(chip.IsVisible); Assert.Contains(Ancestors(chip), a => a is StatusBar);
             Assert.DoesNotContain(Ancestors(chip), a => ReferenceEquals(a, viewport));
-            Assert.Contains("differ", ((TextBlock)window.FindName("CanvasStatusText")).Text);
+            Assert.Contains("differ", ((TextBlock)window.Named("CanvasStatusText")).Text);
         }
-        finally { ((MainWindowViewModel)window.DataContext).UnsavedChangesPrompt = () => Task.FromResult(UnsavedChoice.Discard); window.Close(); }
+        finally { ((CharacterEditorViewModel)window.DataContext).UnsavedChangesPrompt = () => Task.FromResult(UnsavedChoice.Discard); window.Close(); }
     }
 
     static IEnumerable<DependencyObject> Descendants(DependencyObject root)

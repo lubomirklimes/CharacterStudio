@@ -28,7 +28,7 @@ public sealed class PropertiesViewModel : INotifyPropertyChanged, IDisposable
     public string CharacterName => C?.Names.FirstOrDefault()?.Name ?? "";
     public string ModeChip => C == null ? "" : session.IsProject ? "Editable project" : "Original ACS · read-only";
     public string Description => C?.Names.FirstOrDefault() is { } n && n.Description.Length > 0 ? n.Description : "—";
-    public string VersionText => C == null ? "" : session is MainWindowViewModel { SourceFormatText.Length: > 0 } m ? $"{C.Major}.{C.Minor} · {m.SourceFormatText}" : $"{C.Major}.{C.Minor}";
+    public string VersionText => C == null ? "" : session is CharacterEditorViewModel { SourceFormatText.Length: > 0 } m ? $"{C.Major}.{C.Minor} · {m.SourceFormatText}" : $"{C.Major}.{C.Minor}";
     public string IdText => C == null ? "" : C.Id.ToString("B").ToUpperInvariant();
     public string LanguagesText => C == null ? "" : C.Names.Length switch { 0 => "None", 1 => "1 language", int n => $"{n} languages" };
     public string CanvasText => C == null ? "" : $"{C.Width} × {C.Height} px";
@@ -69,7 +69,7 @@ public sealed class PropertiesViewModel : INotifyPropertyChanged, IDisposable
         }
     }
     public string FormatWarnings => C is not { } c ? "" : c.Warnings.Length == 0 ? "No structural warnings." : string.Join("\n", c.Warnings);
-    public string DiagnosticsHeader => session is MainWindowViewModel { IsProject: true, DiagnosticsSummary.Length: > 0 } m ? $"Checks · {m.DiagnosticsSummary}"
+    public string DiagnosticsHeader => session is CharacterEditorViewModel { IsProject: true, DiagnosticsSummary.Length: > 0 } m ? $"Checks · {m.DiagnosticsSummary}"
         : C is { } c && c.Warnings.Length > 0 ? $"Diagnostics ({c.Warnings.Length} {(c.Warnings.Length == 1 ? "warning" : "warnings")})" : "Diagnostics";
     public string PreviewFeatures => session.Features;
 
@@ -82,7 +82,7 @@ public sealed class PropertiesViewModel : INotifyPropertyChanged, IDisposable
             case nameof(IDocumentInspectionSession.IsProject):
                 Raise(nameof(IsProject)); Raise(nameof(ModeChip)); break;
             case nameof(IDocumentInspectionSession.SourceModeText): Raise(nameof(SourceModeText)); break;
-            case nameof(MainWindowViewModel.DiagnosticsSummary): Raise(nameof(DiagnosticsHeader)); break;
+            case nameof(CharacterEditorViewModel.DiagnosticsSummary): Raise(nameof(DiagnosticsHeader)); break;
             case nameof(IDocumentInspectionSession.DocumentPath): Raise(nameof(DocumentPath)); break;
             case nameof(IDocumentInspectionSession.Features): Raise(nameof(PreviewFeatures)); break;
             case nameof(IDocumentInspectionSession.SelectedAnimationIndex) or "StateNames":

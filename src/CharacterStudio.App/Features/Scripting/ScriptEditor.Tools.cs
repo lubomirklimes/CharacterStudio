@@ -323,8 +323,8 @@ internal sealed class ReplaceBar : Border
     {
         this.editor = editor;
         Visibility = Visibility.Collapsed;
-        Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF5, 0xF9));
-        BorderBrush = new SolidColorBrush(Color.FromRgb(0xD5, 0xDD, 0xE8));
+        SetResourceReference(BackgroundProperty, "ToolbarSurfaceBrush");     // application theme (Brand.xaml) when hosted in a window
+        SetResourceReference(BorderBrushProperty, "PanelBorderBrush");
         BorderThickness = new Thickness(0, 0, 0, 1);
         Padding = new Thickness(6, 4, 6, 4);
         TextElement.SetFontFamily(this, new FontFamily("Segoe UI"));

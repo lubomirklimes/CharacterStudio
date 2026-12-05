@@ -24,9 +24,9 @@ public sealed record MouthTargetRow(MouthOverlayTargetReview Review,bool SourceF
 /// Frames whose pose (layers/offsets) differs or whose overlays would be overwritten require an explicit confirmation.</summary>
 public partial class MouthOverlayApplyWindow:Window
 {
-    readonly MainWindowViewModel model;readonly MouthOverlayClipboard set;bool ready,busy;
+    readonly CharacterEditorViewModel model;readonly MouthOverlayClipboard set;bool ready,busy;
     MouthTargetRow[] rows=[];
-    public MouthOverlayApplyWindow(MainWindowViewModel model,MouthOverlayClipboard set,MouthTargetScope scope=MouthTargetScope.NextFrame)
+    public MouthOverlayApplyWindow(CharacterEditorViewModel model,MouthOverlayClipboard set,MouthTargetScope scope=MouthTargetScope.NextFrame)
     {
         this.model=model;this.set=set;InitializeComponent();
         SourceText.Text=$"Set: {set.Label} — {string.Join(", ",set.Entries.Select(e=>$"{e.Shape} = {e.ImageId} at ({e.X}, {e.Y}){(e.Replace?", replace body":"")}"))}. Images are shared by reference; nothing is duplicated. One Undo step.";

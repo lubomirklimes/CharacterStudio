@@ -25,7 +25,7 @@ public sealed class EditorBranchDraft : INotifyPropertyChanged
     void Notify(string name){PropertyChanged?.Invoke(this,new(name));changed();}
 }
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     EditorSoundChoice? frameSound;
     int controlExit=-2,returnMode=2,controlStateIndex=-1;

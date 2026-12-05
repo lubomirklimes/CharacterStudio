@@ -5,7 +5,7 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     public event Action? CompileRequested;
     public RelayCommand CompileCommand { get;private set; }=null!;

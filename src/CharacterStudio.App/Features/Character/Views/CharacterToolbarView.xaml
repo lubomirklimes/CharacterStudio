@@ -1,0 +1,50 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.CharacterToolbarView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App">
+    <!-- DataContext: CharacterEditorViewModel. The document toolbar of the Character editor: one row down to 820 px; secondary commands
+         carry short labels, their tooltips name the full command. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Button" BasedOn="{StaticResource ActionButton}"><Setter Property="Padding" Value="6,7"/><Setter Property="Margin" Value="1,0"/></Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border x:Name="FileToolBar" Style="{StaticResource WindowToolbar}" AutomationProperties.Name="Document commands">
+        <DockPanel>
+            <Button x:Name="StartWindowButton" DockPanel.Dock="Left" Tag="{StaticResource HomeIcon}" Command="local:AppCommands.ShowStart" AutomationProperties.Name="Start window"
+                    ToolTip="Show the Start window (editors stay open)"/>
+            <!-- Start window, Open, Settings and About: the menu every editor shares. -->
+            <local:AppMenuButton x:Name="AppMenu" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+            <!-- Global sound: PCM effects for both timeline preview and Agent playback. -->
+            <CheckBox x:Name="SoundToggle" DockPanel.Dock="Right" Style="{StaticResource PreviewToggle}" Tag="{StaticResource SoundIcon}" IsChecked="{Binding SoundEnabled}"
+                      VerticalAlignment="Center" AutomationProperties.Name="Sound">
+                <CheckBox.ToolTip><ToolTip><StackPanel MaxWidth="340">
+                    <TextBlock Text="Sound: play PCM and ADPCM sound effects during timeline preview and Agent playback." TextWrapping="Wrap" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding AudioStatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                </StackPanel></ToolTip></CheckBox.ToolTip>
+            </CheckBox>
+            <WrapPanel x:Name="CharacterCommands" Orientation="Horizontal" KeyboardNavigation.TabNavigation="Continue">
+                <Button x:Name="OpenButton" Tag="{StaticResource OpenIcon}" Content="_Open ▾" Command="local:CharacterEditorCommands.ShowOpenMenu" AutomationProperties.Name="Open"
+                        ToolTip="Open a file or a recently used character or project (Ctrl+O opens the file dialog)"/>
+                <Button x:Name="DecompileButton" Tag="{StaticResource DecompileIcon}" Content="_Decompile" Command="{Binding DecompileCommand}" AutomationProperties.Name="Decompile ACS"
+                        ToolTip="Decompile ACS — create an editable project in a NEW folder"/>
+                <Separator Style="{StaticResource StripSeparator}"/>
+                <Button x:Name="SaveButton" Tag="{StaticResource SaveIcon}" Content="_Save" Command="{Binding SaveProjectCommand}" AutomationProperties.Name="Save Project"
+                        ToolTip="Save applied edits to this project (Ctrl+S). Apply or revert drafts first."/>
+                <Button x:Name="SaveAsButton" Tag="{StaticResource SaveIcon}" Content="Save _As…" Command="{Binding SaveAsCommand}" AutomationProperties.Name="Save Project As"
+                        ToolTip="Save Project As — create a separate project folder (Ctrl+Shift+S). Apply or revert drafts first."/>
+                <Button x:Name="CompileButton" Tag="{StaticResource CompileIcon}" Content="_Compile" Command="{Binding CompileCommand}" AutomationProperties.Name="Compile ACS"
+                        ToolTip="Compile ACS — includes applied unsaved edits; requires a project, valid duration and no file operation"/>
+                <Separator Style="{StaticResource StripSeparator}"/>
+                <Button x:Name="ExportButton" Tag="{StaticResource ExportIcon}" Content="Sh_eet" Command="{Binding ExportCommand}" AutomationProperties.Name="Export Sprite Sheet"
+                        ToolTip="Export Sprite Sheet — selected animation to PNG; requires a prepared nonempty preview"/>
+                <Button x:Name="ExportGifButton" Tag="{StaticResource GifExportIcon}" Content="_GIF" Command="{Binding ExportGifCommand}" AutomationProperties.Name="Export GIF"
+                        ToolTip="Export GIF — selected animation as an animated GIF with composited frames, palette, transparency and timing"/>
+                <Separator Style="{StaticResource StripSeparator}"/>
+                <Button x:Name="UndoButton" Tag="{StaticResource UndoIcon}" Command="{Binding UndoCommand}" AutomationProperties.Name="Undo"
+                        ToolTip="Undo — applied project edit (Ctrl+Z outside text fields)"/>
+                <Button x:Name="RedoButton" Tag="{StaticResource RedoIcon}" Command="{Binding RedoCommand}" AutomationProperties.Name="Redo"
+                        ToolTip="Redo — applied project edit (Ctrl+Y outside text fields)"/>
+            </WrapPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -61,7 +61,7 @@ public sealed class ComparisonWorkspaceTests
 
     [UiFact] public async Task CompareTabShowsDifferencesAndPreviewLeavesTheWorkspaceCleanly()
     {
-        using var p = Project(); using var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        using var p = Project(); using var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         Assert.True(vm.CanCompare); Assert.True(vm.IsPreviewMode); Assert.False(vm.EditMode);
         // Preview | Edit. Compare is a tab of the Edit workspace; CompareMode opens it.
         vm.CompareMode = true; Assert.False(vm.IsPreviewMode); Assert.True(vm.EditMode); Assert.Equal(EditTab.Compare, vm.EditTab); Assert.NotNull(vm.CompareImage);
@@ -79,7 +79,7 @@ public sealed class ComparisonWorkspaceTests
 
     [UiFact] public async Task LockedReferenceStaysWhileNavigatingAndAcrossAnimations()
     {
-        using var p = Project(); using var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        using var p = Project(); using var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.CompareMode = true; vm.SelectedFrameIndex = 1; vm.ReferenceChoice = ReferenceChoice.Previous;
         vm.ReferenceLocked = true; Assert.Equal(ReferenceChoice.Frame, vm.ReferenceChoice); Assert.Equal((0, 0), vm.ResolveReference());
         vm.NextCompareFrameCommand.Execute(null); Assert.Equal(2, vm.SelectedFrameIndex); Assert.Equal((0, 0), vm.ResolveReference());
@@ -98,7 +98,7 @@ public sealed class ComparisonWorkspaceTests
 
     [UiFact] public async Task DeletedReferenceIsClearedExplicitlyAndMovedReferenceIsFollowed()
     {
-        using var p = Project(); using var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        using var p = Project(); using var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.CompareMode = true; vm.SetReferenceFrame(0, 2); vm.SelectedFrameIndex = 2;
         // Move frame 3 earlier: the reference follows its frame object.
         vm.MoveFrameEarlierCommand.Execute(null); await vm.EditorTask; Assert.Equal((0, 1), vm.ResolveReference());
@@ -109,7 +109,7 @@ public sealed class ComparisonWorkspaceTests
 
     [UiFact] public async Task ProjectSwitchClearsReferenceSelectionAndBlink()
     {
-        using var p = Project(); using var q = Project(); using var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        using var p = Project(); using var q = Project(); using var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.CompareMode = true; vm.SetReferenceFrame(0, 0); vm.SelectRectangle(1, 1, 3, 2); vm.CompareView = CompareView.Blink;
         Assert.True(vm.IsBlinking); Assert.True(vm.HasSelection);
         vm.CompareView = CompareView.OnionSkin; Assert.False(vm.IsBlinking);
@@ -122,7 +122,7 @@ public sealed class ComparisonWorkspaceTests
 
     [UiFact] public async Task ScopesCompareTheSelectionOrSelectedLayerOnly()
     {
-        using var p = Project(); using var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        using var p = Project(); using var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.CompareMode = true; vm.SelectedFrameIndex = 1; vm.CompareView = CompareView.PixelDifference;
         vm.SelectRectangle(0, 0, 3, 6); vm.CompareScope = CompareScope.Selection;
         Assert.True(vm.LastComparison!.Identical); Assert.Equal(18, vm.LastComparison.Considered);
@@ -133,7 +133,7 @@ public sealed class ComparisonWorkspaceTests
 
     [UiFact] public async Task ExternalPngReferenceIsReadOnlyAndUsesPaletteIndicesWhenTheyMatch()
     {
-        using var p = Project(); using var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        using var p = Project(); using var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         var before = Directory.GetFiles(p.Directory, "*", SearchOption.AllDirectories).ToDictionary(f => f, File.ReadAllBytes);
         // An RGBA PNG of frame 1 exactly at canvas size.
         var canvas = vm.FrameCanvasOf(0, 0)!.Raster.ToBitmap(); string png = Path.Combine(p.Root, "master.png");

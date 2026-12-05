@@ -16,9 +16,9 @@ public sealed class RegionRepairWorkflowTests
     static RepairProject Project(Action<ProjectDocument, ProjectEditHistory>? customize = null) =>
         new(12, 8, [(Good, 2, 2), (Neck, 2, 2), (Spur, 2, 2), (Good, 2, 2)], null, customize);
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.CompareMode = true; vm.SetReferenceFrame(0, 0); return vm;
     }
 

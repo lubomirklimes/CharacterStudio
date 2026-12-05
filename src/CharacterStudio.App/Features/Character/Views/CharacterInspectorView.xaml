@@ -1,0 +1,18 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.CharacterInspectorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App">
+    <!-- DataContext: CharacterEditorViewModel. The right-hand inspector: Playback first (selected for every newly opened document), then
+         frame editing, states, diagnostics results and the character/animation properties. Compact tab padding keeps the five
+         tabs in one row from the default inspector width. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <TabControl x:Name="DetailsTabs" BorderBrush="{StaticResource PanelBorderBrush}" Background="{StaticResource SurfaceBrush}" Padding="0" AutomationProperties.Name="Inspector">
+        <TabItem x:Name="PlaybackTab" Padding="4,8" Header="Playback"><local:PlaybackView x:Name="PlaybackPane"/></TabItem>
+        <TabItem x:Name="FrameEditorTab" Padding="4,8" Header="Frame Editor"><local:FrameEditorView x:Name="FrameEditorPane"/></TabItem>
+        <TabItem x:Name="StatesTab" Padding="4,8" Header="States"><local:StatesView x:Name="StatesPane"/></TabItem>
+        <TabItem x:Name="DiagnosticsResultsTab" Padding="4,8" Header="Findings" ToolTip="Findings of the Diagnostics analysis (run it from the Diagnostics tab of the Edit workspace)"><local:DiagnosticsPanelView x:Name="DiagnosticsPane"/></TabItem>
+        <TabItem x:Name="PropertiesTab" Padding="4,8" Header="Properties"><local:PropertiesView x:Name="PropertiesPane" DataContext="{Binding Properties}"/></TabItem>
+    </TabControl>
+</UserControl>

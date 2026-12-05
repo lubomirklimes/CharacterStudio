@@ -1,8 +1,8 @@
-<UserControl x:Class="CharacterStudio.App.DiagnosticsPanelView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.DiagnosticsPanelView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:CharacterStudio.App" AutomationProperties.Name="Diagnostic findings">
-    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
-        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Margin" Value="0,0,4,0"/><Setter Property="Padding" Value="4,2"/></Style>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Margin" Value="0,0,4,0"/><Setter Property="Padding" Value="4,3"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
         <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
         <Style x:Key="Command" TargetType="Button" BasedOn="{StaticResource CompactAction}"><Setter Property="Margin" Value="0,0,3,3"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/></Style>
     </ResourceDictionary></UserControl.Resources>
@@ -11,29 +11,29 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock x:Name="FindingCounts" Text="{Binding DiagnosticCountsText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4" AutomationProperties.Name="Finding counts"/>
             <WrapPanel Margin="0,0,0,3" AutomationProperties.Name="Severity filter">
-                <CheckBox x:Name="ShowErrorsToggle" Content="Errors" IsChecked="{Binding ShowErrors}" Foreground="#A33A28"/>
-                <CheckBox Content="Warnings" IsChecked="{Binding ShowWarnings}" Foreground="#9A6A00"/>
-                <CheckBox Content="Suggestions" IsChecked="{Binding ShowSuggestions}" Foreground="#3A5F8F"/>
-                <CheckBox x:Name="ShowInfoToggle" Content="Info" IsChecked="{Binding ShowInfo}" Foreground="#5B6A7E"/>
+                <CheckBox x:Name="ShowErrorsToggle" Content="Errors" IsChecked="{Binding ShowErrors}" Foreground="{StaticResource ErrorBrush}"/>
+                <CheckBox Content="Warnings" IsChecked="{Binding ShowWarnings}" Foreground="{StaticResource WarningStrongBrush}"/>
+                <CheckBox Content="Suggestions" IsChecked="{Binding ShowSuggestions}" Foreground="{StaticResource AccentStrongBrush}"/>
+                <CheckBox x:Name="ShowInfoToggle" Content="Info" IsChecked="{Binding ShowInfo}" Foreground="{StaticResource TextSecondaryBrush}"/>
             </WrapPanel>
             <Grid Margin="0,0,0,3">
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <ComboBox x:Name="CategoryFilterPicker" ItemsSource="{Binding DiagnosticCategoryChoices}" SelectedValuePath="Value" SelectedValue="{Binding DiagnosticCategoryFilter}" AutomationProperties.Name="Category filter"/>
                 <ComboBox x:Name="RuleFilterPicker" Grid.Column="1" ItemsSource="{Binding DiagnosticRuleChoices}" SelectedValuePath="Value" SelectedValue="{Binding DiagnosticRuleFilter}" AutomationProperties.Name="Rule filter"/>
-                <ComboBox x:Name="AnimationFilterPicker" Grid.Column="2" ItemsSource="{Binding DiagnosticAnimationChoices}" SelectedValuePath="Value" SelectedValue="{Binding DiagnosticAnimationFilter}" AutomationProperties.Name="Animation filter"/>
+                <ComboBox x:Name="AnimationFilterPicker" Grid.Column="2" Grid.ColumnSpan="2" Margin="0" ItemsSource="{Binding DiagnosticAnimationChoices}" SelectedValuePath="Value" SelectedValue="{Binding DiagnosticAnimationFilter}" AutomationProperties.Name="Animation filter"/>
                 <ComboBox x:Name="RegionFilterPicker" Grid.Row="1" Margin="0,3,4,0" ItemsSource="{Binding DiagnosticRegionChoices}" SelectedValuePath="Value" SelectedValue="{Binding DiagnosticRegionFilter}" AutomationProperties.Name="Region filter"/>
                 <ComboBox x:Name="ConfidenceFilterPicker" Grid.Row="1" Grid.Column="1" Margin="0,3,4,0" ItemsSource="{Binding ConfidenceOptions}" SelectedValuePath="Value" SelectedValue="{Binding MinimumConfidence}" AutomationProperties.Name="Confidence filter"
                           ToolTip="Hide heuristic findings below this confidence (confidence levels are descriptive, not probabilities)"/>
-                <DockPanel Grid.Row="1" Grid.Column="2" Margin="0,3,0,0">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource CompactAction}" Tag="{StaticResource NextDifferenceIcon}" Command="{Binding NextDiagnosticCommand}" AutomationProperties.Name="Next finding (panel)" ToolTip="Next finding"/>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource CompactAction}" Tag="{StaticResource PreviousDifferenceIcon}" Command="{Binding PreviousDiagnosticCommand}" AutomationProperties.Name="Previous finding (panel)" ToolTip="Previous finding"/>
-                    <ComboBox x:Name="GroupPicker" ItemsSource="{Binding DiagnosticGroupOptions}" SelectedItem="{Binding DiagnosticGroupBy}" AutomationProperties.Name="Group findings" ToolTip="Group findings by rule, animation, frame or severity"/>
-                </DockPanel>
+                <ComboBox x:Name="GroupPicker" Grid.Row="1" Grid.Column="2" Margin="0,3,4,0" ItemsSource="{Binding DiagnosticGroupOptions}" SelectedItem="{Binding DiagnosticGroupBy}" AutomationProperties.Name="Group findings" ToolTip="Group findings by rule, animation, frame or severity"/>
+                <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Margin="0,3,0,0" VerticalAlignment="Center">
+                    <Button Style="{StaticResource CompactAction}" Tag="{StaticResource PreviousDifferenceIcon}" Command="{Binding PreviousDiagnosticCommand}" AutomationProperties.Name="Previous finding (panel)" ToolTip="Previous finding"/>
+                    <Button Style="{StaticResource CompactAction}" Tag="{StaticResource NextDifferenceIcon}" Command="{Binding NextDiagnosticCommand}" AutomationProperties.Name="Next finding (panel)" ToolTip="Next finding"/>
+                </StackPanel>
             </Grid>
         </StackPanel>
         <!-- Details and commands of the selected finding -->
-        <Border DockPanel.Dock="Bottom" BorderBrush="#D5E1F0" BorderThickness="0,1,0,0" Padding="0,5,0,0" Margin="0,5,0,0">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource SectionRuleBrush}" BorderThickness="0,1,0,0" Padding="0,5,0,0" Margin="0,5,0,0">
             <StackPanel>
                 <TextBox x:Name="FindingDetails" Text="{Binding SelectedDiagnosticDetails, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="170" VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"
                          AutomationProperties.Name="Finding details"/>
@@ -61,27 +61,27 @@
             </StackPanel>
         </Border>
         <ListBox x:Name="FindingList" SelectionMode="Extended" SelectedItem="{Binding SelectedDiagnostic}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="Findings" BorderBrush="#D5DDE8">
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="Findings" BorderBrush="{StaticResource PanelBorderBrush}">
             <ListBox.GroupStyle>
                 <GroupStyle><GroupStyle.HeaderTemplate><DataTemplate>
-                    <TextBlock Margin="2,6,0,2" FontWeight="SemiBold" Foreground="#224B90"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · " Foreground="#64758C"/><Run Text="{Binding ItemCount, Mode=OneWay}" Foreground="#64758C"/></TextBlock>
+                    <TextBlock Margin="2,6,0,2" FontWeight="SemiBold" Foreground="{StaticResource AccentStrongBrush}"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · " Foreground="{StaticResource TextMutedBrush}"/><Run Text="{Binding ItemCount, Mode=OneWay}" Foreground="{StaticResource TextMutedBrush}"/></TextBlock>
                 </DataTemplate></GroupStyle.HeaderTemplate></GroupStyle>
             </ListBox.GroupStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <DockPanel ToolTip="{Binding ToolTip}" Margin="0,1">
-                        <Border x:Name="SeverityBar" DockPanel.Dock="Left" Width="4" Margin="0,1,6,1" CornerRadius="2" Background="#5B6A7E"/>
+                        <Border x:Name="SeverityBar" DockPanel.Dock="Left" Width="4" Margin="0,1,6,1" CornerRadius="2" Background="{StaticResource TextSecondaryBrush}"/>
                         <StackPanel x:Name="Lines">
-                            <TextBlock Text="{Binding Line1}" FontSize="11" Foreground="#5B6A7E" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Line1}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding Line2}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Line3}" Foreground="#30445D" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Line3}" Foreground="{StaticResource TextStrongBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </DockPanel>
                     <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Severity}" Value="Error"><Setter TargetName="SeverityBar" Property="Background" Value="#A33A28"/></DataTrigger>
-                        <DataTrigger Binding="{Binding Severity}" Value="Warning"><Setter TargetName="SeverityBar" Property="Background" Value="#D08A00"/></DataTrigger>
-                        <DataTrigger Binding="{Binding Severity}" Value="Suggestion"><Setter TargetName="SeverityBar" Property="Background" Value="#3A7BD5"/></DataTrigger>
-                        <DataTrigger Binding="{Binding IsStale}" Value="True"><Setter TargetName="Lines" Property="Opacity" Value="0.5"/><Setter TargetName="SeverityBar" Property="Background" Value="#B7C2D0"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Severity}" Value="Error"><Setter TargetName="SeverityBar" Property="Background" Value="{StaticResource ErrorBrush}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Severity}" Value="Warning"><Setter TargetName="SeverityBar" Property="Background" Value="{StaticResource WarningMarkBrush}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Severity}" Value="Suggestion"><Setter TargetName="SeverityBar" Property="Background" Value="{StaticResource InfoBrush}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding IsStale}" Value="True"><Setter TargetName="Lines" Property="Opacity" Value="0.5"/><Setter TargetName="SeverityBar" Property="Background" Value="{StaticResource ReviewSkippedBrush}"/></DataTrigger>
                     </DataTemplate.Triggers>
                 </DataTemplate>
             </ListBox.ItemTemplate>

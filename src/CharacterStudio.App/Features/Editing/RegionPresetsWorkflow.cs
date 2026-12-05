@@ -17,7 +17,7 @@ public sealed record RegionPresetItem(string Id, string Name, string? Descriptio
 /// stored in the project (editor-only) through history: create, update, rename, duplicate and delete are each one Undo step and are saved
 /// with the project. A preset of another canvas size is listed but never applied.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     RegionPresetItem[] regionPresetItems = [];
     string? activeRegionPreset;

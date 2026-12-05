@@ -1,0 +1,29 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.PackageScriptPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="Script entry">
+    <!-- DataContext: PackageWorkspaceViewModel; Editor is the PackageScriptEditor of the selected script entry. -->
+    <UserControl.Resources>
+        <ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Packaging/Views/PackageStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,8">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="880"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <DockPanel>
+                    <Button x:Name="OpenScriptButton" DockPanel.Dock="Right" Style="{StaticResource CompactAction}" Tag="{StaticResource ExternalLinkIcon}" Content="Open in Script editor"
+                            Command="{Binding OpenScriptCommand}" AutomationProperties.Name="Open script in Script editor"
+                            ToolTip="Edit, run and debug the script in the Script editor (Enter in the contents tree). Save there (Ctrl+S) applies the text to this package; save the package to keep it. Runs use a snapshot of the package taken when the run starts."/>
+                    <TextBlock Style="{StaticResource PanelTitle}" VerticalAlignment="Center" DataContext="{Binding Editor}">
+                        <Run Text="{Binding Id, Mode=OneWay}"/><Run Text=" — CharacterScript" Foreground="{StaticResource TextSecondaryBrush}"/></TextBlock>
+                </DockPanel>
+                <StackPanel DataContext="{Binding Editor}">
+                    <TextBlock Style="{StaticResource Label}" Text="Public Sub entries (CharacterScript SDK)"/>
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding DeclaredEntries}"/>
+                    <TextBlock Style="{StaticResource Label}" Text="Host requirements"/>
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding DeclaredHostRequirements}"/>
+                    <TextBlock Style="{StaticResource Label}" Text="Package references"/>
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding References}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

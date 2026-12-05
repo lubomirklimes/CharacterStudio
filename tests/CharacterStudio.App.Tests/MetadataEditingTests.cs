@@ -14,9 +14,9 @@ public sealed class MetadataEditingTests : IDisposable
     public MetadataEditingTests() => Directory.CreateDirectory(root);
     public void Dispose() { try { Directory.Delete(root, true); } catch (IOException) { } }
 
-    async Task<MainWindowViewModel> NewProjectAsync()
+    async Task<CharacterEditorViewModel> NewProjectAsync()
     {
-        var vm = new MainWindowViewModel();
+        var vm = new CharacterEditorViewModel();
         Assert.True(await vm.CreateCharacterAsync(new("Speaker", "Metadata UI fixture.", 32, 24, PaletteBuilder.Standard(), 0, "RestPose"), Path.Combine(root, "Speaker")));
         return vm;
     }
@@ -72,7 +72,7 @@ public sealed class MetadataEditingTests : IDisposable
         Assert.False(vm.CommitBalloon()); // nothing pending
 
         Assert.True(await vm.SaveAsync()); Assert.False(vm.IsDirty);
-        using var reopened = new MainWindowViewModel(); await reopened.OpenProjectAsync(Path.Combine(root, "Speaker"));
+        using var reopened = new CharacterEditorViewModel(); await reopened.OpenProjectAsync(Path.Combine(root, "Speaker"));
         Assert.True(reopened.StyleBalloon, reopened.FileStatus + " / " + reopened.StyleText + " / " + reopened.IsProject); Assert.Equal(b, reopened.MetadataView!.Balloon.Value); Assert.Equal("#C0FFC0", reopened.BalloonBackDraft);
     }
 
@@ -82,7 +82,7 @@ public sealed class MetadataEditingTests : IDisposable
         vm.StyleTts = true; vm.StyleBalloon = true; vm.StyleSizeToText = true;
         Assert.True(await vm.SaveAsync()); string acs = Path.Combine(root, "speaker.acs"); AcsCompiler.Compile(ProjectDocument.Open(Path.Combine(root, "Speaker")), acs);
 
-        using var reader = new MainWindowViewModel(); await reader.OpenAsync(acs);
+        using var reader = new CharacterEditorViewModel(); await reader.OpenAsync(acs);
         Assert.False(reader.IsProject); Assert.False(reader.CanEditMetadata); Assert.False(reader.CanEditTts); Assert.False(reader.CanEditBalloon);
         Assert.Equal("0x00010220", reader.StyleText); Assert.True(reader.StyleTts); Assert.True(reader.StyleBalloon); Assert.True(reader.StyleSizeToText);
         Assert.Equal("{CA141FD0-AC7F-11D1-97A3-0060082730FF}", reader.TtsEngineDraft); Assert.Equal("MS Sans Serif", reader.BalloonFontDraft);
@@ -99,7 +99,7 @@ public sealed class MetadataEditingTests : IDisposable
         // A legacy project (Style 0, created before the authoring defaults): opening it migrates nothing.
         var project = ProjectDocument.Open(Path.Combine(root, "Speaker")); project.Model.Metadata.Style = 0x80010000; // unknown + size-to-text bits, no pair bits
         string legacy = Path.Combine(root, "Legacy"); project.Save(legacy);
-        using var b = new MainWindowViewModel(); await b.OpenProjectAsync(legacy);
+        using var b = new CharacterEditorViewModel(); await b.OpenProjectAsync(legacy);
         Assert.Equal("0x80010000", b.StyleText); Assert.False(b.IsDirty);
         Assert.True(b.ShowRepairStyle); Assert.True(b.RepairStyleCommand.CanExecute(null)); Assert.Contains("0x80010000 → 0x80010110", b.RepairStyleText);
         Assert.Contains("Error: Style 0x80010000 sets neither balloon bit", b.MetadataFindingsText);
@@ -122,7 +122,7 @@ public sealed class MetadataEditingTests : IDisposable
         using var vm = await NewProjectAsync();
         var project = ProjectDocument.Open(Path.Combine(root, "Speaker")); project.Model.Metadata.Style = 0x00000310; // balloon claimed, no block
         string broken = Path.Combine(root, "Broken"); project.Save(broken);
-        using var b = new MainWindowViewModel(); await b.OpenProjectAsync(broken);
+        using var b = new CharacterEditorViewModel(); await b.OpenProjectAsync(broken);
         Assert.True(b.HasMetadataFindings, b.FileStatus + " / " + b.StyleText + " / " + b.IsProject); Assert.Contains("Error: Style enables the balloon but the balloon block is missing", b.MetadataFindingsText);
         Assert.Equal("Enabled in Style, but the block is missing", b.BalloonStateText);
         b.StyleBalloon = true; // enabling again creates the block in one step

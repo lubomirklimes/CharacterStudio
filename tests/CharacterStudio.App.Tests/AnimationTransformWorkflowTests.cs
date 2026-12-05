@@ -14,9 +14,9 @@ public sealed class AnimationTransformWorkflowTests
     static readonly string[] Body = ["5555", "5115", "5555"];
     static RepairProject Project() => new(20, 14, [(Body, 3, 6), (Body, 4, 6), (Body, 5, 6)], [(Body, 8, 9)]);
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; return vm;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; return vm;
     }
 
     [UiFact] public async Task PreviewIsNonDestructiveAndApplyIsOneUndoStep()
@@ -88,8 +88,8 @@ public sealed class AnimationTransformWorkflowTests
         Assert.Equal(preview, new ProjectCanvasRenderer(reopened).Render(0, 1).Raster.CopyIndices());
     }
 
-    static byte[] PreviewIndices(MainWindowViewModel vm) =>
+    static byte[] PreviewIndices(CharacterEditorViewModel vm) =>
         ProjectAnimationTransform.PreviewFrame(vm.CanvasRenderer!, 0, vm.SelectedFrameIndex, vm.CurrentTransform()!).CopyIndices();
 
-    static ProjectDocument ProjectFromVm(MainWindowViewModel vm) => vm.CanvasRenderer!.Document;
+    static ProjectDocument ProjectFromVm(CharacterEditorViewModel vm) => vm.CanvasRenderer!.Document;
 }

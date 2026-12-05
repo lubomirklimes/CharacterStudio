@@ -20,7 +20,7 @@ public sealed class RuntimeIntegrationTests : IDisposable
         string path = Path.Combine(root, "Runtime.acs"); File.WriteAllBytes(path, RuntimeCharacter.Bytes());
         string before = ProjectStore.Hash(File.ReadAllBytes(path));
         double time = 0;
-        using var vm = new MainWindowViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider { ProduceAudio = true } };
+        using var vm = new CharacterEditorViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider { ProduceAudio = true } };
         await vm.OpenPathAsync(path);
         void Run(double ms) { for (double end = time + ms; time < end;) { time += 20; vm.Tick(); } }
 
@@ -79,7 +79,7 @@ public sealed class RuntimeIntegrationTests : IDisposable
         File.WriteAllBytes(acs, RuntimeCharacter.Bytes()); ProjectStore.Decompile(acs, project);
         string manifest = File.ReadAllText(Directory.GetFiles(project, "*.json", SearchOption.TopDirectoryOnly).First());
         double time = 0;
-        using var vm = new MainWindowViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider() };
+        using var vm = new CharacterEditorViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider() };
         await vm.OpenProjectAsync(project);
         vm.SelectedRuntimeVoiceIndex = 2; vm.RuntimeSpeechText = "Hello";
         vm.RuntimeSpeakCommand.Execute(null); await vm.RequestTask;
@@ -102,7 +102,7 @@ public sealed class RuntimeIntegrationTests : IDisposable
     {
         string path = Path.Combine(root, "Runtime.acs"); File.WriteAllBytes(path, RuntimeCharacter.Bytes());
         double time = 0; var log = new List<string>();
-        using var vm = new MainWindowViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider { ProduceAudio = true }, SpeechAudioSinkOverride = () => new RecordingSink(log) };
+        using var vm = new CharacterEditorViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider { ProduceAudio = true }, SpeechAudioSinkOverride = () => new RecordingSink(log) };
         await vm.OpenPathAsync(path);
         vm.SelectedRuntimeVoiceIndex = 2; vm.RuntimeSpeechText = "Hello there";
         vm.RuntimeSpeakCommand.Execute(null); await vm.RequestTask;
@@ -123,7 +123,7 @@ public sealed class RuntimeIntegrationTests : IDisposable
     {
         string path = Path.Combine(root, "Runtime.acs"); File.WriteAllBytes(path, RuntimeCharacter.Bytes());
         double time = 0;
-        using var vm = new MainWindowViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider() };
+        using var vm = new CharacterEditorViewModel(milliseconds: () => time) { SpeechProviderOverride = new FakeSpeechProvider() };
         await vm.OpenPathAsync(path);
         vm.RuntimeShowCommand.Execute(null); await vm.RequestTask;
         Assert.True(vm.RuntimeAgent!.HasSpeechOutput);

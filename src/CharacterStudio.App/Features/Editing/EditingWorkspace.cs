@@ -17,7 +17,7 @@ public enum EditTab { Tools, Compare, Transform, Repair, Diagnostics }
 /// Unapplied previews are never committed by navigation: leaving Transform keeps the pending values unapplied (they come back when the
 /// tab is reopened), leaving Repair discards the one-frame repair preview, and an unfinished stroke or drag is cancelled.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     EditTab editTab = EditTab.Tools;
     bool showComparisonInTools;

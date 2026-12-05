@@ -15,7 +15,7 @@ public partial class PlaybackView : UserControl
 {
     Point dragStart;
     RequestStep? dragStep;
-    MainWindowViewModel? observed;
+    CharacterEditorViewModel? observed;
     ListCollectionView? pickerView;
     bool syncingPicker;
     public PlaybackView()
@@ -27,19 +27,19 @@ public partial class PlaybackView : UserControl
             if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add && HistoryList.Items.Count > 0)
                 HistoryList.ScrollIntoView(HistoryList.Items[^1]);
         };
-        DataContextChanged += (_, _) => Observe(DataContext as MainWindowViewModel);
+        DataContextChanged += (_, _) => Observe(DataContext as CharacterEditorViewModel);
         // The editable ComboBox marks Enter/Escape handled during tunneling, so listen to handled events too.
         RequestPicker.AddHandler(PreviewKeyDownEvent, new KeyEventHandler(RequestPickerKeyDown), true);
         Loaded += (_, _) =>
         {
-            Observe(DataContext as MainWindowViewModel);
+            Observe(DataContext as CharacterEditorViewModel);
             if (RequestPicker.Template.FindName("PART_EditableTextBox", RequestPicker) is TextBox box) { box.TextChanged -= RequestPickerTextChanged; box.TextChanged += RequestPickerTextChanged; }
         };
     }
-    MainWindowViewModel? Model => DataContext as MainWindowViewModel;
+    CharacterEditorViewModel? Model => DataContext as CharacterEditorViewModel;
 
     // ---- Animation picker: alphabetical, editable, live case-insensitive substring filter. The ACS order is untouched. ----
-    void Observe(MainWindowViewModel? model)
+    void Observe(CharacterEditorViewModel? model)
     {
         if (ReferenceEquals(observed, model)) return;
         if (observed != null) observed.PropertyChanged -= ModelChanged;
@@ -48,8 +48,8 @@ public partial class PlaybackView : UserControl
     }
     void ModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.AnimationNames)) RebuildPicker();
-        else if (e.PropertyName == nameof(MainWindowViewModel.RequestAnimationIndex)) ShowPickerTarget();
+        if (e.PropertyName == nameof(CharacterEditorViewModel.AnimationNames)) RebuildPicker();
+        else if (e.PropertyName == nameof(CharacterEditorViewModel.RequestAnimationIndex)) ShowPickerTarget();
     }
     void RebuildPicker()
     {
@@ -155,18 +155,13 @@ public partial class PlaybackView : UserControl
         if (model.MouthCommand.CanExecute(null)) model.MouthCommand.Execute(null);
     }
 
-    void EditFrameControlsClick(object sender, RoutedEventArgs e)
-    {
-        if (Window.GetWindow(this) is MainWindow window) window.ShowEditorSection(EditorSection.Transitions);
-    }
-    void EditReturnClick(object sender, RoutedEventArgs e)
-    {
-        if (Window.GetWindow(this) is MainWindow window) window.ShowEditorSection(EditorSection.AnimationReturn);
-    }
+    // Links into the editor sections: the inspector that hosts this panel selects the tab and reveals the section.
+    void EditFrameControlsClick(object sender, RoutedEventArgs e) => EditorNavigation.RequestSection(this, EditorSection.Transitions);
+    void EditReturnClick(object sender, RoutedEventArgs e) => EditorNavigation.RequestSection(this, EditorSection.AnimationReturn);
     void EditMouthOverlaysClick(object sender, RoutedEventArgs e)
     {
-        if (Model is not { } model || Window.GetWindow(this) is not MainWindow window) return;
+        if (Model is not { } model) return;
         model.PrepareMouthOverlayNavigation();
-        window.ShowEditorSection(EditorSection.MouthOverlays);
+        EditorNavigation.RequestSection(this, EditorSection.MouthOverlays);
     }
 }

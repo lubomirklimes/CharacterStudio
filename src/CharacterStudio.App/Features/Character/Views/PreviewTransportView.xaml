@@ -1,0 +1,66 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.PreviewTransportView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App">
+    <!-- DataContext: CharacterEditorViewModel. Playback transport, preview toggles and the zoom control under the timeline. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <local:WidthBelowConverter x:Key="WidthBelow"/>
+            <Style TargetType="Button" BasedOn="{StaticResource ActionButton}"><Setter Property="MinHeight" Value="30"/><Setter Property="Padding" Value="7,5"/><Setter Property="Margin" Value="0"/></Style>
+            <Style TargetType="CheckBox" BasedOn="{StaticResource PreviewToggle}"><Setter Property="Margin" Value="0"/></Style>
+            <!-- Narrow transport (two rows): transport buttons, preview toggles and Actual size / Fit on the first row; the zoom control and the
+                 position on the second. Wide: everything but the position on the first row. -->
+            <Style x:Key="ZoomPlacement" TargetType="StackPanel">
+                <Setter Property="Grid.Column" Value="3"/><Setter Property="Margin" Value="2,0,0,0"/>
+                <Style.Triggers><DataTrigger Binding="{Binding ActualWidth, ElementName=PreviewTransport, Converter={StaticResource WidthBelow}, ConverterParameter=500}" Value="True">
+                    <Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.Row" Value="1"/><Setter Property="Margin" Value="0,2,0,0"/>
+                </DataTrigger></Style.Triggers>
+            </Style>
+            <Style x:Key="PositionPlacement" TargetType="TextBlock">
+                <Setter Property="Grid.Row" Value="1"/><Setter Property="Grid.ColumnSpan" Value="5"/><Setter Property="Margin" Value="4,2,0,0"/>
+                <Style.Triggers><DataTrigger Binding="{Binding ActualWidth, ElementName=PreviewTransport, Converter={StaticResource WidthBelow}, ConverterParameter=500}" Value="True">
+                    <Setter Property="Grid.Column" Value="1"/><Setter Property="Grid.ColumnSpan" Value="4"/><Setter Property="Margin" Value="8,2,0,0"/>
+                </DataTrigger></Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border x:Name="PreviewTransport" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" Padding="4" CornerRadius="{StaticResource PanelCornerRadius}">
+        <Grid x:Name="TransportLayout">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel x:Name="TransportButtons" Orientation="Horizontal" Margin="0,0,6,0" AutomationProperties.Name="Preview transport">
+                <Button x:Name="PlayButton" Tag="{StaticResource PlayIcon}" Command="{Binding PlayCommand}" AutomationProperties.Name="Play preview" ToolTip="Play preview">
+                    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsPreviewPlaying}" Value="True"><Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/><Setter Property="BorderBrush" Value="{StaticResource AccentSoftBorderBrush}"/></DataTrigger></Style.Triggers></Style></Button.Style>
+                </Button>
+                <Button x:Name="PauseButton" Tag="{StaticResource PauseIcon}" Command="{Binding PauseCommand}" AutomationProperties.Name="Pause or resume preview" ToolTip="Pause or resume preview">
+                    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsPreviewPaused}" Value="True"><Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/><Setter Property="BorderBrush" Value="{StaticResource AccentSoftBorderBrush}"/></DataTrigger></Style.Triggers></Style></Button.Style>
+                </Button>
+                <Button x:Name="StopButton" Tag="{StaticResource StopIcon}" Command="{Binding StopCommand}" AutomationProperties.Name="Stop preview" ToolTip="Stop preview"/>
+                <Button x:Name="RestartButton" Tag="{StaticResource RestartIcon}" Command="{Binding RestartCommand}" AutomationProperties.Name="Restart preview" ToolTip="Restart preview"/>
+                <Button x:Name="StepButton" Tag="{StaticResource StepIcon}" Command="{Binding StepCommand}" AutomationProperties.Name="Next source frame" ToolTip="Next source frame"/>
+            </StackPanel>
+            <StackPanel x:Name="PreviewToggles" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                <CheckBox Tag="{StaticResource LoopIcon}" IsChecked="{Binding Loop}" AutomationProperties.Name="Loop preview" ToolTip="Loop sequential preview"/>
+                <CheckBox Tag="{StaticResource GridIcon}" IsChecked="{Binding IsCheckerboard}" AutomationProperties.Name="Checkerboard" ToolTip="Show transparency checkerboard"/>
+            </StackPanel>
+            <!-- One zoom state (Zoom): slider, buttons, value, Ctrl + wheel and the status bar all show and change it. -->
+            <StackPanel x:Name="ZoomControls" Style="{StaticResource ZoomPlacement}" Orientation="Horizontal" VerticalAlignment="Center" AutomationProperties.Name="Zoom">
+                <Button x:Name="ZoomOutButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ZoomOutIcon}" Command="{Binding ZoomOutCommand}" AutomationProperties.Name="Zoom out"
+                        ToolTip="Zoom out one step (Ctrl+Minus; Ctrl + wheel toward you zooms out at the pointer)"/>
+                <Slider x:Name="ZoomSlider" Width="64" Minimum="{Binding MinZoomStep}" Maximum="{Binding MaxZoomStep}" Value="{Binding ZoomStepIndex}" IsSnapToTickEnabled="True" TickFrequency="1"
+                        SmallChange="1" LargeChange="1" VerticalAlignment="Center" Margin="2,0" AutomationProperties.Name="Zoom level" ToolTip="{Binding ZoomToolTip}"/>
+                <Button x:Name="ZoomInButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ZoomInIcon}" Command="{Binding ZoomInCommand}" AutomationProperties.Name="Zoom in"
+                        ToolTip="Zoom in one step (Ctrl+Plus; Ctrl + wheel away from you zooms in at the pointer)"/>
+                <TextBlock x:Name="ZoomValue" Text="{Binding ZoomText}" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center" Margin="2,0" Foreground="{StaticResource TextStrongBrush}" FontWeight="SemiBold"
+                           AutomationProperties.Name="Zoom value" ToolTip="{Binding ZoomToolTip}"/>
+            </StackPanel>
+            <!-- Actual size and Fit stay in the first row, also when the zoom control moves to the second. -->
+            <StackPanel x:Name="ZoomPresets" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <Button x:Name="ActualSizeButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ActualSizeIcon}" Command="{Binding ActualSizeCommand}" AutomationProperties.Name="Actual size"
+                        ToolTip="Actual size (1:1): one canvas pixel per screen pixel (Ctrl+0)"/>
+                <Button x:Name="FitZoomButton" Style="{StaticResource CompactAction}" Tag="{StaticResource FitIcon}" Command="local:CharacterEditorCommands.FitToViewport" AutomationProperties.Name="Fit to viewport"
+                        ToolTip="Fit to view: the largest zoom that shows the entire canvas, down to 10 % (Ctrl+9)"/>
+            </StackPanel>
+            <TextBlock x:Name="PreviewPosition" Style="{StaticResource PositionPlacement}" VerticalAlignment="Center" Text="{Binding Position}" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Position}"/>
+        </Grid>
+    </Border>
+</UserControl>

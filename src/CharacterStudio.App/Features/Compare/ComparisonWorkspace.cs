@@ -58,7 +58,7 @@ public sealed class FrameReview : INotifyPropertyChanged
 /// differences. All numbers and pictures come from <see cref="FrameComparison"/> and <see cref="ComparisonRendering"/>, the same
 /// primitives repair uses.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     // The Edit workspace: true while Edit is selected instead of Preview. Comparison state lives as long as the document.
     bool editWorkspace, onionTint = true, compareSwap, differenceDimmed = true, referenceLocked, blinkShowsReference;

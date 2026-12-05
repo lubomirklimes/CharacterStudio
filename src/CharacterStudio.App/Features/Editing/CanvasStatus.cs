@@ -10,7 +10,7 @@ namespace CharacterStudio.App;
 /// overwritten by pointer movement. Pointer updates are cheap: they read the cached frame canvas and raise one notification only when the
 /// hovered pixel (or the frame) changes.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     string cursorText = "", feedbackText = "";
     (int X, int Y)? cursorPixel;
@@ -29,7 +29,7 @@ public sealed partial class MainWindowViewModel
             if (UsesPalette && canvasTool != CanvasTool.Eyedropper) parts.Add(ActivePaletteText);
             if (IsColorSelectTool) parts.Add(ColorMatchOptions.First(o => o.Value == colorMatchMode).Label + (colorMatchMode == Imaging.Repair.ColorMatchMode.Similar ? $" ±{colorTolerance:0}" : ""));
             if (Selection is { } s) parts.Add("sel " + SelectionShortText + (s.IsRectangle ? "" : $" ({s.Count:N0} px)"));
-            parts.Add($"{Zoom}×");
+            parts.Add(CanvasNavigation.Percent(Zoom));
             return string.Join(" · ", parts);
         }
     }

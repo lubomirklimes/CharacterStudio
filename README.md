@@ -14,16 +14,27 @@ and package builds.
 - Edits, runs and debugs CharacterScript 1.0 source files (`.charscript`).
 - Opens, edits, validates and builds CharacterPack 1.0 packages (`.charpack`) and runs their scripts.
 
-The **Character**, **Script** and **Package** switch in the status bar selects the workspace; all three stay open in one session.
+## Windows
 
-## Script workspace
+CharacterStudio starts with the **Start window**: open the Character, Script or Package editor, create a new document, open a
+file, or reopen one of the five most recent documents of any editor. Each editor is its own window, and the Home button of an
+editor shows the Start window again; documents open in their editor whichever window you open them from.
+
+- **Character editor**: one window per character (an ACS file, read-only, or an editable project).
+- **Script editor**: one window with every open CharacterScript document, the stage and the debugger.
+- **Package editor**: one window with one CharacterPack document.
+
+"Open the last project on startup" in the Start window reopens the most recent document instead (off by default). Recent
+documents and preferences are stored per user under `%LOCALAPPDATA%\CharacterStudio`.
+
+## Script editor
 
 - Editor (AvalonEdit): syntax highlighting from the SDK's tokens, line numbers, folding of procedures and blocks, Find (Ctrl+F),
   Replace (Ctrl+H), Go to Line (Ctrl+G), comment toggling (Ctrl+K Ctrl+C / Ctrl+K Ctrl+U), bracket matching, zoom (Ctrl+wheel).
 - Validation with the CharacterRuntime.Script SDK while you type and on Validate; diagnostics appear as squiggles and in the
   Diagnostics list. Completion (Ctrl+Space), parameter information, procedure list and Go to Definition (F12) use the SDK syntax
   tree; animation and state names are offered for characters that are bound.
-- Bindings map the script's `LoadCharacter` ids and `HostCharacter` names to the character open in the Character workspace (a
+- Bindings map the script's `LoadCharacter` ids and `HostCharacter` names to the character of the active Character editor (a
   snapshot taken when the run starts: later edits apply to the next run), to ACS files added with Add ACS…, or to another ACS
   file. Resources and host objects need a package host and are reported as not available.
 - Run (Ctrl+F5) or Debug (F5) on the stage, with Pause, Continue (F5), Stop (Shift+F5), Restart (Ctrl+Shift+F5), Step Into (F11),
@@ -31,7 +42,7 @@ The **Character**, **Script** and **Package** switch in the status bar selects t
   Locals, Globals, Watch, Breakpoints and Events panels show what the SDK reports. The running text is read-only until the run ends.
 - New ▾ offers examples from CharacterRuntime.Conformance; bind their character ids before running them.
 
-## Package workspace
+## Package editor
 
 - The document is the `.charpack` itself: New, Open (a package is never run when it is opened), Save, Save As and Close, with
   unsaved-changes questions and recent packages. Save writes a package that the SDK opens again; content and deep problems are
@@ -40,10 +51,10 @@ The **Character**, **Script** and **Package** switch in the status bar selects t
 - Left: package contents (characters, scripts, resources, localization). Centre: package properties, a character's ACS
   information and animation preview, a script's entries and references, a resource's text, image or audio, or the localization
   table. Right: properties of the selection. Bottom: diagnostics and build output.
-- Characters come from ACS files or, compiled into an ACS snapshot, from the Character workspace; scripts from files, new, or
-  the Script workspace; resources from PNG, JPEG, WAV, MP3, text, Markdown and JSON files, added unchanged. Removing or renaming
+- Characters come from ACS files or, compiled into an ACS snapshot, from the active Character editor; scripts from files, new, or
+  the Script editor; resources from PNG, JPEG, WAV, MP3, text, Markdown and JSON files, added unchanged. Removing or renaming
   an item lists the scripts that use it; script text is never rewritten.
-- Package scripts open in the Script workspace: Save there applies the text to the package. Run and Debug use an immutable
+- Package scripts open in the Script editor: Save there applies the text to the package. Run and Debug use an immutable
   snapshot of the package (its characters, localized strings and audio resolved by the SDK); host characters are bound as for
   standalone scripts, and scripts that need host objects cannot run in CharacterStudio. Completion offers the package's
   character and resource ids.
@@ -61,7 +72,7 @@ their version is set once in `Directory.Build.props`.
 ```
 dotnet build CharacterStudio.slnx -c Release
 dotnet test CharacterStudio.slnx -c Release
-dotnet run --project src/CharacterStudio.App -c Release -- [file.acs | path/to/agentstudio.project.json]
+dotnet run --project src/CharacterStudio.App -c Release -- [file.acs | agentstudio.project.json | file.charscript | file.charpack ...]
 ```
 
 Tests that need external characters or fixtures run only when their environment variable names the folder
@@ -77,7 +88,7 @@ dotnet publish src/CharacterStudio.App -c Release -r win-x64 --self-contained tr
 ## Protected directories
 
 Save, compile, export and package builds never write into protected directories or their subfolders. Nothing is protected by default:
-add folders under Open ▾ › Settings… (stored per user in `%LOCALAPPDATA%\CharacterStudio\protected-directories.json`,
+add folders under Open ▾ › Settings… in the Character editor (stored per user in `%LOCALAPPDATA%\CharacterStudio\protected-directories.json`,
 also read by the CLI), or list them in `AGENTSTUDIO_PROTECTED_ROOTS` separated by `;`. `AGENTSTUDIO_CORPUS` is always protected.
 
 ## Downloads

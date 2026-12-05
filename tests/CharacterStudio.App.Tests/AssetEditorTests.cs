@@ -39,7 +39,7 @@ public sealed class AssetEditorTests:IDisposable
     }
     [UiFact]public async Task PixelAvailabilityExplainsProjectSelectionDraftAndRawAcsStates()
     {
-        using var vm=new MainWindowViewModel();Assert.False(vm.CanOpenPixelEditor);Assert.Contains("Open an editable project",vm.PixelEditorHint);
+        using var vm=new CharacterEditorViewModel();Assert.False(vm.CanOpenPixelEditor);Assert.Contains("Open an editable project",vm.PixelEditorHint);
         Assert.Null(vm.CreatePixelEditorSession());
         await vm.OpenProjectAsync(projectDirectory);Assert.True(vm.CanOpenPixelEditor);
         var notifications=new List<string?>();vm.PropertyChanged+=(_,e)=>notifications.Add(e.PropertyName);
@@ -63,7 +63,7 @@ public sealed class AssetEditorTests:IDisposable
             File.WriteAllBytes(path,raw);image.Original.Bytes=raw.Length;image.Original.Sha256=ProjectStore.Hash(raw);
         });
         byte[] before=File.ReadAllBytes(Path.Combine(projectDirectory,"original.bin"));
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(projectDirectory);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(projectDirectory);
         Assert.Equal(supported,vm.CanOpenPixelEditor);
         if(supported)Assert.NotNull(vm.CreatePixelEditorSession());
         else {Assert.Contains("retained auxiliary masks/regions or unknown image suffix",vm.PixelEditorHint);Assert.Null(vm.CreatePixelEditorSession());Assert.Equal(vm.PixelEditorUnavailableReason,vm.AssetEditStatus);}
@@ -82,7 +82,7 @@ public sealed class AssetEditorTests:IDisposable
             model.Images.Add(new(){Id="second",Width=first.Width,Height=first.Height,Original=Copy(first.Original,"second.bin"),Indices=Copy(first.Indices,"second.indices")});
             model.Animations[0].Frames[0].Layers.Add(new(){ImageId="second"});
         });
-        using(var vm=new MainWindowViewModel())
+        using(var vm=new CharacterEditorViewModel())
         {
             await vm.OpenProjectAsync(projectDirectory);Assert.Equal("image",vm.CreatePixelEditorSession()!.ImageId);
             vm.SelectedLayerIndex=1;Assert.Equal("second",vm.CreatePixelEditorSession()!.ImageId);
@@ -98,7 +98,7 @@ public sealed class AssetEditorTests:IDisposable
             File.WriteAllBytes(Path.Combine(projectDirectory,image.Indices.Path),indices);image.Indices.Bytes=indices.Length;image.Indices.Sha256=ProjectStore.Hash(indices);
             model.Images.RemoveAt(1);model.Animations[0].Frames[0].Layers.RemoveAt(1);
         });
-        using var oversized=new MainWindowViewModel();await oversized.OpenProjectAsync(projectDirectory);
+        using var oversized=new CharacterEditorViewModel();await oversized.OpenProjectAsync(projectDirectory);
         // 257 × 2 was refused by the former 256-pixel editor limit; images up to the authoring limit (2048) are now editable.
         // Larger images cannot exist in a project (ProjectLimits.MaxDimension), so no refusal is reachable through the project.
         Assert.True(oversized.CanOpenPixelEditor,oversized.PixelEditorHint);var large=oversized.CreatePixelEditorSession()!;Assert.Equal((257,2),(large.Width,large.Height));Assert.False(oversized.IsDirty);
@@ -111,7 +111,7 @@ public sealed class AssetEditorTests:IDisposable
 
     [UiFact]public async Task PcmReplacementUsesSharedHistoryAndPreservesSaveCheckpoint()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(projectDirectory);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(projectDirectory);
         Assert.Equal("sound",vm.ReplacementSoundId);Assert.True(vm.CanReplaceSoundAsset);
         Assert.True(await vm.ReplaceSoundAssetAsync("sound",Pcm()));Assert.True(vm.IsDirty);
         Assert.True(await vm.SaveAsync());Assert.False(vm.IsDirty);
@@ -124,7 +124,7 @@ public sealed class AssetEditorTests:IDisposable
 
     [UiFact]public async Task PixelStrokeUsesTopDownIndicesOneUndoAndKeepsPaddingThroughSaveCompile()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(projectDirectory);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(projectDirectory);
         var session=Assert.IsType<PixelEditorSession>(vm.CreatePixelEditorSession());Assert.Equal(new byte[]{1,0,0,1},session.ReadPixels());
         vm.DurationTicksText="bad";Assert.Null(vm.CreatePixelEditorSession());Assert.False(await session.ApplyStroke([0,1,2,0]));
         Assert.False(vm.IsDirty);vm.DurationTicksText="5";
@@ -139,7 +139,7 @@ public sealed class AssetEditorTests:IDisposable
 
     [UiFact]public async Task SevenMouthShapesBlockDraftSavingAndShareUndoRemoveSaveCompile()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(projectDirectory);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(projectDirectory);
         foreach(var shape in Enum.GetValues<MouthShape>())
         {
             vm.MouthEditorShape=shape;vm.MouthEditorX="-1";vm.MouthEditorY="1";vm.MouthEditorReplace=true;

@@ -22,7 +22,7 @@ namespace CharacterStudio.App;
 /// The copied repair belongs to the open document and its canvas and palette; it is cleared when another document opens and refused when the
 /// canvas or palette changed.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     RepairPatch? lastEdit, copiedRepair;
     PreviewSource? lastEditDocument, copiedDocument;

@@ -36,7 +36,7 @@ public sealed record ScriptEventItem(long Sequence, double TimeMs, ScriptEventCa
 }
 
 /// <summary>
-/// The bounded, filterable list of script and runtime events of the Script workspace (CharacterScript.md §16.4 script events and the
+/// The bounded, filterable list of script and runtime events of the Script editor (CharacterScript.md §16.4 script events and the
 /// runtime's agent events): lifecycle, requests, raised events, handled and unhandled errors, debugger suspension and continuation, and
 /// runtime events (high-rate frame, mouth, word, position and balloon events are not listed). At most <see cref="Capacity"/> rows are
 /// kept; the oldest are dropped first.

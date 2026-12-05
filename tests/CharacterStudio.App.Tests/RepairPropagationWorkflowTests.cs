@@ -17,18 +17,18 @@ public sealed class RepairPropagationWorkflowTests
 
     static RepairProject Project() => new(12, 8, [(Good, 3, 2), (Defect, 3, 2), (Defect, 3, 2), (Edited, 3, 2), (Defect, 3, 2), (Good, 3, 2)], [(Defect, 3, 2)]);
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.EditMode = true; vm.EditTab = EditTab.Repair; vm.SetReferenceFrame(0, 0); return vm;
     }
 
-    static async Task Stroke(MainWindowViewModel vm, int x0, int y0, int x1, int y1)
+    static async Task Stroke(CharacterEditorViewModel vm, int x0, int y0, int x1, int y1)
     {
         Assert.True(vm.BeginCanvasGesture(x0, y0)); vm.UpdateCanvasGesture(x1, y1); vm.EndCanvasGesture(x1, y1); await vm.EditorTask;
     }
 
-    static string Canvas(MainWindowViewModel vm, int a, int f) => RepairProject.Canvas(vm.FrameCanvasOf(a, f)!.Raster);
+    static string Canvas(CharacterEditorViewModel vm, int a, int f) => RepairProject.Canvas(vm.FrameCanvasOf(a, f)!.Raster);
 
     [UiFact] public async Task CapturedRestoreStrokesArePastedToTheNextFrameWithConflictsAndOneUndoStepEach()
     {

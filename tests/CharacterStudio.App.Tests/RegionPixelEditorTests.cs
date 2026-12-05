@@ -19,7 +19,7 @@ public sealed class RegionPixelEditorTests : IDisposable
     {
         int stride=(bitmap.PixelWidth*bitmap.Format.BitsPerPixel+7)/8;var bytes=new byte[stride*bitmap.PixelHeight];bitmap.CopyPixels(bytes,stride,0);return bytes;
     }
-    static async Task Select(MainWindowViewModel vm,int animation,int frame,int layer=0)
+    static async Task Select(CharacterEditorViewModel vm,int animation,int frame,int layer=0)
     {
         vm.SelectedAnimationIndex=animation;await vm.SelectionTask;vm.SelectedFrameIndex=frame;vm.SelectedLayerIndex=layer;
     }
@@ -45,7 +45,7 @@ public sealed class RegionPixelEditorTests : IDisposable
     {
         string directory=Synthetic();var original=ProjectDocument.Open(directory);
         byte[] sourceOriginal=original.ReadBlob(original.Model.Images[0].Original),other=original.ReadBlob(original.Model.Images[1].Indices);
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(directory);Assert.True(vm.IsProject,vm.FileStatus);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(directory);Assert.True(vm.IsProject,vm.FileStatus);
         await Select(vm,0,0);Assert.True(vm.CanOpenPixelEditor,vm.PixelEditorHint);
         Assert.Contains("Geometric transparency region",vm.PixelEditorHint);Assert.Contains("native Agent mask behavior is unverified",vm.PixelEditorHint);
         var session=Assert.IsType<PixelEditorSession>(vm.CreatePixelEditorSession());Assert.Equal("shared",session.ImageId);
@@ -71,7 +71,7 @@ public sealed class RegionPixelEditorTests : IDisposable
         await session.NavigateHistory(false);Assert.True(vm.IsDirty);await session.NavigateHistory(true);Assert.False(vm.IsDirty);
         var saved=ProjectDocument.Open(directory);Assert.Equal(sourceOriginal,saved.ReadBlob(saved.Model.Images[0].Original));Assert.Equal(other,saved.ReadBlob(saved.Model.Images[1].Indices));
         byte[] padded=saved.ReadBlob(saved.Model.Images[0].Indices);Assert.Equal(0xa1,padded[3]);Assert.Equal(0xa2,padded[7]);Assert.Equal(0xa3,padded[11]);
-        using var fresh=new MainWindowViewModel();await fresh.OpenProjectAsync(directory);await Select(fresh,0,0);
+        using var fresh=new CharacterEditorViewModel();await fresh.OpenProjectAsync(directory);await Select(fresh,0,0);
         Assert.Equal("shared",fresh.CreatePixelEditorSession()!.ImageId);Assert.Equal(changed,fresh.CreatePixelEditorSession()!.ReadPixels());Assert.False(fresh.IsDirty);Assert.False(fresh.UndoCommand.CanExecute(null));
     }
 
@@ -79,7 +79,7 @@ public sealed class RegionPixelEditorTests : IDisposable
     {
         string directory=Synthetic(true);var project=ProjectDocument.Open(directory);var image=project.Model.Images[0];
         byte[] before=project.ReadBlob(image.Indices),provenance=project.ReadBlob(image.Original);
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(directory);await Select(vm,0,0);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(directory);await Select(vm,0,0);
         Assert.False(vm.CanOpenPixelEditor);Assert.Contains("does not match",vm.PixelEditorHint);Assert.Contains("read-only",vm.PixelEditorHint);
         Assert.Null(vm.CreatePixelEditorSession());Assert.False(vm.IsDirty);Assert.False(vm.UndoCommand.CanExecute(null));
         Assert.Equal(before,project.ReadBlob(image.Indices));Assert.Equal(provenance,project.ReadBlob(image.Original));
@@ -101,7 +101,7 @@ public sealed class RegionPixelEditorTests : IDisposable
             var image=baseline.Model.Images.Single(i=>i.Id==id);Assert.True(baseline.HasPixelEditingRegion(id));
             var indexHashes=baseline.Model.Images.ToDictionary(i=>i.Id,i=>ProjectStore.Hash(baseline.ReadBlob(i.Indices)));
             var originalHashes=baseline.Model.Images.ToDictionary(i=>i.Id,i=>ProjectStore.Hash(baseline.ReadBlob(i.Original)));
-            using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(directory);Assert.True(vm.IsProject,vm.FileStatus);await Select(vm,animation,frame);
+            using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(directory);Assert.True(vm.IsProject,vm.FileStatus);await Select(vm,animation,frame);
             Assert.Equal(id,vm.LayerRows[0].ImageId);Assert.True(vm.CanOpenPixelEditor,vm.PixelEditorHint);
             Assert.Contains("region will be regenerated",vm.PixelEditorHint);
             var session=Assert.IsType<PixelEditorSession>(vm.CreatePixelEditorSession());Assert.Equal(id,session.ImageId);
@@ -111,7 +111,7 @@ public sealed class RegionPixelEditorTests : IDisposable
             await session.NavigateHistory(false);Assert.False(vm.IsDirty);Assert.Equal(before,session.ReadPixels());
             await session.NavigateHistory(true);Assert.True(vm.IsDirty);Assert.True(await vm.SaveAsync(),vm.FileStatus);Assert.False(vm.IsDirty);
             await session.NavigateHistory(false);Assert.True(vm.IsDirty);await session.NavigateHistory(true);Assert.False(vm.IsDirty);
-            using var fresh=new MainWindowViewModel();await fresh.OpenProjectAsync(directory);await Select(fresh,animation,frame);
+            using var fresh=new CharacterEditorViewModel();await fresh.OpenProjectAsync(directory);await Select(fresh,animation,frame);
             Assert.True(fresh.CanOpenPixelEditor,fresh.PixelEditorHint);Assert.Equal(id,fresh.CreatePixelEditorSession()!.ImageId);Assert.Equal(changed,fresh.CreatePixelEditorSession()!.ReadPixels());Assert.False(fresh.IsDirty);
             var saved=ProjectDocument.Open(directory);
             foreach(var asset in saved.Model.Images)

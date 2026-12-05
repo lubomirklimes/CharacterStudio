@@ -13,7 +13,7 @@ using CharacterRuntime.Wpf;
 
 namespace CharacterStudio.App;
 
-public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDisposable, IAnimationCatalogSession, IDocumentInspectionSession
+public sealed partial class CharacterEditorViewModel : INotifyPropertyChanged, IDisposable, IAnimationCatalogSession, IDocumentInspectionSession
 {
     readonly Func<string, CancellationToken, Task<AcsDocument>> load;
     readonly Func<double> now;
@@ -29,7 +29,9 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     SequentialTimeline? timeline;
     BranchTimeline? branchTimeline;
     bool semanticPreview;
-    int selectedIndex = -1, zoom = 2, drawn = -1;
+    int selectedIndex = -1, drawn = -1;
+    /// <summary>Preview magnification (canvas pixel to DIPs): one of <see cref="CanvasNavigation.Levels"/>, 10 % to 3200 %.</summary>
+    double zoom = 2;
     bool loop, checkerboard = true, exporting, disposed;
     string[] names = [];
     string details = "", status = "Ready", position = "No animation", features = "", exportStatus = "";
@@ -54,7 +56,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     public string? SourcePath { get; private set; }
     public string[] AnimationNames { get => names; private set => Set(ref names, value); }
     /// <summary>The discrete zoom levels (<see cref="CanvasNavigation.Levels"/>); the slider moves between them.</summary>
-    public int[] ZoomOptions => CanvasNavigation.Levels;
+    public double[] ZoomOptions => CanvasNavigation.Levels;
     public string Details { get => details; private set => Set(ref details, value); }
     public string Status { get => status; private set => Set(ref status, value); }
     public string Position { get => position; private set => Set(ref position, value); }
@@ -71,7 +73,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         get => selectedIndex;
         set { if(refreshingStructure)return; using var _ = Notifications(); if (Set(ref selectedIndex, value)) SelectionTask = PrepareSelectionAsync(keepActiveSession: true); }
     }
-    public int Zoom
+    public double Zoom
     {
         get => zoom;
         set { if (CanvasNavigation.IsValidZoom(value) && Set(ref zoom, value)) { Changed(nameof(PreviewWidth)); Changed(nameof(PreviewHeight)); OnZoomChanged(); } }
@@ -86,7 +88,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     /// <summary>Test hook: the random source of request playback and of the branch/exit diagnostic (null = the runtime default,
     /// <c>AgentRandom(0)</c>). The regression tests inject the pre-6A generator to reproduce the committed Playback-tab baseline.</summary>
     internal Func<IRandomSource>? RandomSource { get; init; }
-    public MainWindowViewModel(Func<string, CancellationToken, Task<AcsDocument>>? loader = null, Func<double>? milliseconds = null, IAudioSink? audioSink = null,
+    public CharacterEditorViewModel(Func<string, CancellationToken, Task<AcsDocument>>? loader = null, Func<double>? milliseconds = null, IAudioSink? audioSink = null,
         Func<string,CancellationToken,Task<ProjectDocument>>? projectLoader=null,Func<string,string,CancellationToken,Task>? decompiler=null)
     {
         load = loader ?? ((path, token) => Task.Run(() => AcsDocument.Open(path), token));

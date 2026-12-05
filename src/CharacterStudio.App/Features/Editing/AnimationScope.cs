@@ -19,7 +19,7 @@ public sealed class AnimationScopeItem(int index, string name, bool isChecked, A
 /// animation by default). Choosing them does not change the main navigation; "Entire character" uses every animation. The choice is
 /// shared by both tabs and reset when another document opens.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     AnimationScopeItem[] animationScope = [];
     PreviewSource? animationScopeDocument;

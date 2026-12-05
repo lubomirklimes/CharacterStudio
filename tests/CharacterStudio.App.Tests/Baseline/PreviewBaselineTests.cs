@@ -40,17 +40,17 @@ public sealed class PreviewBaselineTests : IDisposable
         return $"{image.PixelWidth}x{image.PixelHeight}:{Convert.ToHexString(SHA256.HashData(pixels))[..16]}";
     }
 
-    static void Observe(StringBuilder o, MainWindowViewModel vm, double time, ref string last)
+    static void Observe(StringBuilder o, CharacterEditorViewModel vm, double time, ref string last)
     {
         string now = $"img={Image(vm.CurrentImage)} pos={vm.Position} | {vm.Status}";
         if (now != last) o.AppendLine($"    {time:0} {now}");
         last = now;
     }
 
-    static async Task Settle(MainWindowViewModel vm)
+    static async Task Settle(CharacterEditorViewModel vm)
     { Task current; do { current = vm.RequestTask; await current; } while (!ReferenceEquals(current, vm.RequestTask)); await vm.MouthTask; await vm.PreviewAudioTask; }
 
-    async Task Scenario(StringBuilder o, Func<double, Task<MainWindowViewModel>> open)
+    async Task Scenario(StringBuilder o, Func<double, Task<CharacterEditorViewModel>> open)
     {
         // Sequential and branch/exit previews of every animation.
         foreach (bool semantic in new[] { false, true })
@@ -127,9 +127,9 @@ public sealed class PreviewBaselineTests : IDisposable
         ProjectStore.Decompile(acs, project);
         var o = new StringBuilder();
         o.AppendLine("# compiled ACS");
-        await Scenario(o, async start => { currentTime = start; var vm = new MainWindowViewModel(milliseconds: () => CurrentTime(), audioSink: new Sink(o, () => CurrentTime())) { RandomSource = random }; await vm.OpenAsync(acs); await vm.SelectionTask; return vm; });
+        await Scenario(o, async start => { currentTime = start; var vm = new CharacterEditorViewModel(milliseconds: () => CurrentTime(), audioSink: new Sink(o, () => CurrentTime())) { RandomSource = random }; await vm.OpenAsync(acs); await vm.SelectionTask; return vm; });
         o.AppendLine("# editable project");
-        await Scenario(o, async start => { currentTime = start; var vm = new MainWindowViewModel(milliseconds: () => CurrentTime(), audioSink: new Sink(o, () => CurrentTime())) { RandomSource = random }; await vm.OpenProjectAsync(project); await vm.SelectionTask; return vm; });
+        await Scenario(o, async start => { currentTime = start; var vm = new CharacterEditorViewModel(milliseconds: () => CurrentTime(), audioSink: new Sink(o, () => CurrentTime())) { RandomSource = random }; await vm.OpenProjectAsync(project); await vm.SelectionTask; return vm; });
         return o.ToString().ReplaceLineEndings("\n");
         double CurrentTime() => currentTime;
     }

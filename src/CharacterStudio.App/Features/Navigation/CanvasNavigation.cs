@@ -7,18 +7,21 @@ public enum CanvasWheelAction { ScrollVertical, ScrollHorizontal, Zoom, None }
 
 /// <summary>
 /// Zoom levels and the arithmetic of canvas navigation (wheel routing, cursor-anchored zoom, pan offsets, fit). Pure functions on
-/// numbers so the behaviour is testable without a window; <c>MainWindow</c> (Features/Navigation/CanvasNavigationView.cs) supplies
-/// the WPF positions. The zoom itself stays the one <see cref="MainWindowViewModel.Zoom"/> property: integer magnification of
-/// canvas pixels drawn nearest-neighbor.
+/// numbers so the behaviour is testable without a window; <c>CharacterEditorWindow</c> (Features/Navigation/CanvasNavigationView.cs) supplies
+/// the WPF positions. The zoom itself stays the one <see cref="CharacterEditorViewModel.Zoom"/> property: the magnification of canvas
+/// pixels drawn nearest-neighbor (below 100 % the canvas is reduced to see a large character whole).
 /// </summary>
 public static class CanvasNavigation
 {
-    /// <summary>Discrete zoom steps: unit steps at low magnification, then roughly ×1.33–1.5 per step. Integer factors only, so every
-    /// canvas pixel covers an identical square of screen pixels. 24× and 32× extend the former 16× limit for single-pixel work on
-    /// 512 × 512 characters (a 512 px canvas at 32× is 16,384 DIPs, which WPF renders without allocating that bitmap).</summary>
-    public static readonly int[] Levels = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
-    public static int MinZoom => Levels[0];
-    public static int MaxZoom => Levels[^1];
+    /// <summary>Discrete zoom steps from 10 % to 3200 %. From 100 % up, integer factors only (unit steps, then roughly ×1.33–1.5 per
+    /// step), so every canvas pixel covers an identical square of screen pixels; 24× and 32× serve single-pixel work on 512 × 512
+    /// characters (16,384 DIPs, which WPF renders without allocating that bitmap). Below 100 % the steps reduce a large canvas to fit.</summary>
+    public static readonly double[] Levels = [0.1, 0.125, 0.25, 1.0 / 3, 0.5, 2.0 / 3, 0.75, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
+    public static double MinZoom => Levels[0];
+    public static double MaxZoom => Levels[^1];
+
+    /// <summary>A zoom as a percentage, e.g. "67 %" or "800 %".</summary>
+    public static string Percent(double zoom) => $"{Math.Round(zoom * 100):0} %";
 
     /// <summary>One wheel notch (Windows WHEEL_DELTA).</summary>
     public const int WheelDelta = 120;
@@ -40,29 +43,29 @@ public static class CanvasNavigation
     public static double ScrollDistance(int wheelDelta, int wheelScrollLines) => -wheelDelta / (double)WheelDelta * Math.Max(1, wheelScrollLines) * LineDelta;
 
     /// <summary>Index of the step a zoom belongs to: its own level, or the highest level below it (5× → 4×).</summary>
-    public static int StepIndex(int zoom)
+    public static int StepIndex(double zoom)
     {
         int index = 0;
-        for (int i = 0; i < Levels.Length; i++) if (Levels[i] <= zoom) index = i;
+        for (int i = 0; i < Levels.Length; i++) if (Levels[i] <= zoom + 1e-9) index = i;
         return index;
     }
 
-    public static int LevelAt(int index) => Levels[Math.Clamp(index, 0, Levels.Length - 1)];
+    public static double LevelAt(int index) => Levels[Math.Clamp(index, 0, Levels.Length - 1)];
 
     /// <summary>The next level above (<paramref name="steps"/> &gt; 0) or below the zoom, clamped to the limits. A zoom between two
     /// levels steps to the nearest level in that direction.</summary>
-    public static int Step(int zoom, int steps)
+    public static double Step(double zoom, int steps)
     {
-        int result = Math.Clamp(zoom, MinZoom, MaxZoom);
+        double result = Math.Clamp(zoom, MinZoom, MaxZoom);
         for (int i = 0; i < Math.Abs(steps); i++)
-            result = steps > 0 ? Levels.FirstOrDefault(l => l > result, MaxZoom) : Levels.LastOrDefault(l => l < result, MinZoom);
+            result = steps > 0 ? Levels.FirstOrDefault(l => l > result + 1e-9, MaxZoom) : Levels.LastOrDefault(l => l < result - 1e-9, MinZoom);
         return result;
     }
 
-    public static bool IsValidZoom(int zoom) => zoom >= MinZoom && zoom <= MaxZoom;
+    public static bool IsValidZoom(double zoom) => double.IsFinite(zoom) && zoom >= MinZoom - 1e-9 && zoom <= MaxZoom + 1e-9;
 
-    /// <summary>Largest level at which a canvas of the given size fits the available area (1× when even that does not fit).</summary>
-    public static int FitZoom(int canvasWidth, int canvasHeight, double availableWidth, double availableHeight)
+    /// <summary>Largest level at which a canvas of the given size fits the available area (the smallest level when even that does not fit).</summary>
+    public static double FitZoom(int canvasWidth, int canvasHeight, double availableWidth, double availableHeight)
     {
         if (canvasWidth <= 0 || canvasHeight <= 0 || availableWidth <= 0 || availableHeight <= 0) return MinZoom;
         double fit = Math.Min(availableWidth / canvasWidth, availableHeight / canvasHeight);
@@ -80,7 +83,7 @@ public static class CanvasNavigation
     /// where the canvas surface starts inside the scrolled content after the zoom change (padding, border and the centering of a
     /// surface smaller than the viewport).
     /// </summary>
-    public static double AnchoredOffset(double surfaceOrigin, double canvas, int zoom, double cursor, double extent, double viewport) =>
+    public static double AnchoredOffset(double surfaceOrigin, double canvas, double zoom, double cursor, double extent, double viewport) =>
         ClampOffset(surfaceOrigin + canvas * zoom - cursor, extent, viewport);
 
     /// <summary>Offset of one axis while panning: the content follows the pointer (drag right → content moves right → offset decreases).</summary>

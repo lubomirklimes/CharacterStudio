@@ -26,7 +26,7 @@ public sealed class AcdExportWorkflowTests : IDisposable
 
     [UiFact] public async Task ExportUsesAppliedEditsKeepsTheSessionAndReportsTheResult()
     {
-        using var vm=new MainWindowViewModel();Assert.False(vm.ExportAcdCommand.CanExecute(null));
+        using var vm=new CharacterEditorViewModel();Assert.False(vm.ExportAcdCommand.CanExecute(null));
         await vm.OpenProjectAsync(project);Assert.True(vm.ExportAcdCommand.CanExecute(null));
         vm.DurationTicksText="invalid";Assert.False(vm.ExportAcdCommand.CanExecute(null)); // pending draft
         vm.DurationTicksText="42";vm.ApplyDurationCommand.Execute(null);Assert.True(vm.ExportAcdCommand.CanExecute(null));
@@ -46,7 +46,7 @@ public sealed class AcdExportWorkflowTests : IDisposable
 
     [UiFact] public async Task CancellationPublishesNothingAndOriginalAcsCannotBeExported()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(project);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(project);
         string output=Path.Combine(root,"cancelled");Task<bool> exporting=vm.ExportAcdAsync(output);vm.CancelFileCommand.Execute(null);
         Assert.False(await exporting);Assert.False(Directory.Exists(output));Assert.Empty(Directory.GetDirectories(root,".agentstudio-acd-*"));
         string acs=Path.Combine(root,"greet.acs");AcsCompiler.Compile(ProjectDocument.Open(project),acs);
@@ -55,10 +55,10 @@ public sealed class AcdExportWorkflowTests : IDisposable
 
     [UiFact] public void TheFileMenuOffersExportAcd()
     {
-        var window=new MainWindow();
+        var window=new CharacterEditorWindow();
         try
         {
-            var vm=Assert.IsType<MainWindowViewModel>(window.DataContext);var menu=window.BuildOpenMenu();
+            var vm=Assert.IsType<CharacterEditorViewModel>(window.DataContext);var menu=window.BuildOpenMenu();
             var export=menu.Items.OfType<MenuItem>().Single(i=>Equals(i.Header,"_Export"));
             Assert.Same(vm.ExportAcdCommand,Assert.IsType<MenuItem>(Assert.Single(export.Items)).Command);
             Assert.Equal("_ACD…",((MenuItem)export.Items[0]).Header);

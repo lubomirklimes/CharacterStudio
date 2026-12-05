@@ -1,0 +1,31 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.PackageLocalizationPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="Localization">
+    <!-- DataContext: PackageWorkspaceViewModel. The package languages and the ids × languages table, with the SDK's language selection
+         for missing variants. The language columns are built in code (they follow the package languages). -->
+    <UserControl.Resources>
+        <ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Packaging/Views/PackageStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel Margin="12,8">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Style="{StaticResource PanelTitle}" Text="Localization"/>
+            <WrapPanel Margin="0,4,0,4">
+                <TextBlock Text="Languages (preferred first):" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="LanguageList" ItemsSource="{Binding PackageLanguages}" MinWidth="70" Margin="0,0,4,0" VerticalAlignment="Center" AutomationProperties.Name="Package languages"
+                          ToolTip="The package languages; the first is the default"/>
+                <Button Style="{StaticResource Small}" Margin="0,0,4,0" Tag="{StaticResource MoveUpIcon}" Content="First" Command="{Binding MoveLanguageUpCommand}" CommandParameter="{Binding SelectedItem, ElementName=LanguageList}"
+                        AutomationProperties.Name="Move language earlier" ToolTip="Move the selected language earlier: the first language is the default"/>
+                <Button Style="{StaticResource Small}" Margin="0,0,12,0" Tag="{StaticResource DeleteIcon}" Content="Remove" Command="{Binding RemoveLanguageCommand}" CommandParameter="{Binding SelectedItem, ElementName=LanguageList}"
+                        AutomationProperties.Name="Remove language" ToolTip="Remove the selected language from the package languages"/>
+                <TextBox x:Name="NewLanguage" Width="70" Margin="0" VerticalAlignment="Center" AutomationProperties.Name="New language tag" ToolTip="A BCP 47 language tag, for example cs or de-CH"/>
+                <Button Style="{StaticResource Small}" Margin="4,0,0,0" Tag="{StaticResource PlusIcon}" Content="Add language" Command="{Binding AddLanguageCommand}" CommandParameter="{Binding Text, ElementName=NewLanguage}"
+                        ToolTip="Add the typed language tag to the package languages"/>
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Muted}" Text="{Binding LocalizationSummary}"/>
+            <TextBlock Style="{StaticResource Muted}" FontSize="11" Text="✓ variant present · → x: the SDK uses variant x (CP §9 fallback) · double-click a cell to open or create its variant"/>
+        </StackPanel>
+        <DataGrid x:Name="LocalizationGrid" ItemsSource="{Binding Localization}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionUnit="Cell" Margin="0,4,0,0"
+                  GridLinesVisibility="All" HorizontalGridLinesBrush="{StaticResource SeparatorBrush}" VerticalGridLinesBrush="{StaticResource SeparatorBrush}"
+                  BorderBrush="{StaticResource PanelBorderBrush}" Background="{StaticResource SurfaceBrush}"
+                  AutomationProperties.Name="Localization table" MouseDoubleClick="OnLocalizationDoubleClick"/>
+    </DockPanel>
+</UserControl>

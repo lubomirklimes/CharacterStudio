@@ -5,7 +5,7 @@ namespace CharacterStudio.App;
 /// (<see cref="ZoomStepIndex"/>), the displayed value and the step commands all read and write it, so the slider, the buttons,
 /// Ctrl + mouse wheel and the status bar can never disagree. Zoom is a view setting: it never touches project data or the history.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     public RelayCommand ZoomInCommand { get; private set; } = null!;
     public RelayCommand ZoomOutCommand { get; private set; } = null!;
@@ -21,10 +21,10 @@ public sealed partial class MainWindowViewModel
         set => Zoom = CanvasNavigation.LevelAt(value);
     }
 
-    /// <summary>The zoom as a magnification (canvas pixel → screen pixels), e.g. "8×".</summary>
-    public string ZoomText => $"{Zoom}×";
-    public string ZoomToolTip => $"Zoom {Zoom}× ({Zoom * 100:N0} %) · {CanvasNavigation.MinZoom}× to {CanvasNavigation.MaxZoom}×\n"
-        + "Ctrl + mouse wheel: zoom at the pointer\nMouse wheel: scroll up and down · Shift + wheel: scroll left and right\nMiddle button + drag: pan with any tool";
+    /// <summary>The zoom as a percentage of actual size, e.g. "67 %" or "800 %".</summary>
+    public string ZoomText => CanvasNavigation.Percent(Zoom);
+    public string ZoomToolTip => $"Zoom {CanvasNavigation.Percent(Zoom)} · {CanvasNavigation.Percent(CanvasNavigation.MinZoom)} to {CanvasNavigation.Percent(CanvasNavigation.MaxZoom)}\n"
+        + "Ctrl + mouse wheel: zoom at the pointer\nMouse wheel: scroll up and down · Shift + wheel: scroll left and right\nMiddle button + drag: pan with any tool\nFit to view: the largest zoom that shows the whole canvas";
 
     void InitializeCanvasZoom()
     {
@@ -34,7 +34,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>Largest zoom level at which the canvas fits the given area (DIPs).</summary>
-    public int FitZoomFor(double availableWidth, double availableHeight) =>
+    public double FitZoomFor(double availableWidth, double availableHeight) =>
         document?.Character is { } c ? CanvasNavigation.FitZoom(c.Width, c.Height, availableWidth, availableHeight) : CanvasNavigation.MinZoom;
 
     void OnZoomChanged()

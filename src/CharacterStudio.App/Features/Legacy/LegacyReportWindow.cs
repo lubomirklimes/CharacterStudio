@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace CharacterStudio.App;
 
@@ -10,8 +9,13 @@ public sealed class LegacyReportWindow : Window
     public LegacyReportWindow(string title, string text)
     {
         Title = title; Width = 760; Height = 560; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
+        // The shared theme, like every dialog: window background, text color and fonts.
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml", UriKind.Relative) });
+        SetResourceReference(BackgroundProperty, "WindowBackgroundBrush"); SetResourceReference(ForegroundProperty, "TextPrimaryBrush");
+        SetResourceReference(FontFamilyProperty, "UiFontFamily"); FontSize = 12;
         var box = new TextBox { Text = text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            FontFamily = new FontFamily("Consolas, Segoe UI"), FontSize = 12, BorderThickness = new Thickness(0), Padding = new Thickness(6) };
+            FontSize = 12, BorderThickness = new Thickness(0), Padding = new Thickness(6) };
+        box.SetResourceReference(FontFamilyProperty, "CodeFontFamily");
         System.Windows.Automation.AutomationProperties.SetName(box, "Report text");
         var copy = new Button { Content = "Copy", Padding = new Thickness(12, 3, 12, 3), Margin = new Thickness(0, 0, 8, 0) };
         copy.Click += (_, _) => Clipboard.SetText(text);

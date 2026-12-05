@@ -9,7 +9,7 @@ namespace CharacterStudio.App;
 /// rows change; the multi-selection is passed to the view model (repairs of several findings, ignore).</summary>
 public partial class DiagnosticsPanelView : UserControl
 {
-    MainWindowViewModel? model;
+    CharacterEditorViewModel? model;
     bool syncing;
 
     public DiagnosticsPanelView()
@@ -18,15 +18,15 @@ public partial class DiagnosticsPanelView : UserControl
         DataContextChanged += (_, e) =>
         {
             if (model != null) model.PropertyChanged -= OnModelChanged;
-            model = e.NewValue as MainWindowViewModel; if (model != null) { model.PropertyChanged += OnModelChanged; Rebuild(); }
+            model = e.NewValue as CharacterEditorViewModel; if (model != null) { model.PropertyChanged += OnModelChanged; Rebuild(); }
         };
         FindingList.SelectionChanged += (_, _) => { if (!syncing && model != null) model.SetSelectedDiagnostics(FindingList.SelectedItems.OfType<FindingRow>()); };
     }
 
     void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainWindowViewModel.FindingRows) or nameof(MainWindowViewModel.DiagnosticGroupBy)) Rebuild();
-        if (e.PropertyName is nameof(MainWindowViewModel.SelectedDiagnostic) && model?.SelectedDiagnostic is { } row) FindingList.ScrollIntoView(row);
+        if (e.PropertyName is nameof(CharacterEditorViewModel.FindingRows) or nameof(CharacterEditorViewModel.DiagnosticGroupBy)) Rebuild();
+        if (e.PropertyName is nameof(CharacterEditorViewModel.SelectedDiagnostic) && model?.SelectedDiagnostic is { } row) FindingList.ScrollIntoView(row);
     }
 
     void Rebuild()

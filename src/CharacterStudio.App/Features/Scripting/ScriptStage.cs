@@ -63,7 +63,7 @@ public sealed class ScriptStageCharacter : ScriptObservable
 }
 
 /// <summary>
-/// The Script workspace's stage: one <see cref="ManualClock"/>, one <see cref="AgentHost"/> on it, the one <see cref="ScriptHost"/> that
+/// The Script editor's stage: one <see cref="ManualClock"/>, one <see cref="AgentHost"/> on it, the one <see cref="ScriptHost"/> that
 /// owns that clock, and an <see cref="AgentStage"/> that only presents (<c>drivesHost: false</c>). It never shares the Playback tab's agent.
 /// </summary>
 /// <remarks>
@@ -151,7 +151,7 @@ public sealed class ScriptStage : ScriptObservable, IScriptRunHost, IDisposable
     /// <summary>Raised on the UI thread after every <c>ScriptHost.Advance</c> (also an empty one), after the stage was presented.</summary>
     public event EventHandler<ScriptAdvanceResult>? Advanced;
 
-    /// <summary>The character opened in the Character workspace; a frozen snapshot of it is taken when a run starts.</summary>
+    /// <summary>The character opened in the Character editor; a frozen snapshot of it is taken when a run starts.</summary>
     public void SetEditableCharacter(Func<ICharacterSource?> current, Func<string> displayName) => Bindings.SetEditableCharacter(current, displayName);
     public void SetEditableCharacter(Func<ICharacterSource?> current, string displayName) => Bindings.SetEditableCharacter(current, () => displayName);
 

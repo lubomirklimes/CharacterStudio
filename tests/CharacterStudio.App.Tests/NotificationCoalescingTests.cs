@@ -114,9 +114,9 @@ public sealed class NotificationCoalescingTests : IDisposable
     sealed record Run(Dictionary<string, object?> Before, Dictionary<string, object?> After, Recorder Recorder, Dictionary<string, bool> CommandsBefore, Dictionary<string, bool> CommandsAfter,
         Dictionary<string, object?> AnimationsAfter, Recorder AnimationsRecorder);
 
-    static async Task<Run> Measure(string project, bool coalesce, Func<MainWindowViewModel, MainWindow, Task> setup, Func<MainWindowViewModel, MainWindow, Task> operation)
+    static async Task<Run> Measure(string project, bool coalesce, Func<CharacterEditorViewModel, CharacterEditorWindow, Task> setup, Func<CharacterEditorViewModel, CharacterEditorWindow, Task> operation)
     {
-        var window = new MainWindow { Width = 1100, Height = 760 }; var vm = (MainWindowViewModel)window.DataContext; vm.CoalesceNotifications = coalesce;
+        var window = new CharacterEditorWindow { Width = 1100, Height = 760 }; var vm = (CharacterEditorViewModel)window.DataContext; vm.CoalesceNotifications = coalesce;
         try
         {
             window.Show(); await vm.OpenProjectAsync(project); await vm.SelectionTask; await vm.DiagnosticsTask;
@@ -157,10 +157,10 @@ public sealed class NotificationCoalescingTests : IDisposable
         Assert.True(on.Recorder.Total <= off.Recorder.Total, $"{scenario}: coalesced {on.Recorder.Total} > original {off.Recorder.Total}");
     }
 
-    static readonly (string Name, Func<MainWindowViewModel, MainWindow, Task> Setup, Func<MainWindowViewModel, MainWindow, Task> Operation)[] Scenarios =
+    static readonly (string Name, Func<CharacterEditorViewModel, CharacterEditorWindow, Task> Setup, Func<CharacterEditorViewModel, CharacterEditorWindow, Task> Operation)[] Scenarios =
     [
-        ("timeline click (Frame Editor)", async (vm, w) => { ((TabControl)w.FindName("DetailsTabs")).SelectedIndex = 1; await Task.CompletedTask; },
-            (vm, w) => { ((ListBox)w.FindName("SourceTimeline")).SelectedItem = vm.FrameRows[1]; return Task.CompletedTask; }),
+        ("timeline click (Frame Editor)", async (vm, w) => { ((TabControl)w.Named("DetailsTabs")).SelectedIndex = 1; await Task.CompletedTask; },
+            (vm, w) => { ((ListBox)w.Named("SourceTimeline")).SelectedItem = vm.FrameRows[1]; return Task.CompletedTask; }),
         ("frame index (Playback)", (vm, w) => Task.CompletedTask, (vm, w) => { vm.SelectedFrameIndex = 3; return Task.CompletedTask; }),
         ("multi selection", (vm, w) => Task.CompletedTask, (vm, w) => { vm.SetTimelineSelection([0, 1, 3], 3); return Task.CompletedTask; }),
         ("animation switch", (vm, w) => Task.CompletedTask, async (vm, w) => { vm.SelectedAnimationIndex = 1; await vm.SelectionTask; }),
@@ -193,12 +193,12 @@ public sealed class NotificationCoalescingTests : IDisposable
             foreach (string project in new[] { "Panda", "Genie" })
             {
                 string dir = Path.Combine(fixtures, project);
-                Func<MainWindowViewModel, MainWindow, Task> editor = (vm, w) => { ((TabControl)w.FindName("DetailsTabs")).SelectedIndex = 1; return Task.CompletedTask; };
-                Func<MainWindowViewModel, MainWindow, Task> click = (vm, w) => { ((ListBox)w.FindName("SourceTimeline")).SelectedItem = vm.FrameRows[^1]; return Task.CompletedTask; };
+                Func<CharacterEditorViewModel, CharacterEditorWindow, Task> editor = (vm, w) => { ((TabControl)w.Named("DetailsTabs")).SelectedIndex = 1; return Task.CompletedTask; };
+                Func<CharacterEditorViewModel, CharacterEditorWindow, Task> click = (vm, w) => { ((ListBox)w.Named("SourceTimeline")).SelectedItem = vm.FrameRows[^1]; return Task.CompletedTask; };
                 var off = await Measure(dir, false, editor, click); var on = await Measure(dir, true, editor, click);
                 AssertEquivalent(project + " frame click", off, on);
                 Assert.True(on.Recorder.Total * 2 < off.Recorder.Total, $"{project}: {on.Recorder.Total} vs {off.Recorder.Total} notifications");
-                Func<MainWindowViewModel, MainWindow, Task> other = async (vm, w) => { vm.SelectedAnimationIndex = vm.AnimationNames.Length - 1; await vm.SelectionTask; };
+                Func<CharacterEditorViewModel, CharacterEditorWindow, Task> other = async (vm, w) => { vm.SelectedAnimationIndex = vm.AnimationNames.Length - 1; await vm.SelectionTask; };
                 off = await Measure(dir, false, editor, other); on = await Measure(dir, true, editor, other);
                 AssertEquivalent(project + " animation switch", off, on);
             }
@@ -210,13 +210,13 @@ public sealed class NotificationCoalescingTests : IDisposable
     {
         OnSta(async () =>
         {
-            var window = new MainWindow { Width = 1100, Height = 760 }; var vm = (MainWindowViewModel)window.DataContext;
+            var window = new CharacterEditorWindow { Width = 1100, Height = 760 }; var vm = (CharacterEditorViewModel)window.DataContext;
             try
             {
                 window.Show(); await vm.OpenProjectAsync(root); await vm.SelectionTask;
-                ((TabControl)window.FindName("DetailsTabs")).SelectedIndex = 1;
-                var timeline = (ListBox)window.FindName("SourceTimeline"); var editor = (FrameEditorView)window.FindName("FrameEditorPane");
-                var layers = (ListBox)editor.FindName("LayerList"); var picker = (ComboBox)editor.FindName("LayerImagePicker"); var image = (Image)window.FindName("CharacterImage");
+                ((TabControl)window.Named("DetailsTabs")).SelectedIndex = 1;
+                var timeline = (ListBox)window.Named("SourceTimeline"); var editor = (FrameEditorView)window.Named("FrameEditorPane");
+                var layers = (ListBox)editor.FindName("LayerList"); var picker = (ComboBox)editor.FindName("LayerImagePicker"); var image = (Image)window.Named("CharacterImage");
                 async Task Settle() { await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout(); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); }
                 void Synchronized(int frame)
                 {
@@ -310,7 +310,7 @@ public sealed class NotificationCoalescingTests : IDisposable
     {
         int owner = Environment.CurrentManagedThreadId; Assert.Equal(ApartmentState.STA, Thread.CurrentThread.GetApartmentState());
         Assert.NotNull(Dispatcher.FromThread(Thread.CurrentThread)); // xUnit wraps the dispatcher context in AsyncTestSyncContext
-        using var vm = new MainWindowViewModel(); var threads = new HashSet<int>();
+        using var vm = new CharacterEditorViewModel(); var threads = new HashSet<int>();
         vm.PropertyChanged += (_, _) => { lock (threads) threads.Add(Environment.CurrentManagedThreadId); };
         await vm.OpenProjectAsync(root); await vm.SelectionTask; Assert.Equal(owner, Environment.CurrentManagedThreadId);
         for (int i = 0; i < 20; i++) { vm.SelectedAnimationIndex = i % 2; vm.SelectedFrameIndex = 0; await vm.SelectionTask; }
@@ -321,8 +321,8 @@ public sealed class NotificationCoalescingTests : IDisposable
     /// the per-instance scope collections and the per-thread command deferral.</summary>
     [Fact] public void NotificationFromAnotherThreadDuringAnOpenScopeIsRejected()
     {
-        using var vm = new MainWindowViewModel();
-        var open = typeof(MainWindowViewModel).GetMethod("Notifications", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        using var vm = new CharacterEditorViewModel();
+        var open = typeof(CharacterEditorViewModel).GetMethod("Notifications", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var scope = (IDisposable)open.Invoke(vm, null)!;
         try
         {

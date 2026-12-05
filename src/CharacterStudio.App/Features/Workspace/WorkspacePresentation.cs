@@ -6,9 +6,8 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
-    public const string SupportedOpenFilter = "All supported|*.acs;agentstudio.project.json|ACS characters (*.acs)|*.acs|CharacterStudio projects (agentstudio.project.json)|agentstudio.project.json";
 
     public Task OpenPathAsync(string path)
     {

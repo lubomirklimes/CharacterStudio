@@ -17,7 +17,7 @@ public sealed class PixelEditorAssetLifetimeTests
         try
         {
             ProjectDocument.CreateAuthored(3,2,[0xa0000000,0xb0ff0000],7).Save(root);
-            using var model=new MainWindowViewModel();await model.OpenProjectAsync(root);
+            using var model=new CharacterEditorViewModel();await model.OpenProjectAsync(root);
             string id=await model.CreateBlankImageAsync(3,2);
             var session=Assert.IsType<PixelEditorSession>(model.CreateAssetPixelEditorSession(id));
             byte[] expected=session.ReadPixels();Assert.All(expected,p=>Assert.Equal(7,p));

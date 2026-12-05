@@ -1,0 +1,68 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.ScriptExplorerView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App" AutomationProperties.Name="Script explorer">
+    <!-- DataContext: ScriptWorkspaceViewModel. The open scripts, the procedures of the active one and its character bindings, each sized to its
+         content (the procedures take the remaining height up to what they need; the bindings at most about half of the pane, then scrolled);
+         the splitters resize the rows. -->
+    <UserControl.Resources>
+        <ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Scripting/Views/ScriptStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="5"/><RowDefinition x:Name="ProceduresRow" Height="1000*" MinHeight="64"/><RowDefinition Height="5"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Scripts" Style="{StaticResource PaneHeaderText}"/>
+            <ListBox x:Name="DocumentList" Style="{StaticResource PaneList}" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}" AutomationProperties.Name="Open scripts"
+                     MinHeight="46" MaxHeight="150" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <DockPanel.Style>
+                                <Style TargetType="DockPanel">
+                                    <Setter Property="ToolTip" Value="{Binding FilePath, TargetNullValue='Not saved yet'}"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding IsEmbedded}" Value="True"><Setter Property="ToolTip" Value="A script of an open package: Save applies it to the package"/></DataTrigger></Style.Triggers>
+                                </Style>
+                            </DockPanel.Style>
+                            <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource RowGlyphButton}"
+                                    Command="{Binding DataContext.CloseDocumentCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="Close script" ToolTip="Close (Ctrl+F4)"/>
+                            <TextBlock DockPanel.Dock="Right" Text=" *" Foreground="{StaticResource ErrorBrush}" FontWeight="SemiBold" ToolTip="Unsaved changes"
+                                       Visibility="{Binding IsModified, Converter={StaticResource BoolToVisibility}}"/>
+                            <Viewbox DockPanel.Dock="Left" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center">
+                                <Path Width="20" Height="20" Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.6" StrokeLineJoin="Round">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Data" Value="{StaticResource ScriptDocIcon}"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsEmbedded}" Value="True"><Setter Property="Data" Value="{StaticResource PackageDocIcon}"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                            </Viewbox>
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="Transparent" ResizeDirection="Rows" IsTabStop="False"/>
+        <DockPanel Grid.Row="2">
+            <TextBlock DockPanel.Dock="Top" Text="Procedures" Style="{StaticResource PaneHeaderText}" Margin="2,4,0,4"/>
+            <ListBox x:Name="ProcedureList" Style="{StaticResource PaneList}" ItemsSource="{Binding Procedures}" SelectedItem="{Binding SelectedProcedure}" AutomationProperties.Name="Procedures"
+                     ToolTip="Go to procedure (Ctrl+Shift+O): the selection follows the caret; Enter or a click returns to the code"
+                     PreviewMouseLeftButtonUp="OnProcedureClicked" KeyDown="OnProcedureKey">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding Kind}">
+                            <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource TextMutedBrush}"/> <Run Text="{Binding Name, Mode=OneWay}"/>
+                        </TextBlock>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <GridSplitter Grid.Row="3" HorizontalAlignment="Stretch" Background="Transparent" ResizeDirection="Rows" IsTabStop="False"/>
+        <ScrollViewer x:Name="BindingsScroller" Grid.Row="4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,2,0,0">
+            <local:ScriptBindingsView x:Name="BindingsPane" Bindings="{Binding Stage.Bindings}"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

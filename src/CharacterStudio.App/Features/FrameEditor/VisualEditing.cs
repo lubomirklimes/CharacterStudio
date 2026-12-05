@@ -9,7 +9,7 @@ namespace CharacterStudio.App;
 
 public sealed record PreviewLayer(int Index,BitmapSource Image,double X,double Y,double Width,double Height);
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     int[] timelineSelection=[];
     bool snapToGrid;

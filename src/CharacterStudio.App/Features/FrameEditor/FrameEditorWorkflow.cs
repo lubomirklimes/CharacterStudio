@@ -16,7 +16,7 @@ public sealed record MouthShapeOption(MouthShape Shape, bool Defined, bool Selec
 // Frame Editor workflows layered on the existing drafts and commands: the compact header, adding a layer with a chosen
 // image, sound assignment/preview/clear, the configured-branch list, and the mouth-shape buttons. All changes still go
 // through the existing ProjectLayerEditing / ProjectControlEditing / mouth mutations, so validation and Undo/Redo are unchanged.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     IAudioSink? previewSink;
     string soundStatus = "";

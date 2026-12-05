@@ -24,13 +24,13 @@ public sealed class CompareRenderingSurfaceTests
     // Two visibly different frames: red block top-left, blue block bottom-right.
     static RepairProject Project() => new(16, 12, [(["1111", "1111", "1111"], 1, 1), (["3333", "3333", "3333"], 10, 7)]);
 
-    sealed class Surface(MainWindow window)
+    sealed class Surface(CharacterEditorWindow window)
     {
-        public MainWindowViewModel Vm => (MainWindowViewModel)window.DataContext;
-        public Image Playback => (Image)window.FindName("CharacterImage");
-        public Image Compare => (Image)window.FindName("CompareImageView");
-        public Image Stroke => (Image)window.FindName("PaintPreviewView");
-        public FrameworkElement Canvas => (FrameworkElement)window.FindName("CharacterSurface");
+        public CharacterEditorViewModel Vm => (CharacterEditorViewModel)window.DataContext;
+        public Image Playback => (Image)window.Named("CharacterImage");
+        public Image Compare => (Image)window.Named("CompareImageView");
+        public Image Stroke => (Image)window.Named("PaintPreviewView");
+        public FrameworkElement Canvas => (FrameworkElement)window.Named("CharacterSurface");
         public void Layout() { var c = (FrameworkElement)window.Content; c.Measure(new Size(1400, 900)); c.Arrange(new Rect(0, 0, 1400, 900)); c.UpdateLayout(); }
 
         /// <summary>The pixels the character surface displays (all its layers, as composed by WPF).</summary>
@@ -52,16 +52,16 @@ public sealed class CompareRenderingSurfaceTests
         }
     }
 
-    static async Task<(MainWindow Window, Surface Surface)> Open(string path)
+    static async Task<(CharacterEditorWindow Window, Surface Surface)> Open(string path)
     {
         // A real, shown (off-screen) window, so WPF renders its images as on the desktop.
-        var window = new MainWindow { Width = 1400, Height = 900, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        var window = new CharacterEditorWindow { Width = 1400, Height = 900, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
         window.Show(); var s = new Surface(window); s.Layout();
         await s.Vm.OpenPathAsync(path); await s.Vm.SelectionTask; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); s.Vm.Zoom = 4; s.Layout();
         return (window, s);
     }
 
-    static void Close(MainWindow window, Surface s) { s.Vm.UnsavedChangesPrompt = () => Task.FromResult(UnsavedChoice.Discard); window.Close(); }
+    static void Close(CharacterEditorWindow window, Surface s) { s.Vm.UnsavedChangesPrompt = () => Task.FromResult(UnsavedChoice.Discard); window.Close(); }
 
     static int Differing(byte[] a, byte[] b) { int n = 0; for (int i = 0; i < a.Length; i += 4) if (a[i] != b[i] || a[i + 1] != b[i + 1] || a[i + 2] != b[i + 2] || a[i + 3] != b[i + 3]) n++; return n; }
 
@@ -85,8 +85,8 @@ public sealed class CompareRenderingSurfaceTests
             Assert.True(Differing(rendered["IndexDifference"], current) > 100);
             // Side by side: the reference viewport becomes visible and shows the reference.
             vm.CompareView = CompareView.SideBySide; s.Layout();
-            var side = (FrameworkElement)window.FindName("ReferenceViewport"); Assert.Equal(Visibility.Visible, side.Visibility); Assert.True(side.ActualWidth > 0);
-            Assert.Same(vm.ReferenceImage, ((Image)window.FindName("ReferenceImageView")).Source);
+            var side = (FrameworkElement)window.Named("ReferenceViewport"); Assert.Equal(Visibility.Visible, side.Visibility); Assert.True(side.ActualWidth > 0);
+            Assert.Same(vm.ReferenceImage, ((Image)window.Named("ReferenceImageView")).Source);
             // Onion skin: every opacity, tint and swap give a different picture; 0 % and 100 % show one frame each.
             vm.CompareView = CompareView.OnionSkin; vm.OnionTint = false; var onion = new List<byte[]>();
             foreach (int opacity in new[] { 0, 25, 50, 75, 100 }) { vm.OnionOpacity = opacity; s.AssertComparisonShown(); onion.Add(s.Render()); }

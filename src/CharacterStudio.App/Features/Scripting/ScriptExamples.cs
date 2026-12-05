@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace CharacterStudio.App;
 
-/// <summary>A script the Script workspace offers under New ▾: the empty template or an embedded example.</summary>
+/// <summary>A script the Script editor offers under New ▾: the empty template or an embedded example.</summary>
 public sealed record ScriptExample(string Title, string FileName, string Text)
 {
     public override string ToString() => Title;

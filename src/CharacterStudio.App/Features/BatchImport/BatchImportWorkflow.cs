@@ -6,7 +6,7 @@ namespace CharacterStudio.App;
 
 // Batch animation import: the window plans with BatchImportService; the project change is one
 // ProjectDocument.ImportAnimationBatch history entry applied through the shared structure-refresh path.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     /// <summary>The open editable project (read-only use by planners); null for original ACS files.</summary>
     public ProjectDocument? EditableProject => document?.Project;

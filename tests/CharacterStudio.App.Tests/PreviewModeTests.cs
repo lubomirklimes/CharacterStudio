@@ -24,9 +24,9 @@ public sealed class PreviewModeTests : IDisposable
     }
     public void Dispose()=>Directory.Delete(root,true);
 
-    async Task<MainWindowViewModel> Open(Func<double> clock)
+    async Task<CharacterEditorViewModel> Open(Func<double> clock)
     {
-        var vm=new MainWindowViewModel(milliseconds:clock);await vm.OpenProjectAsync(root);
+        var vm=new CharacterEditorViewModel(milliseconds:clock);await vm.OpenProjectAsync(root);
         vm.SelectedAnimationIndex=0;await vm.SelectionTask;return vm;
     }
 
@@ -54,7 +54,7 @@ public sealed class PreviewModeTests : IDisposable
         vm.StopCommand.Execute(null);Assert.Equal(PreviewMode.SourceOrder,vm.ActivePreviewMode);Assert.Equal("Greet",vm.PreviewSubjectText);
     }
 
-    static async Task Settle(MainWindowViewModel vm)
+    static async Task Settle(CharacterEditorViewModel vm)
     { Task current; do { current=vm.RequestTask; await current; } while(!ReferenceEquals(current,vm.RequestTask)); }
 
     [UiFact] public async Task SequenceIsReusableAndReportsEachStepsOutcome()
@@ -197,7 +197,7 @@ public sealed class PreviewModeTests : IDisposable
         byte[] White={250,250,250,255},Black={0,0,0,255};
         var rgba=new byte[5*5*4];
         for(int y=0;y<5;y++)for(int x=0;x<5;x++){bool ring=x is 1 or 3&&y is >=1 and <=3||y is 1 or 3&&x is >=1 and <=3;(ring?Black:White).CopyTo(rgba,(y*5+x)*4);}
-        int cleared=MainWindowViewModel.ClearBackground(rgba,5,5,[255,255,255],24);
+        int cleared=CharacterEditorViewModel.ClearBackground(rgba,5,5,[255,255,255],24);
         Assert.Equal(16,cleared);Assert.Equal(0,rgba[3]);Assert.Equal(255,rgba[(2*5+2)*4+3]);Assert.Equal(255,rgba[(1*5+1)*4+3]);
     }
 

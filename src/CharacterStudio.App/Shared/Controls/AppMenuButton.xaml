@@ -1,0 +1,20 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.AppMenuButton" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App" Focusable="False" IsTabStop="False">
+    <!-- The application menu of every editor: Start window, Open (any document), Settings and About. The commands are the shell's
+         AppCommands, handled by the window the menu belongs to. -->
+    <UserControl.Resources><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></UserControl.Resources>
+    <Button x:Name="MenuButton" Style="{StaticResource ActionButton}" Padding="6,7" Margin="1,0" Tag="{StaticResource AppMenuIcon}" Click="OpenMenu"
+            AutomationProperties.Name="Application menu" ToolTip="Start window, Open, Settings and About">
+        <Button.ContextMenu>
+            <ContextMenu x:Name="Menu" AutomationProperties.Name="Application menu">
+                <MenuItem Header="_Start Window" Command="local:AppCommands.ShowStart" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                <MenuItem Header="_Open…" Command="local:AppCommands.OpenDocument" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                          ToolTip="Open any character, project, script or package in its editor"/>
+                <Separator/>
+                <MenuItem Header="Se_ttings…" Command="local:AppCommands.Settings" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                          ToolTip="Protected directories that save, compile, export and build never write into"/>
+                <MenuItem Header="_About CharacterStudio" Command="local:AppCommands.About" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+            </ContextMenu>
+        </Button.ContextMenu>
+    </Button>
+</UserControl>

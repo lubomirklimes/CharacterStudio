@@ -30,15 +30,6 @@ public sealed class PackageTreeNode : ScriptObservable
     public PackSeverity? Badge { get => badge; set { if (Set(ref badge, value)) { Changed(nameof(HasError)); Changed(nameof(HasWarning)); } } }
     public bool HasError => badge == PackSeverity.Error;
     public bool HasWarning => badge == PackSeverity.Warning;
-    /// <summary>Icon resource key of the node kind.</summary>
-    public string Glyph => Kind switch
-    {
-        PackageNodeKind.Package => "▣",
-        PackageNodeKind.Characters or PackageNodeKind.Character => "☺",
-        PackageNodeKind.Scripts or PackageNodeKind.Script => "ƒ",
-        PackageNodeKind.Resources or PackageNodeKind.Resource => "▤",
-        _ => "🌐",
-    };
     public override string ToString() => title;
 }
 

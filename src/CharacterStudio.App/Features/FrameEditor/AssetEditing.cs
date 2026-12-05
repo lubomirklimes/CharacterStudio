@@ -9,7 +9,7 @@ namespace CharacterStudio.App;
 public sealed record PixelEditorSession(string ImageId,int Width,int Height,uint[] Palette,byte TransparentIndex,
     Func<byte[]> ReadPixels,Func<byte[],Task<bool>> ApplyStroke,Func<bool,Task> NavigateHistory,Func<bool,bool> CanNavigateHistory,Func<string> ReadStatus);
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     string replacementSound="",mouthEditorImage="",mouthEditorX="0",mouthEditorY="0",assetStatus="";
     MouthShape mouthEditorShape;

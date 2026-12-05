@@ -191,7 +191,7 @@ public abstract class PackageItemEditor : PackageEditorBase
     public string Origin => Current switch
     {
         { Origin: PackageItemOrigin.File, SourcePath: { } p } => "Added from " + p,
-        { Origin: PackageItemOrigin.CharacterWorkspace } => "ACS snapshot of the Character workspace",
+        { Origin: PackageItemOrigin.CharacterWorkspace } => "ACS snapshot of the Character editor",
         { Origin: PackageItemOrigin.Package } => "From the opened package",
         _ => "Created in CharacterStudio",
     };

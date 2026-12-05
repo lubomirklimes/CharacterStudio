@@ -51,8 +51,8 @@ public sealed class ScriptPackageRun(string scriptText, string description, Func
 }
 
 /// <summary>
-/// The link of a Script workspace document to a script entry of the package open in the Package workspace. The document's Save applies
-/// its text to the package authoring state (the package itself is saved in the Package workspace); the document never writes a file.
+/// The link of a Script editor document to a script entry of the package open in the Package editor. The document's Save applies
+/// its text to the package authoring state (the package itself is saved in the Package editor); the document never writes a file.
 /// </summary>
 public interface IScriptPackageLink
 {

@@ -24,6 +24,7 @@ public partial class EditingStripView : UserControl
                 bar.Dispatcher.BeginInvoke(() => Remeasure(bar), System.Windows.Threading.DispatcherPriority.Loaded);
             }
         };
+        EditingStrip.SizeChanged += (_, e) => { if (e.WidthChanged) ArrangeRows(); };
         // Contextual groups appear and disappear with the tool (for example the color settings): rows that stay visible must re-decide
         // what overflows, or a group measured while collapsed would stay in the overflow menu.
         DataContextChanged += (_, e) =>
@@ -35,8 +36,28 @@ public partial class EditingStripView : UserControl
 
     void ToolChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is not (nameof(MainWindowViewModel.CanvasTool) or nameof(MainWindowViewModel.IsRepairPreviewActive) or nameof(MainWindowViewModel.HasCopiedRepair))) return;
+        if (e.PropertyName is not (nameof(CharacterEditorViewModel.CanvasTool) or nameof(CharacterEditorViewModel.IsRepairPreviewActive) or nameof(CharacterEditorViewModel.HasCopiedRepair))) return;
         Dispatcher.BeginInvoke(() => { foreach (var bar in Bars(this)) Remeasure(bar); }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Below this strip width each tab's second row joins the first row's band (see <see cref="ArrangeRows"/>).</summary>
+    public const double CompactWidth = 640;
+    static readonly string[] SecondRows = ["ToolsContextRow", "CompareSelectionControls", "TransformMeasureRow", "MultiFrameControls", "DiagnosticsDisplayRow"];
+
+    /// <summary>A narrow canvas keeps one row of strip commands: the second row of every tab moves behind the first in the same tray band,
+    /// where the tray shrinks it to its overflow menu (▾) before the first row loses anything. A wide canvas shows both rows. (The tray
+    /// itself writes the band properties, so a style trigger cannot switch them.)</summary>
+    void ArrangeRows()
+    {
+        bool compact = EditingStrip.ActualWidth > 0 && EditingStrip.ActualWidth < CompactWidth;
+        foreach (var bar in SecondRows.Select(name => FindName(name)).OfType<ToolBar>())
+        {
+            int band = compact ? 0 : 1, index = compact ? 1 : 0;
+            if (bar.Band != band || bar.BandIndex != index) { bar.Band = band; bar.BandIndex = index; }
+        }
+        // A row alone in its band spans the strip, so its overflow button sits at the right edge (a tray sizes toolbars to their content).
+        double rowWidth = compact ? 0 : Math.Max(0, EditingStrip.ActualWidth - EditingStrip.Padding.Left - EditingStrip.Padding.Right - EditingStrip.BorderThickness.Left - EditingStrip.BorderThickness.Right);
+        foreach (var bar in Bars(this)) bar.MinWidth = rowWidth;
     }
 
     static IEnumerable<ToolBar> Bars(EditingStripView strip) =>
@@ -57,13 +78,13 @@ public partial class EditingStripView : UserControl
     /// <summary>Less common propagation options in one overflow menu.</summary>
     void PropagationMenuClick(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not MainWindowViewModel vm) return;
+        if (DataContext is not CharacterEditorViewModel vm) return;
         var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = PlacementMode.Bottom }; System.Windows.Automation.AutomationProperties.SetName(menu, "Repair propagation menu");
         menu.Items.Add(new MenuItem { Header = "Paste Repair to _Previous Frame", Command = vm.PasteRepairPreviousCommand });
         menu.Items.Add(new MenuItem { Header = vm.IsCapturingRepair ? "_Finish Capture and Copy" : "Start _Capture", Command = vm.ToggleCaptureCommand });
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "Transfer", IsEnabled = false });
-        foreach (var option in MainWindowViewModel.TransferModeOptions)
+        foreach (var option in CharacterEditorViewModel.TransferModeOptions)
         {
             var item = new MenuItem { Header = option.Label, IsCheckable = true, IsChecked = vm.RepairTransferMode == option.Value };
             if (option.Value == CharacterStudio.Core.RepairTransferMode.ReplayOperation && vm.CopiedRepair is { CanReplay: false } patch)
@@ -71,7 +92,7 @@ public partial class EditingStripView : UserControl
             item.Click += (_, _) => vm.RepairTransferMode = option.Value; menu.Items.Add(item);
         }
         menu.Items.Add(new Separator()); menu.Items.Add(new MenuItem { Header = "Conflicts", IsEnabled = false });
-        foreach (var option in MainWindowViewModel.ConflictPolicyOptions)
+        foreach (var option in CharacterEditorViewModel.ConflictPolicyOptions)
         {
             var item = new MenuItem { Header = option.Label, IsCheckable = true, IsChecked = vm.PatchConflictPolicy == option.Value }; item.Click += (_, _) => vm.PatchConflictPolicy = option.Value; menu.Items.Add(item);
         }
@@ -86,7 +107,7 @@ public partial class EditingStripView : UserControl
 
     void ReferencePngClick(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not MainWindowViewModel vm) return;
+        if (DataContext is not CharacterEditorViewModel vm) return;
         var dialog = new OpenFileDialog { Title = "Reference PNG (read-only)", Filter = "PNG image (*.png)|*.png", CheckFileExists = true };
         if (dialog.ShowDialog(Window.GetWindow(this)) == true) vm.LoadExternalReference(dialog.FileName);
     }

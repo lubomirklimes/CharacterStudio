@@ -30,19 +30,19 @@ public sealed class SelectionSessionTests : IDisposable
         public void Dispose() { }
     }
 
-    async Task<MainWindowViewModel> Open(bool editable, IAudioSink? sink = null)
+    async Task<CharacterEditorViewModel> Open(bool editable, IAudioSink? sink = null)
     {
-        time = 0; var vm = new MainWindowViewModel(milliseconds: () => time, audioSink: sink);
+        time = 0; var vm = new CharacterEditorViewModel(milliseconds: () => time, audioSink: sink);
         if (editable) await vm.OpenProjectAsync(project); else await vm.OpenAsync(acs);
         await vm.SelectionTask; return vm;
     }
-    static async Task Settle(MainWindowViewModel vm)
+    static async Task Settle(CharacterEditorViewModel vm)
     { Task current; do { current = vm.RequestTask; await current; } while (!ReferenceEquals(current, vm.RequestTask)); await vm.MouthTask; await vm.PreviewAudioTask; }
-    static int Index(MainWindowViewModel vm, string name) => Array.IndexOf(vm.AnimationNames, name);
-    static async Task Request(MainWindowViewModel vm, string name, bool interrupt = false)
+    static int Index(CharacterEditorViewModel vm, string name) => Array.IndexOf(vm.AnimationNames, name);
+    static async Task Request(CharacterEditorViewModel vm, string name, bool interrupt = false)
     { vm.RequestAnimationIndex = Index(vm, name); (interrupt ? vm.InterruptCommand : vm.RequestCommand).Execute(null); await Settle(vm); }
-    async Task Run(MainWindowViewModel vm, double until) { for (; time <= until; time += 5) { vm.Tick(); await Settle(vm); } }
-    static bool Presenting(MainWindowViewModel vm) => vm.Position.StartsWith("Requests ·", StringComparison.Ordinal);
+    async Task Run(CharacterEditorViewModel vm, double until) { for (; time <= until; time += 5) { vm.Tick(); await Settle(vm); } }
+    static bool Presenting(CharacterEditorViewModel vm) => vm.Position.StartsWith("Requests ·", StringComparison.Ordinal);
 
     [UiTheory] [InlineData(false)] [InlineData(true)]
     public async Task BrowsingAnimationsFramesAndModesKeepsAnActiveSessionRunning(bool editable)

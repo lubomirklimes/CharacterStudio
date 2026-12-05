@@ -61,9 +61,9 @@ public sealed class HighResolutionAuthoringTests : IDisposable
         var hand = Rect(40, 30, (x, y) => (x + y) % 5 == 0 ? (byte)0 : (byte)(201 + x % 50));
         return Gif(512, 512, Palette, new RawImage(0, 0, 512, 512, body, Delay: 12), new RawImage(300, 50, 40, 30, hand, Disposal: 2, Delay: 7), new RawImage(0, 0, 1, 1, [5], Delay: 0));
     }
-    async Task<(MainWindowViewModel Vm, string Path)> Character512(string name = "Big")
+    async Task<(CharacterEditorViewModel Vm, string Path)> Character512(string name = "Big")
     {
-        string path = Path.Combine(root, name); var vm = new MainWindowViewModel();
+        string path = Path.Combine(root, name); var vm = new CharacterEditorViewModel();
         Assert.True(await vm.CreateCharacterAsync(new(name, "", 512, 512, Palette, 0, "Rest"), path));
         vm.SelectedAnimationIndex = 0; await vm.SelectionTask; return (vm, path);
     }
@@ -97,7 +97,7 @@ public sealed class HighResolutionAuthoringTests : IDisposable
         Assert.Equal(0, await vm.ImportGifAsync(plan, null)); Assert.Equal(3, vm.FrameRows.Length);
         Assert.True(await vm.SaveAsync());
 
-        using var reopened = new MainWindowViewModel(); await reopened.OpenProjectAsync(path);
+        using var reopened = new CharacterEditorViewModel(); await reopened.OpenProjectAsync(path);
         Assert.Equal((512, 512), (reopened.LoadedCharacter!.Width, reopened.LoadedCharacter.Height));
         string acs = Path.Combine(root, "Big.acs"); AcsCompiler.Compile(ProjectDocument.Open(path), acs);
         var compiled = AcsDocument.Open(acs); Assert.Equal(Palette, compiled.Character.Palette.Take(256)); Assert.Equal(0, compiled.Character.TransparentIndex);
@@ -108,14 +108,14 @@ public sealed class HighResolutionAuthoringTests : IDisposable
     [UiFact] public async Task GifImportAtTheAuthoringLimitAndSmallCharactersKeepWorking()
     {
         // A 2048 × 2048 canvas takes a 512 × 512 GIF without scaling, centered.
-        string big = Path.Combine(root, "Huge"); using (var vm = new MainWindowViewModel())
+        string big = Path.Combine(root, "Huge"); using (var vm = new CharacterEditorViewModel())
         {
             Assert.True(await vm.CreateCharacterAsync(new("Huge", "", 2048, 2048, Palette, 0, "Rest"), big)); vm.SelectedAnimationIndex = 0; await vm.SelectionTask;
             var plan = vm.PlanGifImport(GifDecoder.Decode(CharacterGif()), new());
             Assert.Contains(plan.Report, r => r.Contains("drawn 1:1 at 768,768 on the 2048×2048 canvas")); Assert.Equal((short)968, plan.Frames[0].X);
         }
         // A 64 × 64 character still scales a larger GIF down to fit (existing behavior, reported).
-        string small = Path.Combine(root, "Small"); using (var vm = new MainWindowViewModel())
+        string small = Path.Combine(root, "Small"); using (var vm = new CharacterEditorViewModel())
         {
             Assert.True(await vm.CreateCharacterAsync(new("Small", "", 64, 64, Palette, 0, "Rest"), small)); vm.SelectedAnimationIndex = 0; await vm.SelectionTask;
             var plan = vm.PlanGifImport(GifDecoder.Decode(CharacterGif()), new());
@@ -127,13 +127,13 @@ public sealed class HighResolutionAuthoringTests : IDisposable
     [UiFact] public void NewCharacterSuggestionNoLongerScales512AndOffersTheFullCanvas()
     {
         var gif = GifDecoder.Decode(CharacterGif());
-        var suggestion = MainWindowViewModel.SuggestCharacter(gif, transparentBackground: false);
+        var suggestion = CharacterEditorViewModel.SuggestCharacter(gif, transparentBackground: false);
         Assert.Equal(1.0, suggestion.Scale); Assert.Equal((512, 512), (suggestion.GifWidth, suggestion.GifHeight));
         Assert.Equal((0, 0, 342, 462), (suggestion.ContentLeft, suggestion.ContentTop, suggestion.ContentWidth, suggestion.ContentHeight));
         Assert.Equal((342, 462), (suggestion.Width, suggestion.Height));
         // Above the limit the suggestion still scales down, keeping the aspect ratio.
         var wide = GifDecoder.Decode(Gif(3000, 100, [0, 0xFFFFFF], new RawImage(0, 0, 3000, 100, Enumerable.Repeat((byte)1, 300000).ToArray(), Transparent: -1)));
-        var scaled = MainWindowViewModel.SuggestCharacter(wide, false); Assert.Equal(2048, scaled.Width); Assert.True(scaled.Scale < 1);
+        var scaled = CharacterEditorViewModel.SuggestCharacter(wide, false); Assert.Equal(2048, scaled.Width); Assert.True(scaled.Scale < 1);
     }
 
     [UiFact] public void NewCharacterWizardImportsPaletteFileAndKeepsTheFullGifCanvas() => RunSta(async () =>
@@ -252,7 +252,7 @@ public sealed class HighResolutionAuthoringTests : IDisposable
         for (int i = 0; i < 5; i++) Assert.True(await draft.NavigateAsync(true));
         Assert.Equal(edited, draft.Pixels);
         Assert.True(await vm.SaveAsync());
-        using var reopened = new MainWindowViewModel(); await reopened.OpenProjectAsync(path);
+        using var reopened = new CharacterEditorViewModel(); await reopened.OpenProjectAsync(path);
         reopened.SelectedAnimationIndex = 0; await reopened.SelectionTask; reopened.SelectedFrameIndex = 0; await reopened.SelectionTask; reopened.SelectedLayerIndex = 0;
         Assert.Equal(edited, reopened.CreatePixelEditorSession()!.ReadPixels());
         string acs = Path.Combine(root, "Pixels.acs"); AcsCompiler.Compile(ProjectDocument.Open(path), acs);

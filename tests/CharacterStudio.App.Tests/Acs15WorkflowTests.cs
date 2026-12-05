@@ -20,7 +20,7 @@ public sealed class Acs15WorkflowTests : IDisposable
         string path = Write("fixture131.acs", Acs15Fixtures.File(Acs15Fixtures.Full131()));
         string before = ProjectStore.Hash(File.ReadAllBytes(path));
         double time = 0;
-        using var vm = new MainWindowViewModel((_, _) => throw new InvalidOperationException("ACS 2.x loader must not be used for ACS 1.5"), () => time);
+        using var vm = new CharacterEditorViewModel((_, _) => throw new InvalidOperationException("ACS 2.x loader must not be used for ACS 1.5"), () => time);
         await vm.OpenPathAsync(path);
         Assert.False(vm.IsProject); Assert.Equal("Original ACS 1.31", vm.SourceModeText);
         Assert.Contains("Original ACS 1.31 opened (read-only)", vm.FileStatus);
@@ -49,7 +49,7 @@ public sealed class Acs15WorkflowTests : IDisposable
     public async Task PartialCharactersShowACompactWarningAndNeedAnExplicitImportDecision()
     {
         string path = Write("damaged.acs", Acs15Fixtures.File(Acs15Fixtures.Damaged131()));
-        using var vm = new MainWindowViewModel();
+        using var vm = new CharacterEditorViewModel();
         await vm.OpenPathAsync(path);
         Assert.True(vm.HasLegacyWarning); Assert.Equal("⚠ 4 damaged animations unavailable", vm.LegacyWarningText);
         Assert.Contains("1.31", vm.SourceModeText);
@@ -61,7 +61,7 @@ public sealed class Acs15WorkflowTests : IDisposable
         // Declined: nothing is written and the session stays.
         string destination = Path.Combine(root, "partial-project");
         string? asked = null;
-        vm.PartialImportPrompt = r => { asked = MainWindowViewModel.PartialImportQuestion(r); return Task.FromResult(false); };
+        vm.PartialImportPrompt = r => { asked = CharacterEditorViewModel.PartialImportQuestion(r); return Task.FromResult(false); };
         await vm.DecompileAsync(path, destination);
         Assert.Contains("Show (compression: invalid-back-reference)", asked); Assert.False(Directory.Exists(destination));
         Assert.False(vm.IsProject); Assert.Contains("declined", vm.FileStatus);
@@ -81,7 +81,7 @@ public sealed class Acs15WorkflowTests : IDisposable
     public async Task IntactLegacyDecompileNeedsNoPromptAndSavesAndReopens()
     {
         string path = Write("fixture130.acs", Acs15Fixtures.File(Acs15Fixtures.Legacy130()));
-        using var vm = new MainWindowViewModel();
+        using var vm = new CharacterEditorViewModel();
         vm.PartialImportPrompt = _ => throw new InvalidOperationException("No prompt for an intact character");
         string destination = Path.Combine(root, "p130");
         await vm.DecompileAsync(path, destination);

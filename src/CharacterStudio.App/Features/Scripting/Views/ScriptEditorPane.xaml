@@ -1,0 +1,16 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.ScriptEditorPane" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="Script editor pane">
+    <!-- DataContext: ScriptWorkspaceViewModel. The AvalonEdit editor of the active script (or a hint while no script is open). The procedures are in the
+         explorer (Ctrl+Shift+O); the read-only and run states are in the status bar. -->
+    <UserControl.Resources>
+        <ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Scripting/Views/ScriptStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+    </UserControl.Resources>
+    <Border BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" Background="{StaticResource SurfaceBrush}">
+        <Grid>
+            <ContentPresenter x:Name="EditorHost" Content="{Binding Editor}"/>
+            <TextBlock x:Name="EmptyHint" Text="Create a script with New ▾ or open a .charscript file." Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding HasDocuments}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </Border>
+</UserControl>

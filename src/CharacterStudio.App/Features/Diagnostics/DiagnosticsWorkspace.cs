@@ -45,7 +45,7 @@ public sealed record DiagnosticProfileItem(string Id, string Name, bool IsBuiltI
 /// layer records changed since the analysis (edits, Undo/Redo, reorder) and every finding after a profile or region change are marked stale.
 /// Ignore hides a finding for the session; suppressions (rule + animation, or one finding while its evidence pixels are unchanged) persist.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     DiagnosticScope diagnosticScope = DiagnosticScope.CurrentAnimation;
     int diagnosticRangeFrom = 1, diagnosticRangeTo = 1;

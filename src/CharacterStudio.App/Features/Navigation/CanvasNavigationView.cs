@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 
@@ -10,10 +11,10 @@ namespace CharacterStudio.App;
 /// Canvas navigation of the Character Preview (Preview, every Edit tab and read-only ACS Inspect; both side-by-side viewports):
 /// mouse wheel scrolls vertically, Shift + wheel horizontally, Ctrl + wheel zooms around the canvas point under the pointer, and a
 /// middle-button drag pans with any tool. Zoom changes from the toolbar or keyboard keep the viewport center in place. Navigation
-/// only moves scroll offsets and the view model's single <see cref="MainWindowViewModel.Zoom"/>; it never reaches a tool, the
-/// selection, the project or the history.
+/// only moves scroll offsets and the view model's single <see cref="CharacterEditorViewModel.Zoom"/>; it never reaches a tool, the
+/// selection, the project or the history. The window forwards its key events (Escape ends a pan) and deactivation.
 /// </summary>
-public partial class MainWindow
+public partial class CharacterCanvasView
 {
     readonly CanvasNavigation.WheelAccumulator zoomWheel = new();
     bool panning;
@@ -23,7 +24,7 @@ public partial class MainWindow
     Cursor? cursorBeforePan;
     bool startingPan;
     /// <summary>The zoom the viewports are laid out for (the previous value while a change is being applied).</summary>
-    int laidOutZoom;
+    double laidOutZoom;
     /// <summary>Set by Ctrl + wheel just before it changes the zoom: the viewport, the pointer in it and the canvas point under it.</summary>
     (ScrollViewer Viewport, Point Cursor, Point Canvas)? pendingZoomAnchor;
     /// <summary>Offsets requested since the last layout pass. ScrollViewer applies ScrollTo… at the next layout, so a burst of wheel
@@ -32,7 +33,7 @@ public partial class MainWindow
 
     internal bool IsPanning => panning;
     /// <summary>A pointer gesture owns the mouse (stroke, selection or transform drag, layer or mouth drag, pan): no zoom meanwhile.</summary>
-    bool PointerGestureActive => compareDragging || layerDragging || mouthDragging || panning || durationFrame >= 0;
+    bool PointerGestureActive => compareDragging || layerDragging || mouthDragging || panning || Mouse.Captured is Thumb;
 
     void InitializeCanvasNavigation()
     {
@@ -48,21 +49,11 @@ public partial class MainWindow
             viewport.LostMouseCapture += (_, _) => { if (!startingPan) EndPan(cancel: false); };
         }
         LayoutUpdated += (_, _) => requestedOffsets.Clear();
-        PreviewKeyDown += NavigationKeyDown;
-        Deactivated += (_, _) => EndPan(cancel: false);
-        laidOutZoom = model.Zoom;
         DataContextChanged += (_, e) =>
         {
-            if (e.OldValue is MainWindowViewModel old) old.PropertyChanged -= OnNavigationPropertyChanged;
-            if (e.NewValue is MainWindowViewModel next) { next.PropertyChanged += OnNavigationPropertyChanged; laidOutZoom = next.Zoom; }
+            if (e.OldValue is CharacterEditorViewModel old) old.PropertyChanged -= OnNavigationPropertyChanged;
+            if (e.NewValue is CharacterEditorViewModel next) { next.PropertyChanged += OnNavigationPropertyChanged; laidOutZoom = next.Zoom; }
         };
-        model.PropertyChanged += OnNavigationPropertyChanged;
-        InputBindings.Add(new KeyBinding(model.ZoomInCommand, Key.OemPlus, ModifierKeys.Control));
-        InputBindings.Add(new KeyBinding(model.ZoomInCommand, Key.Add, ModifierKeys.Control));
-        InputBindings.Add(new KeyBinding(model.ZoomOutCommand, Key.OemMinus, ModifierKeys.Control));
-        InputBindings.Add(new KeyBinding(model.ZoomOutCommand, Key.Subtract, ModifierKeys.Control));
-        InputBindings.Add(new KeyBinding(model.ActualSizeCommand, Key.D0, ModifierKeys.Control));
-        InputBindings.Add(new KeyBinding(model.ActualSizeCommand, Key.NumPad0, ModifierKeys.Control));
     }
 
     FrameworkElement SurfaceOf(ScrollViewer viewport) => ReferenceEquals(viewport, ReferenceViewport) ? ReferenceSurface : CharacterSurface;
@@ -112,7 +103,7 @@ public partial class MainWindow
     }
 
     /// <summary>Changes the zoom so the canvas point under <paramref name="pointer"/> stays under it (as far as the scroll range allows).</summary>
-    internal void ZoomAtPointer(ScrollViewer viewport, Point pointer, int zoom)
+    internal void ZoomAtPointer(ScrollViewer viewport, Point pointer, double zoom)
     {
         if (ActiveEditor is not { } vm || zoom == vm.Zoom || !CanvasNavigation.IsValidZoom(zoom)) return;
         // Apply scroll requests of this frame first, so the canvas point is read from the layout the offsets describe.
@@ -127,8 +118,8 @@ public partial class MainWindow
 
     void OnNavigationPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(MainWindowViewModel.Zoom) || sender is not MainWindowViewModel vm || !ReferenceEquals(vm, ActiveEditor)) return;
-        int previous = laidOutZoom; laidOutZoom = vm.Zoom;
+        if (e.PropertyName != nameof(CharacterEditorViewModel.Zoom) || sender is not CharacterEditorViewModel vm || !ReferenceEquals(vm, ActiveEditor)) return;
+        double previous = laidOutZoom; laidOutZoom = vm.Zoom;
         if (!IsLoaded || previous <= 0) return;
         // Anchor: the pointer (Ctrl + wheel) or the center of the main viewport (toolbar, slider, keyboard). The canvas point is read
         // from the layout of the previous zoom, which is still in place: the surface size bindings have not been applied yet.
@@ -148,7 +139,7 @@ public partial class MainWindow
         if (vm.IsSideBySide) ScrollTo(ReferenceEquals(viewport, PreviewViewport) ? ReferenceViewport : PreviewViewport, x, y);
     }
 
-    (ScrollViewer, Point, Point) CenterAnchor(ScrollViewer viewport, int zoom)
+    (ScrollViewer, Point, Point) CenterAnchor(ScrollViewer viewport, double zoom)
     {
         var center = new Point(viewport.ViewportWidth / 2, viewport.ViewportHeight / 2);
         // Scroll requests not laid out yet move the content by (requested − current); the layout itself is still that of the old zoom.
@@ -159,7 +150,7 @@ public partial class MainWindow
     /// <summary>Canvas coordinate (canvas pixels, sub-pixel) displayed at a viewport position.</summary>
     internal Point CanvasPointAt(ScrollViewer viewport, Point pointer)
     {
-        var local = viewport.TranslatePoint(pointer, SurfaceOf(viewport)); double z = Math.Max(1, ActiveEditor?.Zoom ?? 1);
+        var local = viewport.TranslatePoint(pointer, SurfaceOf(viewport)); double z = ActiveEditor?.Zoom ?? 1;
         return new(local.X / z, local.Y / z);
     }
 
@@ -176,7 +167,7 @@ public partial class MainWindow
     internal bool BeginPan(ScrollViewer viewport, Point pointer)
     {
         if (panning) return true;
-        if (compareDragging || layerDragging || mouthDragging || durationFrame >= 0 || (Mouse.Captured is { } captured && !ReferenceEquals(captured, viewport))) return false;
+        if (compareDragging || layerDragging || mouthDragging || (Mouse.Captured is { } captured && !ReferenceEquals(captured, viewport))) return false;
         panning = true; panViewport = viewport; panStart = pointer; panStartX = OffsetX(viewport); panStartY = OffsetY(viewport); zoomWheel.Reset();
         cursorBeforePan = Mouse.OverrideCursor; Mouse.OverrideCursor = Cursors.ScrollAll;
         // Capture keeps the pan alive outside the viewport. Without it (no active mouse source) the pan still follows moves over the
@@ -220,7 +211,7 @@ public partial class MainWindow
         if (ReferenceEquals(Mouse.Captured, viewport)) viewport.ReleaseMouseCapture();
     }
 
-    void NavigationKeyDown(object sender, KeyEventArgs e)
+    void NavigationKeyDown(KeyEventArgs e)
     {
         if (panning && e.Key == Key.Escape) { EndPan(cancel: true); e.Handled = true; }
     }

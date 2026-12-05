@@ -19,11 +19,11 @@ public sealed class SameFolderSaveTests : IDisposable
         File.WriteAllBytes(Path.Combine(root,ProjectStore.ManifestName),JsonSerializer.SerializeToUtf8Bytes(model,ProjectStore.Json));
     }
     public void Dispose()=>Directory.Delete(root,true);
-    static void Edit(MainWindowViewModel vm,string ticks){vm.DurationTicksText=ticks;vm.ApplyDurationCommand.Execute(null);}
+    static void Edit(CharacterEditorViewModel vm,string ticks){vm.DurationTicksText=ticks;vm.ApplyDurationCommand.Execute(null);}
 
     [UiFact] public async Task SaveCurrentPreservesHistoryAndExactSavedRevision()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);Assert.False(vm.SaveProjectCommand.CanExecute(null));
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);Assert.False(vm.SaveProjectCommand.CanExecute(null));
         Edit(vm,"42");Assert.True(vm.SaveProjectCommand.CanExecute(null));Assert.True(await vm.SaveAsync());
         Assert.Equal(root,vm.ProjectDirectory);Assert.False(vm.IsDirty);Assert.Equal(42,ProjectDocument.Open(root).Model.Animations[0].Frames[0].DurationTicks);
         vm.UndoCommand.Execute(null);await vm.EditorTask;Assert.True(vm.IsDirty);Assert.Equal(5,vm.FrameRows[0].Ticks);
@@ -33,7 +33,7 @@ public sealed class SameFolderSaveTests : IDisposable
     }
     [UiFact] public async Task DraftIsNeverMistakenForAppliedSaveData()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);Edit(vm,"42");vm.DurationTicksText="43";
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);Edit(vm,"42");vm.DurationTicksText="43";
         Assert.True(vm.HasPendingDurationEdit);Assert.False(vm.SaveProjectCommand.CanExecute(null));Assert.False(await vm.SaveAsync());Assert.Contains("draft",vm.FileStatus);
         Assert.Equal(5,ProjectDocument.Open(root).Model.Animations[0].Frames[0].DurationTicks);Assert.True(vm.IsDirty);
         vm.ApplyDurationCommand.Execute(null);Assert.False(vm.HasPendingDurationEdit);Assert.True(await vm.SaveAsync());
@@ -41,14 +41,14 @@ public sealed class SameFolderSaveTests : IDisposable
     }
     [UiFact] public async Task ExternalConflictRetainsEditsAndSaveAsIsIndependent()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);Edit(vm,"42");string file=Path.Combine(root,ProjectStore.ManifestName);File.AppendAllText(file,"\n ");
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);Edit(vm,"42");string file=Path.Combine(root,ProjectStore.ManifestName);File.AppendAllText(file,"\n ");
         string external=ProjectPersistence.CaptureRevision(root);Assert.False(await vm.SaveAsync());Assert.True(vm.IsDirty);Assert.Contains("outside",vm.FileStatus);Assert.Equal(external,ProjectPersistence.CaptureRevision(root));
         string copy=Path.Combine(root,"copy");Assert.True(await vm.SaveAsAsync(copy));Assert.False(vm.IsDirty);Assert.Equal(5,ProjectDocument.Open(root).Model.Animations[0].Frames[0].DurationTicks);
         Edit(vm,"44");Assert.True(await vm.SaveAsync());Assert.Equal(44,ProjectDocument.Open(copy).Model.Animations[0].Frames[0].DurationTicks);
     }
     [UiFact] public async Task CloseSaveChoiceUsesCurrentDirectoryAndDraftKeepsWindowOpen()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);Edit(vm,"42");vm.UnsavedChangesPrompt=()=>Task.FromResult(UnsavedChoice.Save);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);Edit(vm,"42");vm.UnsavedChangesPrompt=()=>Task.FromResult(UnsavedChoice.Save);
         vm.SaveAsPathPrompt=()=>throw new InvalidOperationException("Ordinary Save must not ask for a new path");
         Assert.True(await vm.RequestCloseAsync());Assert.Equal(42,ProjectDocument.Open(root).Model.Animations[0].Frames[0].DurationTicks);
         vm.DurationTicksText="43";Assert.False(await vm.RequestCloseAsync());Assert.True(vm.HasPendingDurationEdit);

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Windows.Threading;
 using CharacterRuntime.Acs;
@@ -10,11 +11,11 @@ using CharacterStudio.Core.Packaging;
 
 namespace CharacterStudio.App;
 
-/// <summary>What the centre panel of the Package workspace shows.</summary>
+/// <summary>What the centre panel of the Package editor shows.</summary>
 public enum PackageCentreKind { Empty, Metadata, Character, Script, Resource, Localization, Group }
 
 /// <summary>
-/// The Package workspace: one CharacterPack document (new or opened from a <c>.charpack</c>), its contents tree, the editors of the
+/// The Package editor: one CharacterPack document (new or opened from a <c>.charpack</c>), its contents tree, the editors of the
 /// selected item, validation with the SDK (structure automatically after each edit; content and deep on request; results of an older
 /// revision are marked outdated), Build CharacterPack, the localization table and the link of the package's scripts to the Script
 /// workspace (editing, running and debugging them there). Package construction and validation live in CharacterStudio.Core.Packaging;
@@ -24,6 +25,8 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
 {
     readonly ScriptSettingsStore settings;
     readonly Func<ScriptWorkspaceViewModel> scripts;
+    /// <summary>The Script editor when it exists (null: no Script editor is open, so no package script is open in it).</summary>
+    readonly Func<ScriptWorkspaceViewModel?> openScripts;
     readonly Dispatcher dispatcher;
     readonly DispatcherTimer validationTimer;
     readonly Dictionary<Guid, PackageScriptLink> links = [];
@@ -39,15 +42,24 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     int lastValidationRevision = -1;
     WindowsAudioSink? audio;
 
-    public PackageWorkspaceViewModel(ScriptSettingsStore settings, Func<ScriptWorkspaceViewModel> scripts)
+    /// <param name="scripts">The Script editor, created and shown when a package script is opened or navigated to.</param>
+    /// <param name="openScripts">The Script editor only when it already exists (default: <paramref name="scripts"/>); questions about open
+    /// package scripts never create one.</param>
+    public PackageWorkspaceViewModel(ScriptSettingsStore settings, Func<ScriptWorkspaceViewModel> scripts, Func<ScriptWorkspaceViewModel?>? openScripts = null)
     {
-        this.settings = settings; this.scripts = scripts;
+        this.settings = settings; this.scripts = scripts; this.openScripts = openScripts ?? scripts;
         dispatcher = Dispatcher.CurrentDispatcher;
         validationTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(450), DispatcherPriority.Background, (_, _) => { validationTimer!.Stop(); _ = ValidateAsync(PackValidationLevel.Structure, automatic: true); }, dispatcher);
         validationTimer.Stop();
 
         NewCommand = new(() => _ = NewAsync(), () => !busy);
-        OpenCommand = new(() => { if (PickOpenPath?.Invoke() is { } p) _ = OpenAsync(p); }, () => !busy);
+        OpenCommand = new(() =>
+        {
+            if (PickOpenPath?.Invoke() is not { } p) return;
+            // another kind of document chosen in this editor's Open dialog opens in its own editor
+            if (DocumentKinds.Classify(p) is { } kind && kind != DocumentKind.Package && OpenOtherDocument is { } other) other(p);
+            else _ = OpenAsync(p);
+        }, () => !busy);
         OpenRecentCommand = new(p => _ = OpenAsync(p!), p => !busy && !string.IsNullOrEmpty(p));
         SaveCommand = new(() => _ = SaveAsync(saveAs: false), () => CanWrite);
         SaveAsCommand = new(() => _ = SaveAsync(saveAs: true), () => CanWrite);
@@ -60,7 +72,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         AddCharacterFromWorkspaceCommand = new(AddCharacterFromWorkspace, CanEdit);
         AddScriptFileCommand = new(AddScriptFiles, CanEdit);
         NewScriptCommand = new(NewScript, CanEdit);
-        AddScriptFromWorkspaceCommand = new(AddScriptFromWorkspace, () => CanEdit() && scripts().ActiveDocument is { IsEmbedded: false });
+        AddScriptFromWorkspaceCommand = new(AddScriptFromWorkspace, () => CanEdit() && this.openScripts() is { ActiveDocument: { IsEmbedded: false } });
         AddResourceFileCommand = new(AddResourceFiles, CanEdit);
         NewTextResourceCommand = new(NewTextResource, CanEdit);
         RemoveCommand = new(() => _ = RemoveSelectedAsync(), () => CanEdit() && SelectedItem is not null);
@@ -90,11 +102,15 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     public Func<string, string, bool>? Confirm { get; set; }
     /// <summary>A yes/no/cancel question (message, title) → true, false or null.</summary>
     public Func<string, string, bool?>? Ask { get; set; }
-    /// <summary>Shows the Script workspace (after a package script was opened there).</summary>
+    /// <summary>A package file was opened or saved successfully (the application's recent documents).</summary>
+    public event Action<string>? DocumentUsed;
+    /// <summary>Shows the Script editor (after a package script was opened there).</summary>
     public Action? ShowScriptWorkspace { get; set; }
-    /// <summary>Opens an ACS file in the Character workspace.</summary>
-    public Func<string, Task>? OpenInCharacterWorkspace { get; set; }
-    /// <summary>The character open in the Character workspace as ACS bytes (an editable project compiled to a snapshot).</summary>
+    /// <summary>Opens a document that is not a package (a character, project or script) in its own editor.</summary>
+    public Action<string>? OpenOtherDocument { get; set; }
+    /// <summary>Opens an ACS file in a Character editor.</summary>
+    public Func<string, Task<bool>>? OpenInCharacterWorkspace { get; set; }
+    /// <summary>The character of the active Character editor as ACS bytes (an editable project compiled to a snapshot).</summary>
     public Func<(byte[]? Bytes, string Name, string? Problem)>? CharacterWorkspaceSnapshot { get; set; }
 
     // ─────────────────────────── commands ───────────────────────────
@@ -147,6 +163,13 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     public PackageItem? SelectedItem => selectedNode?.Item is { } key ? document?.Content.Find(key) : null;
     public PackageCharacterInfo? SelectedCharacterInfo => SelectedItem is PackageCharacter c ? Describe(c).Info : null;
     public ReadOnlyMemory<byte> SelectedBytes => SelectedItem?.Bytes ?? ReadOnlyMemory<byte>.Empty;
+    /// <summary>"1 character · 2 scripts · 0 resources", or empty without a package.</summary>
+    public string ContentsSummary => document is null ? ""
+        : $"{Count(document.Content.Characters.Count, "character")} · {Count(document.Content.Scripts.Count, "script")} · {Count(document.Content.Resources.Count, "resource")}";
+
+    /// <summary>"1 character", "2 characters", "0 errors": a count with its noun in the right number.</summary>
+    internal static string Count(int count, string noun) => count.ToString(CultureInfo.InvariantCulture) + " " + noun + (count == 1 ? "" : "s");
+
     /// <summary>The package languages and every script's host requirements (CP §5.2, §5.4), with what CharacterStudio can provide.</summary>
     public string HostSummary
     {
@@ -157,7 +180,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             var lines = new List<string> { "Languages: " + (c.Metadata.Languages is { } l ? string.Join(", ", l) : "not declared (und)") };
             foreach (var s in c.Scripts.Select(PackageScripts.Resolve))
             {
-                var parts = s.HostCharacters.Select(h => $"HostCharacter {h} (bind it in the Script workspace)")
+                var parts = s.HostCharacters.Select(h => $"HostCharacter {h} (bind it in the Script editor)")
                     .Concat(s.HostObjects.Select(h => $"HostObject {h.Name} ({h.Interface}) — not provided by CharacterStudio: the script cannot run here"));
                 if (parts.Any()) lines.Add($"{s.Id}{(s.Language is { } lang ? $" ({lang})" : "")}: {string.Join("; ", parts)}");
             }
@@ -219,10 +242,10 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             return false;
         }
         Install(PackageDocument.Opened(opened.Content!, full, opened.ReadOnlyReason, opened.Notes));
-        settings.RememberPackage(full); Changed(nameof(RecentPackages));
+        settings.RememberPackage(full); Changed(nameof(RecentPackages)); DocumentUsed?.Invoke(full);
         var notes = opened.Warnings.Select(w => "Warning: " + w).Concat(opened.Notes).ToArray();
         BuildLog = $"Opened {full}" + (notes.Length > 0 ? Environment.NewLine + string.Join(Environment.NewLine, notes) : "");
-        Status = opened.ReadOnlyReason ?? $"Opened {Path.GetFileName(full)}: {opened.Content!.Characters.Count} character(s), {opened.Content.Scripts.Count} script(s), {opened.Content.Resources.Count} resource(s). Nothing runs until you choose a script.";
+        Status = opened.ReadOnlyReason ?? $"Opened {Path.GetFileName(full)}: {Count(opened.Content!.Characters.Count, "character")}, {Count(opened.Content.Scripts.Count, "script")}, {Count(opened.Content.Resources.Count, "resource")}. Nothing runs until you choose a script.";
         return true;
     }
 
@@ -236,18 +259,18 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         previewLanguage = next.Content.Metadata.EffectiveLanguages[0]; Changed(nameof(PreviewLanguage));
         Diagnostics.Clear(); ValidationSummary = "";
         RebuildTree(select: PackageNodeKind.Package);
-        Changed(nameof(Document)); Changed(nameof(HasDocument)); Changed(nameof(Title)); Changed(nameof(PackageLanguages));
+        Changed(nameof(Document)); Changed(nameof(HasDocument)); Changed(nameof(Title)); Changed(nameof(PackageLanguages)); Changed(nameof(HostSummary)); Changed(nameof(ContentsSummary)); Changed(nameof(ContentsSummary));
         RefreshCommands();
         validationTimer.Stop(); validationTimer.Start();
     }
 
-    /// <summary>Closes the package after the questions about its scripts open in the Script workspace and its unsaved changes; a run of one
+    /// <summary>Closes the package after the questions about its scripts open in the Script editor and its unsaved changes; a run of one
     /// of its scripts is stopped. False when the user cancels.</summary>
     public async Task<bool> CloseAsync()
     {
         if (document is null) return true;
         (editor as PackageEditorBase)?.Commit();
-        if (!await scripts().ClosePackageDocumentsAsync(l => l is PackageScriptLink p && links.ContainsValue(p))) return false;
+        if (openScripts() is { } open && !await open.ClosePackageDocumentsAsync(l => l is PackageScriptLink p && links.ContainsValue(p))) return false;
         if (document.IsModified && !document.IsReadOnly && UnsavedPrompt is not null)
         {
             switch (await UnsavedPrompt(document.Title))
@@ -265,7 +288,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         validationTimer.Stop(); validationGeneration++;
         selectedNode = null; Editor = null; Centre = PackageCentreKind.Empty;
         Tree.Clear(); Diagnostics.Clear(); Localization.Clear(); ValidationSummary = ""; BuildLog = "";
-        Changed(nameof(Document)); Changed(nameof(HasDocument)); Changed(nameof(Title)); Changed(nameof(SelectedNode)); Changed(nameof(PackageLanguages));
+        Changed(nameof(Document)); Changed(nameof(HasDocument)); Changed(nameof(Title)); Changed(nameof(SelectedNode)); Changed(nameof(PackageLanguages)); Changed(nameof(HostSummary)); Changed(nameof(ContentsSummary));
         RefreshCommands();
         return true;
     }
@@ -274,7 +297,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     public Task<bool> RequestCloseAsync() => CloseAsync();
 
     /// <summary>
-    /// Applies modified package scripts open in the Script workspace first (asked), then writes the package document: the archive is built
+    /// Applies modified package scripts open in the Script editor first (asked), then writes the package document: the archive is built
     /// with <see cref="PackageFiles.Save"/> into a temporary file, must open with the SDK, and replaces the file atomically.
     /// </summary>
     public async Task<bool> SaveAsync(bool saveAs)
@@ -298,7 +321,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         ShowWrite(result, "Saved");
         if (!result.Succeeded) return false;
         if (document.Revision == revision) document.MarkSaved(result.Path!);
-        settings.RememberPackage(result.Path!); Changed(nameof(RecentPackages));
+        settings.RememberPackage(result.Path!); Changed(nameof(RecentPackages)); DocumentUsed?.Invoke(result.Path!);
         RefreshLinks();
         return true;
     }
@@ -335,7 +358,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         if (result.Succeeded)
         {
             lines.Add($"{verb} {result.Path}");
-            lines.Add($"Size {PackageAssets.FormatSize(result.Size)} ({result.Size:N0} bytes) · {result.Characters} character(s), {result.Scripts} script(s), {result.Resources} resource(s)");
+            lines.Add($"Size {PackageAssets.FormatSize(result.Size)} ({result.Size:N0} bytes) · {Count(result.Characters, "character")}, {Count(result.Scripts, "script")}, {Count(result.Resources, "resource")}");
             lines.Add($"Validation: {result.Report?.Result.ToString() ?? "-"} · digest {result.Digest}");
             Status = $"{verb} {Path.GetFileName(result.Path)} ({PackageAssets.FormatSize(result.Size)}, {result.Report?.Result})";
         }
@@ -358,12 +381,12 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         return stem + PackageFiles.Extension;
     }
 
-    /// <summary>Modified package scripts open in the Script workspace: apply them (yes), keep the package's text (no) or cancel.</summary>
+    /// <summary>Modified package scripts open in the Script editor: apply them (yes), keep the package's text (no) or cancel.</summary>
     bool ApplyOpenScripts(string purpose)
     {
-        var modified = scripts().PackageDocuments(l => l is PackageScriptLink p && links.ContainsValue(p) && p.IsAlive).Where(d => d.IsModified).ToArray();
+        var modified = (openScripts()?.PackageDocuments(l => l is PackageScriptLink p && links.ContainsValue(p) && p.IsAlive) ?? []).Where(d => d.IsModified).ToArray();
         if (modified.Length == 0) return true;
-        var answer = Ask?.Invoke($"{string.Join(", ", modified.Select(d => d.Package!.ItemTitle))} {(modified.Length == 1 ? "has" : "have")} changes in the Script workspace that are not applied to the package.\n\nApply them before {purpose}? (No uses the package's current text.)", "Package scripts");
+        var answer = Ask?.Invoke($"{string.Join(", ", modified.Select(d => d.Package!.ItemTitle))} {(modified.Length == 1 ? "has" : "have")} changes in the Script editor that are not applied to the package.\n\nApply them before {purpose}? (No uses the package's current text.)", "Package scripts");
         if (answer is null && Ask is not null) return false;   // Cancel
         if (answer != false) foreach (var d in modified) { try { d.ApplyToPackage(); } catch (InvalidOperationException ex) { Status = ex.Message; return false; } }
         return true;
@@ -443,7 +466,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         AddCharacterBytes(snapshot.Bytes, snapshot.Name, PackageItemOrigin.CharacterWorkspace, null);
     }
 
-    /// <summary>Adds character bytes (an ACS file, or the Character workspace's snapshot): id from the name, display name and GUID from
+    /// <summary>Adds character bytes (an ACS file, or the Character editor's snapshot): id from the name, display name and GUID from
     /// the ACS (CP §5.3).</summary>
     public PackageCharacter? AddCharacterBytes(byte[] bytes, string name, PackageItemOrigin origin, string? sourcePath)
     {
@@ -462,16 +485,33 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         return item;
     }
 
+    /// <summary>The last open of a package character in a Character editor (tests wait for it).</summary>
+    public Task OpenCharacterTask { get; private set; } = Task.CompletedTask;
+
     void OpenCharacterInWorkspace(PackageCharacter? character)
     {
         if (character is null || OpenInCharacterWorkspace is null) return;
-        // the Character workspace opens files: the package's exact bytes as a temporary copy (the package is not changed by edits there)
-        string folder = Path.Combine(Path.GetTempPath(), "CharacterStudio", "package-characters", Guid.NewGuid().ToString("N")[..8]);
-        Directory.CreateDirectory(folder);
-        string path = Path.Combine(folder, character.Id + ".acs");
-        File.WriteAllBytes(path, character.Bytes.ToArray());
-        _ = OpenInCharacterWorkspace(path);
-        Status = $"Opened a temporary copy of {character.Id} in the Character workspace; to change the package, replace the character with the edited result.";
+        OpenCharacterTask = OpenCharacterAsync(character, OpenInCharacterWorkspace);
+    }
+
+    async Task OpenCharacterAsync(PackageCharacter character, Func<string, Task<bool>> open)
+    {
+        // The Character editor opens files: the package's exact bytes as a temporary copy (edits there never change the package). The
+        // copy is named by its content, so opening the same character again activates the editor that already shows it; the shell
+        // deletes the copy when that editor closes.
+        string path;
+        try
+        {
+            string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(character.Bytes.Span))[..16].ToLowerInvariant();
+            string folder = Path.Combine(Path.GetTempPath(), "CharacterStudio", "package-characters", hash);
+            Directory.CreateDirectory(folder);
+            path = Path.Combine(folder, character.Id + ".acs");
+            if (!File.Exists(path)) File.WriteAllBytes(path, character.Bytes.ToArray());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Status = $"Cannot open {character.Id} in the Character editor: {ex.Message}"; return; }
+        Status = await open(path)
+            ? $"Opened a temporary copy of {character.Id} in the Character editor; to change the package, replace the character with the edited result."
+            : $"{character.Id} could not be opened in the Character editor.";
     }
 
     internal (PackageCharacterInfo? Info, string? Problem) Describe(PackageCharacter c)
@@ -509,9 +549,9 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
 
     void AddScriptFromWorkspace()
     {
-        if (scripts().ActiveDocument is not { IsEmbedded: false } d) return;
+        if (openScripts()?.ActiveDocument is not { IsEmbedded: false } d) return;
         AddScriptBytes(PackageScripts.EncodeText(d.Text, d.HasByteOrderMark), Path.GetFileNameWithoutExtension(d.Title), d.FilePath is null ? PackageItemOrigin.Editor : PackageItemOrigin.File, d.FilePath);
-        Status += " (a copy of the Script workspace text; the file is not linked)";
+        Status += " (a copy of the Script editor text; the file is not linked)";
     }
 
     public PackageScript? AddScriptBytes(byte[] bytes, string name, PackageItemOrigin origin, string? sourcePath)
@@ -530,7 +570,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         return item;
     }
 
-    /// <summary>Opens a package script in the Script workspace (one document per script entry); Save there applies it to the package.</summary>
+    /// <summary>Opens a package script in the Script editor (one document per script entry); Save there applies it to the package.</summary>
     public ScriptDocument? OpenScript(PackageScript? script)
     {
         if (script is null || document is null) return null;
@@ -650,13 +690,13 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         if (document is null || tag is null) return;
         var c0 = document.Content;
         int used = c0.Scripts.Count(s => s.Language is { } l && LanguageMatches(l, tag)) + c0.Resources.Count(r => r.Language is { } l && LanguageMatches(l, tag));
-        if (used > 0 && Confirm?.Invoke($"{used} variant(s) are in {tag}. Remove the language and those variants?", "Remove language") != true) return;
+        if (used > 0 && Confirm?.Invoke($"{Count(used, "variant")} {(used == 1 ? "is" : "are")} in {tag}. Remove the language and {(used == 1 ? "that variant" : "those variants")}?", "Remove language") != true) return;
         Edit(c => c with
         {
             Metadata = c.Metadata with { Languages = c.Metadata.Languages?.Where(l => !LanguageMatches(l, tag)).ToArray() is { Length: > 0 } rest ? rest : null },
             Scripts = [.. c.Scripts.Where(s => s.Language is not { } l || !LanguageMatches(l, tag))],
             Resources = [.. c.Resources.Where(r => r.Language is not { } l || !LanguageMatches(l, tag))],
-        }, $"Removed language {tag}" + (used > 0 ? $" and {used} variant(s)" : ""));
+        }, $"Removed language {tag}" + (used > 0 ? $" and {Count(used, "variant")}" : ""));
         if (LanguageMatches(PreviewLanguage, tag)) PreviewLanguage = PackageLanguages.FirstOrDefault() ?? "";
     }
 
@@ -688,7 +728,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         if (notes.Count > 0 && Confirm?.Invoke($"Remove {item.Kind} \"{item.Id}\"?\n\n{string.Join("\n", notes)}", "Remove") != true) return;
         if (item is PackageScript && links.TryGetValue(item.Key, out var link))
         {
-            if (!await scripts().ClosePackageDocumentsAsync(l => ReferenceEquals(l, link))) return;
+            if (openScripts() is { } open && !await open.ClosePackageDocumentsAsync(l => ReferenceEquals(l, link))) return;
             link.Close(); links.Remove(item.Key);
         }
         Edit(c0 =>
@@ -753,7 +793,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
                 break;
             case PackageScript s:
                 Edit(x => x.With(s with { Bytes = bytes, Origin = PackageItemOrigin.File, SourcePath = full }), $"Replaced script {s.Id} with {Path.GetFileName(path)}");
-                foreach (var d in scripts().PackageDocuments(l => l is PackageScriptLink pl && pl.Key == s.Key)) d.Text = PackageScripts.DecodeText(bytes);
+                foreach (var d in (openScripts()?.PackageDocuments(l => l is PackageScriptLink pl && pl.Key == s.Key) ?? [])) d.Text = PackageScripts.DecodeText(bytes);
                 break;
             case PackageResource r:
                 if (PackageAssets.MediaTypeFor(path) is { } type && type != r.Type)
@@ -799,7 +839,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         lastValidation = result; lastValidationRevision = revision;
         ShowDiagnostics(result.Diagnostics, level, stale: false);
         string verdict = result.Result is { } r ? r switch { PackValidationResult.Valid => "valid", PackValidationResult.ValidUnchecked => "valid, partly unchecked", _ => "not valid" } : "not checked (authoring errors)";
-        ValidationSummary = $"{level}: {verdict} · {result.Errors} error(s), {result.Warnings} warning(s)" + (result.TotalDiagnostics > result.Diagnostics.Count ? $" (showing {result.Diagnostics.Count} of {result.TotalDiagnostics})" : "");
+        ValidationSummary = $"{level}: {verdict} · {Count(result.Errors, "error")}, {Count(result.Warnings, "warning")}" + (result.TotalDiagnostics > result.Diagnostics.Count ? $" (showing {result.Diagnostics.Count} of {result.TotalDiagnostics})" : "");
         if (!automatic) Status = ValidationSummary;
         return result;
     }
@@ -809,7 +849,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         Diagnostics.Clear();
         foreach (var d in diagnostics) Diagnostics.Add(new PackageDiagnosticRow(d, stale));
         if (stale) ValidationSummary = "Outdated: the package changed since it was validated";
-        else if (level is null) ValidationSummary = $"{diagnostics.Count(d => d.IsError)} error(s), {diagnostics.Count(d => !d.IsError)} warning(s)";
+        else if (level is null) ValidationSummary = $"{Count(diagnostics.Count(d => d.IsError), "error")}, {Count(diagnostics.Count(d => !d.IsError), "warning")}";
         // badges on the tree
         var worst = diagnostics.Where(d => d.Item is not null).GroupBy(d => d.Item!.Value).ToDictionary(g => g.Key, g => g.Any(d => d.IsError) ? PackSeverity.Error : PackSeverity.Warning);
         foreach (var node in AllNodes())
@@ -957,7 +997,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             Localization.Add(row);
         }
         LocalizationSummary = pack is null ? "Language selection unavailable: " + problem
-            : missing == 0 ? "Every id has a variant in every package language." : $"{missing} missing translation(s): the cell shows the variant the SDK selects instead.";
+            : missing == 0 ? "Every id has a variant in every package language." : $"{Count(missing, "missing translation")}: the cell shows the variant the SDK selects instead.";
         Changed(nameof(LocalizationSummary));
         Changed(nameof(LocalizationColumns));
     }

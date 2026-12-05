@@ -5,7 +5,7 @@ namespace CharacterStudio.App;
 
 /// <summary>File › Export › ACD… — writes the current project (applied edits included) as a Microsoft Agent Character
 /// Description into a NEW folder, like Compile ACS works on a snapshot. The export report is kept in <see cref="LastAcdExport"/>.</summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     public event Action? ExportAcdRequested;
     public RelayCommand ExportAcdCommand { get;private set; }=null!;

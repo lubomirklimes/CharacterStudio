@@ -49,7 +49,7 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
 
     [UiFact]public async Task ImageAssetsImportsSeveralPngsNamedAfterFilesInOneUndoStep()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(SyntheticProject());
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(SyntheticProject());
         var (palette,key)=vm.ImagePalette();
         var files=new[]{MouthPng("Smile.png",(0x10,0x20,0x30)),MouthPng("Frown.png",(0xC1,0x41,0x41))}.Select(PngImportCandidate.Load).ToArray();
         // Strict mapping refuses partial alpha and the near color; the reasons are actionable.
@@ -67,7 +67,7 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
 
     [UiFact]public async Task SyntheticSetImportPositionCopyApplyClearUndoAndPersist()
     {
-        string path=SyntheticProject();using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(path);
+        string path=SyntheticProject();using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(path);
         Assert.True(vm.CanImportMouthOverlays);Assert.False(vm.CanCopyMouthSet);Assert.False(vm.CanPasteMouthSet);
         var (palette,key)=vm.MouthImportPalette();var options=new PngMappingOptions(PngColorMatch.Exact,PngAlphaPolicy.Threshold,128);
         // Generic names: "mouth_wide1", "Robot-Closed", …: shapes come from file names; positions from the trimmed offset (12, 20).
@@ -114,7 +114,7 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
 
     [UiFact]public async Task OverlaysOutsideTheCanvasAreReportedAndFramesWithoutLayersRefuse()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(SyntheticProject());
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(SyntheticProject());
         Assert.Equal((true,true),vm.MouthCanvasFit(232,240,49,30));Assert.Equal((true,false),vm.MouthCanvasFit(38,28,6,2));
         vm.SelectedFrameIndex=0;await vm.SelectionTask;
         vm.MouthPlacementMode=true;vm.MouthEditorImageId="";Assert.False(vm.CanPlaceMouthOnPreview);
@@ -141,7 +141,7 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
         string body=character.AddIndexedImage(h,512,512,baseCandidate.Visible,"SpeakExplain-base");ProjectLayerEditing.Add(character.Model,h,0,0,body);
         string path=Path.Combine(root,"vecernicek");character.Save(path);
 
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(path);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(path);
         var origin=vm.SuggestMouthSourceOrigin(512,512);Assert.Equal((0,0),(origin.X,origin.Y));
         // Why the original import failed: 512 > 256 (old cap), partial alpha, colors outside the palette. Each is now explicit.
         var strict=PngImportCandidate.Load(pngs[0]);strict.Map(palette,key,PngMappingOptions.Strict,true);
@@ -192,7 +192,7 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
 
     [UiFact]public void ImportSetWindowReviewsMappingDuplicatesAndAppliesOneStep()=>RunSta(async()=>
     {
-        string path=SyntheticProject();using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(path);
+        string path=SyntheticProject();using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(path);
         var window=new MouthOverlayImportWindow(vm,null);
         window.AddFiles([MouthPng("Closed.png",(0x10,0x20,0x30)),MouthPng("unknown.png",(0xC0,0x40,0x40)),MouthPng("x-closed.png",(0xC0,0x40,0x40))]);
         Assert.False(window.CanApply);Assert.Contains("need attention",window.Summary);
@@ -213,7 +213,7 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
 
     [UiFact]public void ApplyWindowRequiresConfirmationForDifferentPoses()=>RunSta(async()=>
     {
-        string path=SyntheticProject();using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(path);
+        string path=SyntheticProject();using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(path);
         var (palette,key)=vm.MouthImportPalette();var options=new PngMappingOptions(PngColorMatch.Exact,PngAlphaPolicy.Threshold,128);
         var c=PngImportCandidate.Load(MouthPng("Closed.png",(0x10,0x20,0x30)));c.Map(palette,key,options,true);
         await vm.ImportMouthOverlaysAsync([new(MouthShape.Closed,c,12,20,false)],options,true,palette,key);
@@ -228,11 +228,11 @@ public sealed class MouthOverlayWorkflowTests:IDisposable
         Assert.Empty(ProjectDocumentOf(vm).ReadMouthOverlaySet(0,1));Assert.Single(ProjectDocumentOf(vm).ReadMouthOverlaySet(0,0));
         window.Close();
     });
-    static ProjectDocument ProjectDocumentOf(MainWindowViewModel vm)=>vm.EditableProject!;
+    static ProjectDocument ProjectDocumentOf(CharacterEditorViewModel vm)=>vm.EditableProject!;
 
     [UiFact]public void FrameEditorToolbarsExposeImageAssetsAndMouthCommands()=>RunSta(async()=>
     {
-        var window=new MainWindow{Width=1400,Height=900};var vm=(MainWindowViewModel)window.DataContext;
+        var window=new CharacterEditorWindow{Width=1400,Height=900};var vm=(CharacterEditorViewModel)window.DataContext;
         await vm.OpenProjectAsync(SyntheticProject());
         window.Measure(new Size(1400,900));window.Arrange(new Rect(0,0,1400,900));window.UpdateLayout();
         var editor=Descendants(window).OfType<FrameEditorView>().Single();

@@ -30,7 +30,7 @@ public sealed record EditorFrameRow(int Index,ushort Ticks,int Layers,string Con
     public string ToolTip=>$"Frame {Number} · {Milliseconds} ms"+(Markers.Any?Environment.NewLine+string.Join(Environment.NewLine,new[]{Markers.Mouth,Markers.Sound,Markers.Branch,Markers.Exit}.Where(m=>m!=null)):"");
 }
 
-public sealed partial class MainWindowViewModel : IDataErrorInfo
+public sealed partial class CharacterEditorViewModel : IDataErrorInfo
 {
     EditorFrameRow[] frameRows=[];
     int selectedFrame=-1;

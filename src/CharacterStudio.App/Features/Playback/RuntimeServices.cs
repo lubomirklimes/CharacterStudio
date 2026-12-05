@@ -19,7 +19,7 @@ public sealed record RuntimeVoiceOption(string? VoiceId, string Name, bool Audio
 /// requests above; the view model only prepares frames and sounds, submits, and shows what the runtime reports. Voice, idle and balloon
 /// choices are session settings: they never edit the character's Style, TTS or balloon metadata.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     /// <summary>Test hook: the speech audio output (null = a new <see cref="WindowsAudioSink"/> per agent session).</summary>
     internal Func<IAudioSink>? SpeechAudioSinkOverride { get; init; }

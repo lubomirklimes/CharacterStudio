@@ -20,7 +20,7 @@ public sealed class ImageAuthoringTests : IDisposable
     }
     [UiFact]public async Task ImageLibraryCreatesIndependentAssetsAssignsExplicitlyAndUsesGlobalHistory()
     {
-        string path=Seed();using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(path);
+        string path=Seed();using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(path);
         Assert.True(vm.CanManageImages);Assert.Empty(vm.ImageAssets());Assert.False(vm.IsDirty);
         string blank=await vm.CreateBlankImageAsync(7,5);Assert.Single(vm.ImageAssets());Assert.Empty(vm.LayerRows);
         Assert.Equal(0,vm.ImageAssets()[0].Uses);Assert.True(vm.IsDirty);
@@ -35,12 +35,12 @@ public sealed class ImageAuthoringTests : IDisposable
         vm.UndoCommand.Execute(null);await vm.EditorTask;Assert.Single(vm.ImageAssets());
         vm.RedoCommand.Execute(null);await vm.EditorTask;Assert.Equal(pixels,vm.CreateAssetPixelEditorSession(copy)!.ReadPixels());
         vm.RedoCommand.Execute(null);await vm.EditorTask;Assert.False(vm.IsDirty);Assert.Equal(copy,Assert.Single(vm.LayerRows).ImageId);
-        using var fresh=new MainWindowViewModel();await fresh.OpenProjectAsync(path);Assert.False(fresh.UndoCommand.CanExecute(null));
+        using var fresh=new CharacterEditorViewModel();await fresh.OpenProjectAsync(path);Assert.False(fresh.UndoCommand.CanExecute(null));
         Assert.Equal(pixels,fresh.CreatePixelEditorSession()!.ReadPixels());Assert.Equal(Palette,fresh.ImagePalette().Palette);
     }
     [UiFact]public async Task PngRejectionAndPaletteMismatchDoNotAllocateIdsOrMutateHistory()
     {
-        string path=Seed();using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(path);
+        string path=Seed();using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(path);
         var partial=new RgbaBitmap(1,1,[0xE8,0x44,0x32,127]);
         await Assert.ThrowsAsync<InvalidOperationException>(()=>vm.ImportImageAsync(partial,Palette,3));
         await Assert.ThrowsAsync<InvalidOperationException>(()=>vm.ImportImageAsync(new(1,1,[0,0,0,255]),Palette,0));

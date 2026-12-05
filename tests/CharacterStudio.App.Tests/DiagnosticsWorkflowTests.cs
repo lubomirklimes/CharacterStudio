@@ -56,9 +56,9 @@ public sealed class DiagnosticsWorkflowTests
     static int P(int x, int y) => FaceProject.P(x, y);
     static char[,] Defect() { var f = FaceProject.Face(); f[13, 9] = '3'; return f; }
 
-    static async Task<MainWindowViewModel> Open(FaceProject p)
+    static async Task<CharacterEditorViewModel> Open(FaceProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.EditMode = true; vm.EditTab = EditTab.Diagnostics; return vm;
     }
 
@@ -146,7 +146,7 @@ public sealed class DiagnosticsWorkflowTests
     {
         using var p = new FaceProject(FaceProject.Face(), Defect());
         string acs = Path.Combine(p.Root, "face.acs"); AcsCompiler.Compile(ProjectDocument.Open(p.Directory), acs); var hash = System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(acs));
-        using var vm = new MainWindowViewModel(); await vm.OpenPathAsync(acs); await vm.SelectionTask;
+        using var vm = new CharacterEditorViewModel(); await vm.OpenPathAsync(acs); await vm.SelectionTask;
         vm.EditMode = true; Assert.True(vm.IsInspectionOnly); vm.EditTab = EditTab.Diagnostics; Assert.True(vm.IsDiagnosticsTab);
         await vm.AnalyzeDiagnosticsAsync(); Assert.Contains(vm.FindingRows, r => r.Issue.RuleId == "color.contour-contamination");
         Assert.False(vm.PreviewDiagnosticRepairCommand.CanExecute(null)); // repairs need an editable project
@@ -155,13 +155,13 @@ public sealed class DiagnosticsWorkflowTests
     }
 
     // ------------------------------------------------------------------------------------------------ what the window shows
-    sealed class Surface(MainWindow window)
+    sealed class Surface(CharacterEditorWindow window)
     {
-        public MainWindowViewModel Vm => (MainWindowViewModel)window.DataContext;
-        public Image Highlight => (Image)window.FindName("HighlightOverlayView");
-        public Image Compare => (Image)window.FindName("CompareImageView");
-        public Image Playback => (Image)window.FindName("CharacterImage");
-        public FrameworkElement Canvas => (FrameworkElement)window.FindName("CharacterSurface");
+        public CharacterEditorViewModel Vm => (CharacterEditorViewModel)window.DataContext;
+        public Image Highlight => (Image)window.Named("HighlightOverlayView");
+        public Image Compare => (Image)window.Named("CompareImageView");
+        public Image Playback => (Image)window.Named("CharacterImage");
+        public FrameworkElement Canvas => (FrameworkElement)window.Named("CharacterSurface");
         public void Layout() { var c = (FrameworkElement)window.Content; c.Measure(new Size(1400, 900)); c.Arrange(new Rect(0, 0, 1400, 900)); c.UpdateLayout(); }
         public byte[] Render()
         {
@@ -169,21 +169,21 @@ public sealed class DiagnosticsWorkflowTests
             var visual = new DrawingVisual(); using (var dc = visual.RenderOpen()) dc.DrawRectangle(new VisualBrush(e) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(0, 0, w, h));
             var bitmap = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); bitmap.Render(visual); var pixels = new byte[w * h * 4]; bitmap.CopyPixels(pixels, w * 4, 0); return pixels;
         }
-        public (byte B, byte G, byte R) Pixel(byte[] rendered, int x, int y) { int w = (int)Math.Round(Canvas.ActualWidth), z = Vm.Zoom; int at = ((y * z + z / 2) * w + x * z + z / 2) * 4; return (rendered[at], rendered[at + 1], rendered[at + 2]); }
+        public (byte B, byte G, byte R) Pixel(byte[] rendered, int x, int y) { int w = (int)Math.Round(Canvas.ActualWidth), z = (int)Vm.Zoom; int at = ((y * z + z / 2) * w + x * z + z / 2) * 4; return (rendered[at], rendered[at + 1], rendered[at + 2]); }
     }
 
     [UiFact] public async Task EvidenceOverlayAndRepairPreviewAreRenderedAboveTheFrameAcrossTabTransitions()
     {
         using var p = new FaceProject(FaceProject.Face(), Defect(), FaceProject.Face());
-        var window = new MainWindow { Width = 1400, Height = 900, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        var window = new CharacterEditorWindow { Width = 1400, Height = 900, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
         window.Show(); var s = new Surface(window);
         try
         {
             var vm = s.Vm; await vm.OpenPathAsync(Path.Combine(p.Directory, ProjectStore.ManifestName)); await vm.SelectionTask; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); vm.Zoom = 4;
             vm.EditMode = true; vm.EditTab = EditTab.Tools; vm.EditTab = EditTab.Compare; vm.EditTab = EditTab.Repair; vm.EditTab = EditTab.Diagnostics; s.Layout();
-            Assert.True(((FrameworkElement)((FrameworkElement)window.FindName("EditingWorkspace")).FindName("DiagnosticsPanel")).IsVisible); Assert.Equal(Visibility.Visible, s.Compare.Visibility); Assert.NotEqual(Visibility.Visible, s.Playback.Visibility);
+            Assert.True(((FrameworkElement)((FrameworkElement)window.Named("EditingWorkspace")).FindName("DiagnosticsPanel")).IsVisible); Assert.Equal(Visibility.Visible, s.Compare.Visibility); Assert.NotEqual(Visibility.Visible, s.Playback.Visibility);
             await vm.AnalyzeDiagnosticsAsync(); vm.SelectedDiagnostic = vm.FindingRows.Single(r => r.Issue.RuleId == "color.contour-contamination"); await vm.EditorTask;
-            var details = (TabControl)window.FindName("DetailsTabs"); Assert.Same(window.FindName("DiagnosticsResultsTab"), details.SelectedItem); // the results panel opened
+            var details = (TabControl)window.Named("DetailsTabs"); Assert.Same(window.Named("DiagnosticsResultsTab"), details.SelectedItem); // the results panel opened
             s.Layout(); Assert.Equal(Visibility.Visible, s.Highlight.Visibility); Assert.Same(vm.HighlightOverlay, s.Highlight.Source);
             var surface = (Grid)s.Canvas; Assert.True(surface.Children.IndexOf(s.Highlight) > surface.Children.IndexOf(s.Compare)); // drawn above the frame
             var shown = s.Render(); var (b, g, r) = s.Pixel(shown, 9, 13); Assert.True(r > 200 && g < 80, $"evidence pixel shows {r},{g},{b}");

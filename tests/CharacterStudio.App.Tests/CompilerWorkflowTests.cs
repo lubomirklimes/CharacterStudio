@@ -21,7 +21,7 @@ public sealed class CompilerWorkflowTests : IDisposable
     public void Dispose()=>Directory.Delete(root,true);
     [UiFact] public async Task CompileUsesUnsavedEditsAndPreservesHistoryAndProjectDirectory()
     {
-        using var vm=new MainWindowViewModel();Assert.False(vm.CompileCommand.CanExecute(null));
+        using var vm=new CharacterEditorViewModel();Assert.False(vm.CompileCommand.CanExecute(null));
         await vm.OpenProjectAsync(root);Assert.True(vm.CompileCommand.CanExecute(null));
         vm.DurationTicksText="invalid";Assert.False(vm.CompileCommand.CanExecute(null));
         vm.DurationTicksText="42";vm.ApplyDurationCommand.Execute(null);
@@ -35,7 +35,7 @@ public sealed class CompilerWorkflowTests : IDisposable
     }
     [UiFact] public async Task CancellationAndOutputErrorsKeepSessionAndCleanStaging()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);
         string output=Path.Combine(root,"cancelled.acs");Task<bool> compiling=vm.CompileAsync(output);vm.CancelFileCommand.Execute(null);
         Assert.False(await compiling);Assert.False(vm.IsFileBusy);Assert.False(File.Exists(output));
         Assert.Empty(Directory.EnumerateFiles(root,"*.tmp"));Assert.True(vm.IsProject);

@@ -6,7 +6,7 @@ using CharacterStudio.Core;
 namespace CharacterStudio.App;
 
 // Narrow views of the single authoritative editor session owned by the shell.
-// Feature view models depend on these interfaces, never on MainWindowViewModel.
+// Feature view models depend on these interfaces, never on CharacterEditorViewModel.
 public interface IAnimationCatalogSession : INotifyPropertyChanged
 {
     bool IsProject { get; }

@@ -28,9 +28,9 @@ public sealed class ComparisonRepairEnhancementsTests
         }
     });
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; vm.EditMode = true; return vm;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; vm.EditMode = true; return vm;
     }
 
     [UiFact] public async Task SelectionHandlesMoveAndResizeWithinTheCanvasAndKeepMaskShapes()
@@ -81,7 +81,7 @@ public sealed class ComparisonRepairEnhancementsTests
         var history = new ProjectEditHistory(reopened.Model); var foreign = ProjectDocument.Copy(reopened.RegionPresets[0]);
         foreign.Id = "region-big"; foreign.Name = "Big"; foreign.CanvasWidth = 24; foreign.CanvasHeight = 16;
         Assert.True(reopened.SetRegionPresets(history, [.. reopened.RegionPresets, foreign], "Add a foreign region")); string other = Path.Combine(p.Root, "foreign"); reopened.Save(other);
-        using var vm2 = new MainWindowViewModel(); await vm2.OpenProjectAsync(other); await vm2.SelectionTask; vm2.EditMode = true;
+        using var vm2 = new CharacterEditorViewModel(); await vm2.OpenProjectAsync(other); await vm2.SelectionTask; vm2.EditMode = true;
         Assert.Equal(3, vm2.RegionPresetItems.Length); Assert.False(vm2.RegionPresetItems[2].IsCompatible); Assert.Contains("other canvas size", vm2.RegionPresetItems[2].Label);
         Assert.False(vm2.LoadRegionPreset("region-big")); Assert.Contains("24×16", vm2.ActivityText); Assert.False(vm2.HasSelection);
         Assert.True(vm2.LoadRegionPreset(vm2.RegionPresetItems[0].Id)); Assert.Equal("3×3 at 4,3 · 9 px", vm2.SelectionText);
@@ -186,7 +186,7 @@ public sealed class ComparisonRepairEnhancementsTests
     {
         using var p = Project(); string acs = Path.Combine(p.Root, "compiled.acs"); AcsCompiler.Compile(ProjectDocument.Open(p.Directory), acs);
         var bytes = File.ReadAllBytes(acs);
-        using var vm = new MainWindowViewModel(); await vm.OpenAsync(acs); await vm.SelectionTask;
+        using var vm = new CharacterEditorViewModel(); await vm.OpenAsync(acs); await vm.SelectionTask;
         Assert.False(vm.IsProject); Assert.True(vm.CanCompare); Assert.True(vm.IsInspectionOnly); Assert.Equal("Inspect", vm.EditModeLabel);
         vm.EditMode = true; Assert.True(vm.IsCompareVisible); Assert.False(vm.CanUseEditingTabs);
         vm.EditTab = EditTab.Transform; Assert.NotEqual(EditTab.Transform, vm.EditTab); vm.EditTab = EditTab.Repair; Assert.NotEqual(EditTab.Repair, vm.EditTab);

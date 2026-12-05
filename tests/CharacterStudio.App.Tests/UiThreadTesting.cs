@@ -5,7 +5,7 @@ using Xunit.Sdk;
 
 namespace CharacterStudio.App.Tests;
 
-// MainWindowViewModel and its feature view models are single-threaded, like every WPF view model: in the application
+// CharacterEditorViewModel and its feature view models are single-threaded, like every WPF view model: in the application
 // every await resumes on the dispatcher. xUnit runs async tests without a single-threaded synchronization context, so
 // continuations of the test and of the view model's own async work (selection decoding, editor tasks) resumed on
 // different thread-pool threads at the same time and raced on the notification-batching collections. These attributes

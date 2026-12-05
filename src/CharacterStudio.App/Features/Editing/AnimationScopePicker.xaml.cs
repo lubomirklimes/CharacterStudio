@@ -7,6 +7,6 @@ namespace CharacterStudio.App;
 public partial class AnimationScopePicker : UserControl
 {
     public AnimationScopePicker() { InitializeComponent(); }
-    void AllClick(object sender, RoutedEventArgs e) { if (DataContext is MainWindowViewModel vm) vm.SetAnimationScope(vm.AnimationScopeItems.Select(a => a.Index)); }
-    void NoneClick(object sender, RoutedEventArgs e) { if (DataContext is MainWindowViewModel vm) vm.SetAnimationScope([]); }
+    void AllClick(object sender, RoutedEventArgs e) { if (DataContext is CharacterEditorViewModel vm) vm.SetAnimationScope(vm.AnimationScopeItems.Select(a => a.Index)); }
+    void NoneClick(object sender, RoutedEventArgs e) { if (DataContext is CharacterEditorViewModel vm) vm.SetAnimationScope([]); }
 }

@@ -33,14 +33,14 @@ public sealed class FrameSelectionTests : IDisposable
             var dispatcher=Dispatcher.CurrentDispatcher;
             dispatcher.InvokeAsync(async()=>
             {
-                MainWindow? window=null;MainWindowViewModel? vm=null;
+                CharacterEditorWindow? window=null;CharacterEditorViewModel? vm=null;
                 try
                 {
-                    window=new MainWindow();vm=Assert.IsType<MainWindowViewModel>(window.DataContext);
+                    window=new CharacterEditorWindow();vm=Assert.IsType<CharacterEditorViewModel>(window.DataContext);
                     var content=Assert.IsAssignableFrom<FrameworkElement>(window.Content);
                     void Arrange(){window.Measure(new Size(980,680));window.Arrange(new Rect(0,0,980,680));content.Measure(new Size(964,640));content.Arrange(new Rect(0,0,964,640));content.UpdateLayout();}
-                    var editor=Assert.IsType<FrameEditorView>(window.FindName("FrameEditorPane"));Assert.Null(editor.FindName("SourceFrameList"));
-                    var summary=Assert.IsType<TextBlock>(editor.FindName("SelectedFrameSummary"));var timeline=Assert.IsType<ListBox>(window.FindName("SourceTimeline"));var tabs=Assert.IsType<TabControl>(window.FindName("DetailsTabs"));
+                    var editor=Assert.IsType<FrameEditorView>(window.Named("FrameEditorPane"));Assert.Null(editor.FindName("SourceFrameList"));
+                    var summary=Assert.IsType<TextBlock>(editor.FindName("SelectedFrameSummary"));var timeline=Assert.IsType<ListBox>(window.Named("SourceTimeline"));var tabs=Assert.IsType<TabControl>(window.Named("DetailsTabs"));
                     void Selected(ushort ticks)
                     {
                         Assert.Equal(frame,vm.SelectedFrameIndex);Assert.Equal(frame,vm.SelectedFrameRow!.Index);

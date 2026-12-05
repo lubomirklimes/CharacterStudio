@@ -11,10 +11,10 @@ namespace CharacterStudio.App;
 /// suppressions. Saving a built-in profile creates a customized copy; everything is one Undo step.</summary>
 public partial class DiagnosticProfileWindow : Window
 {
-    readonly MainWindowViewModel model;
+    readonly CharacterEditorViewModel model;
     readonly DiagnosticProfileEditor editor;
 
-    public DiagnosticProfileWindow(MainWindowViewModel model)
+    public DiagnosticProfileWindow(CharacterEditorViewModel model)
     {
         this.model = model; editor = model.CreateDiagnosticProfileEditor(); InitializeComponent(); DataContext = editor;
         ProfileNote.Text = editor.IsBuiltIn ? "Built-in profiles are not changed: Save creates this customized copy in the project." : model.IsProject ? "Saved with the project (never compiled into the ACS)." : "Read-only ACS: kept for this session only.";

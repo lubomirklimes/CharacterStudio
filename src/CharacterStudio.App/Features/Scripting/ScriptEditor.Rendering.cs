@@ -17,11 +17,12 @@ public enum ScriptHighlightKind { None, Keyword, TypeName, Identifier, Procedure
 /// <summary>A highlighted range of one line: start column (0-based, UTF-16), length, kind.</summary>
 internal readonly record struct HighlightSpan(int Start, int Length, ScriptHighlightKind Kind);
 
-/// <summary>Colors of the editor (light theme matching the application).</summary>
+/// <summary>Colors of the code editor: its surface and the semantic syntax, diagnostic, breakpoint and execution colors (a light theme
+/// matching the application's Brand.xaml surfaces).</summary>
 internal static class ScriptEditorTheme
 {
     static SolidColorBrush B(byte r, byte g, byte b) { var brush = new SolidColorBrush(Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
-    public static readonly SolidColorBrush Text = B(0x1F, 0x2A, 0x37), LineNumbers = B(0x8A, 0x96, 0xA8), CurrentLine = B(0xF4, 0xF7, 0xFB),
+    public static readonly SolidColorBrush Background = B(0xFF, 0xFF, 0xFF), Text = B(0x1F, 0x2A, 0x37), LineNumbers = B(0x8A, 0x96, 0xA8), CurrentLine = B(0xF4, 0xF7, 0xFB),
         CurrentLineBorder = B(0xE6, 0xEB, 0xF2), Gutter = B(0xF3, 0xF5, 0xF9),
         Keyword = B(0x00, 0x33, 0xB3), TypeName = B(0x00, 0x7A, 0x7A), Procedure = B(0x79, 0x5E, 0x26), Member = B(0x6B, 0x3F, 0xA0),
         CharacterMember = B(0xB3, 0x4D, 0x00), Label = B(0x8A, 0x6D, 0x00), Number = B(0x09, 0x86, 0x58), String = B(0xA3, 0x15, 0x15),

@@ -35,11 +35,11 @@ public partial class PropertiesView : UserControl
     // TTS and balloon fields: Enter or leaving the section applies (one Undo step); Esc reverts (the character name editor's convention).
     void TtsKeyDown(object sender, System.Windows.Input.KeyEventArgs e) => MetadataKey(e, m => m.CommitTts());
     void BalloonKeyDown(object sender, System.Windows.Input.KeyEventArgs e) => MetadataKey(e, m => m.CommitBalloon());
-    void TtsLostFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) { if (!(e.NewFocus is DependencyObject next && TtsEditor.IsAncestorOf(next)) && Model?.Workspace is MainWindowViewModel m) m.CommitTts(); }
-    void BalloonLostFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) { if (!(e.NewFocus is DependencyObject next && BalloonEditor.IsAncestorOf(next)) && Model?.Workspace is MainWindowViewModel m) m.CommitBalloon(); }
-    void MetadataKey(System.Windows.Input.KeyEventArgs e, Func<MainWindowViewModel, bool> commit)
+    void TtsLostFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) { if (!(e.NewFocus is DependencyObject next && TtsEditor.IsAncestorOf(next)) && Model?.Workspace is CharacterEditorViewModel m) m.CommitTts(); }
+    void BalloonLostFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) { if (!(e.NewFocus is DependencyObject next && BalloonEditor.IsAncestorOf(next)) && Model?.Workspace is CharacterEditorViewModel m) m.CommitBalloon(); }
+    void MetadataKey(System.Windows.Input.KeyEventArgs e, Func<CharacterEditorViewModel, bool> commit)
     {
-        if (Model?.Workspace is not MainWindowViewModel model) return;
+        if (Model?.Workspace is not CharacterEditorViewModel model) return;
         if (e.Key == System.Windows.Input.Key.Enter) { commit(model); e.Handled = true; }
         else if (e.Key == System.Windows.Input.Key.Escape) { model.RevertMetadataDrafts(); e.Handled = true; }
     }
@@ -47,23 +47,23 @@ public partial class PropertiesView : UserControl
     public void RevealAssets() { AssetsSection.IsExpanded = true; _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => AssetsSection.BringIntoView())); }
     async void DiagnosticClick(object sender, RoutedEventArgs e)
     {
-        if (Model?.Workspace is MainWindowViewModel model && (sender as FrameworkElement)?.DataContext is DiagnosticRow row) await model.NavigateToDiagnosticAsync(row);
+        if (Model?.Workspace is CharacterEditorViewModel model && (sender as FrameworkElement)?.DataContext is DiagnosticRow row) await model.NavigateToDiagnosticAsync(row);
     }
 
     void CharacterInfoKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
-        if (Model?.Workspace is not MainWindowViewModel model) return;
+        if (Model?.Workspace is not CharacterEditorViewModel model) return;
         if (e.Key == System.Windows.Input.Key.Enter) { model.CommitCharacterInfo(); e.Handled = true; }
         else if (e.Key == System.Windows.Input.Key.Escape) { model.RevertCharacterInfo(); e.Handled = true; }
     }
     void CharacterInfoLostFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
     {
         if (e.NewFocus is DependencyObject next && CharacterInfoEditor.IsAncestorOf(next)) return;
-        if (Model?.Workspace is MainWindowViewModel model) model.CommitCharacterInfo();
+        if (Model?.Workspace is CharacterEditorViewModel model) model.CommitCharacterInfo();
     }
     void ImagesClick(object sender, RoutedEventArgs e)
     {
-        if (Model?.Workspace is MainWindowViewModel model && model.CanManageImages)
+        if (Model?.Workspace is CharacterEditorViewModel model && model.CanManageImages)
             new ImageAssetsWindow(model) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
     void CopyPathClick(object sender, RoutedEventArgs e)

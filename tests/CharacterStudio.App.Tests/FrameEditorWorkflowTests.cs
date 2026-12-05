@@ -55,10 +55,10 @@ public sealed class FrameEditorWorkflowTests : IDisposable
     }
     public void Dispose() => Directory.Delete(root, true);
 
-    async Task<(MainWindowViewModel Vm, Sink Sink)> Open()
+    async Task<(CharacterEditorViewModel Vm, Sink Sink)> Open()
     {
         var sink = new Sink(); double time = 0;
-        var vm = new MainWindowViewModel(milliseconds: () => time, audioSink: sink); await vm.OpenProjectAsync(root);
+        var vm = new CharacterEditorViewModel(milliseconds: () => time, audioSink: sink); await vm.OpenProjectAsync(root);
         vm.SelectedAnimationIndex = 0; await vm.SelectionTask; return (vm, sink);
     }
 

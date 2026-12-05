@@ -13,7 +13,7 @@ namespace CharacterStudio.App;
 /// user-defined source offset). All three use <see cref="ProjectRegionRepair"/> and commit through
 /// <see cref="ProjectDocument.ApplyCanvasEdit"/>: one Undo step per repair or brush stroke, copy-on-write for shared images.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     RepairCopyMode repairMode = RepairCopyMode.AllPixels;
     int repairTargetLayer = -1;

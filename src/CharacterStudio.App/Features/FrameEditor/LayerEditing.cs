@@ -14,7 +14,7 @@ public sealed record EditorLayerRow(int Index,string ImageId,short X,short Y,Bit
     public string Position=>$"X {X}   Y {Y}";
 }
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     EditorLayerRow[] layerRows=[];
     int? frameChosenDuringRefresh;

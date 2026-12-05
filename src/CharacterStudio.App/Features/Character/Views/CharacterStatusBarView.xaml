@@ -1,0 +1,58 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.CharacterStatusBarView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext: CharacterEditorViewModel. Source mode and ACS 1.5 warning, document (with the unsaved marker), activity, then the
+         canvas context of the Edit workspace (tab result, tool, hovered pixel) and the file-operation progress. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+            <Style x:Key="StatusCell" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource ChromeStrokeBrush}"/><Setter Property="BorderThickness" Value="1,0,0,0"/>
+                <Setter Property="Padding" Value="8,0,0,0"/><Setter Property="Margin" Value="8,0,0,0"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border x:Name="StatusSurface" Style="{StaticResource WindowStatusBar}">
+        <StatusBar x:Name="WorkspaceStatusBar" Background="Transparent" Foreground="{StaticResource TextStrongBrush}" AutomationProperties.Name="Document and operation status">
+            <StatusBar.ItemsPanel><ItemsPanelTemplate><Grid/></ItemsPanelTemplate></StatusBar.ItemsPanel>
+            <StatusBarItem HorizontalContentAlignment="Stretch" Padding="2,0">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SourceModeText}" VerticalAlignment="Center"/>
+                        <!-- Compact persistent warning of a partial ACS 1.5 character; opens the loading/import report. -->
+                        <Button x:Name="LegacyWarning" Content="{Binding LegacyWarningText}" Command="{Binding ShowLegacyReportCommand}" Margin="8,0,0,0" Padding="5,0"
+                                Foreground="{StaticResource WarningStrongBrush}" Background="{StaticResource WarningSoftSurfaceBrush}" BorderBrush="{StaticResource WarningBorderBrush}"
+                                Visibility="{Binding HasLegacyWarning, Converter={StaticResource BoolToVisibility}}"
+                                AutomationProperties.Name="ACS 1.5 report" ToolTip="Some animations of this ACS 1.5 character are damaged in the file. Click for the report."/>
+                    </StackPanel>
+                    <DockPanel Grid.Column="1" MaxWidth="300" ToolTip="{Binding DocumentPath}" Margin="0,0,10,0" AutomationProperties.Name="{Binding DocumentStatusText}">
+                        <TextBlock DockPanel.Dock="Right" Text=" * (unsaved)" VerticalAlignment="Center">
+                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsDirty}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding DocumentNameText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <!-- The activity follows the document name, left-aligned. -->
+                    <TextBlock Grid.Column="2" x:Name="ActivityStatus" Text="{Binding ActivityText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="4,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding ActivityText}" VerticalAlignment="Center" AutomationProperties.Name="Activity"/>
+                    <!-- The Edit workspace context: the tab's result (comparison, transform, repair, diagnostics), the tool, and the hovered pixel. -->
+                    <Border Grid.Column="3" x:Name="CanvasStatus" Style="{StaticResource StatusCell}" MaxWidth="460"
+                            Visibility="{Binding HasCanvasStatusText, Converter={StaticResource BoolToVisibility}}" ToolTip="{Binding CanvasStatusText}">
+                        <TextBlock x:Name="CanvasStatusText" Text="{Binding CanvasStatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.Name="Canvas status"/>
+                    </Border>
+                    <Border Grid.Column="4" x:Name="ToolStatus" Style="{StaticResource StatusCell}" MaxWidth="320" ToolTip="{Binding ToolStatusToolTip}"
+                            Visibility="{Binding EditMode, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock x:Name="ToolStatusText" Text="{Binding ToolStatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.Name="Tool status"/>
+                    </Border>
+                    <Border Grid.Column="5" x:Name="CursorStatus" Style="{StaticResource StatusCell}" MinWidth="120" MaxWidth="330"
+                            Visibility="{Binding HasCursorText, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock x:Name="CursorStatusText" Text="{Binding CursorText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontFamily="{StaticResource CodeFontFamily}" AutomationProperties.Name="Pointer pixel"/>
+                    </Border>
+                    <StackPanel Grid.Column="6" Orientation="Horizontal">
+                        <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsFileBusy}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                        <ProgressBar Width="55" Height="4" Margin="8,0" IsIndeterminate="{Binding IsFileBusy}" AutomationProperties.Name="File operation in progress"/>
+                        <Button Content="Cancel" AutomationProperties.Name="Cancel operation" Command="{Binding CancelFileCommand}" ToolTip="Cancel the current file operation" Padding="6,1" Margin="0"/>
+                    </StackPanel>
+                </Grid>
+            </StatusBarItem>
+        </StatusBar>
+    </Border>
+</UserControl>

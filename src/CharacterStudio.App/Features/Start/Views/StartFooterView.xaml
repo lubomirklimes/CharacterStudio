@@ -1,0 +1,31 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.StartFooterView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" IsTabStop="False">
+    <!-- DataContext: StartViewModel. The startup preference, the published documentation and About. -->
+    <UserControl.Resources><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Features/Start/Views/StartStyles.xaml"/></UserControl.Resources>
+    <Border BorderBrush="{StaticResource SectionRuleBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="DocumentationLink" Style="{StaticResource StartLink}" Content="Documentation" Tag="{StaticResource ExternalLinkIcon}" Click="DocumentationClick"
+                        ToolTip="Published documentation of the SDK and formats" AutomationProperties.Name="Documentation">
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="DocumentationMenu" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" ItemsSource="{Binding Documentation}">
+                            <ContextMenu.ItemContainerStyle>
+                                <Style TargetType="MenuItem">
+                                    <Setter Property="Header" Value="{Binding Title}"/><Setter Property="ToolTip" Value="{Binding Url}"/>
+                                    <Setter Property="Command" Value="{Binding DataContext.OpenDocumentationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <Setter Property="CommandParameter" Value="{Binding}"/>
+                                </Style>
+                            </ContextMenu.ItemContainerStyle>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Rectangle Width="1" Margin="16,2" Fill="{StaticResource SeparatorBrush}"/>
+                <Button x:Name="AboutLink" Style="{StaticResource StartLink}" Content="About…" Command="{Binding AboutCommand}" ToolTip="About CharacterStudio" Margin="0,0,10,0"/>
+                <Button x:Name="CancelButton" Style="{StaticResource PanelButton}" Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" Margin="10,0,4,0" Padding="16,4"
+                        VerticalAlignment="Center" ToolTip="Close the Start window (Esc); CharacterStudio exits when no editor is open" AutomationProperties.Name="Cancel"/>
+            </StackPanel>
+            <CheckBox x:Name="OpenLastToggle" Style="{StaticResource StartCheckBox}" Content="Open the last project on startup" IsChecked="{Binding OpenLastOnStartup}" HorizontalAlignment="Left"
+                      ToolTip="Reopen the most recent document instead of showing this window when CharacterStudio starts"/>
+        </DockPanel>
+    </Border>
+</UserControl>

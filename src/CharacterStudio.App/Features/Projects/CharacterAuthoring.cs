@@ -7,7 +7,7 @@ namespace CharacterStudio.App;
 
 // New Character: create an authored project with ProjectDocument.CreateCharacter, save it with the normal project
 // persistence and open it like any other project. Character name and description stay editable afterwards (one Undo step).
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     string characterNameDraft = "", characterDescriptionDraft = "", characterInfoError = "";
     public event Action? NewCharacterRequested;

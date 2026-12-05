@@ -9,7 +9,7 @@ public sealed record FrameLink(string Text, string ToolTip, int Target, RelayCom
 
 // Branch & Exit in Playback: what the selected frame does next in each kind of playback, and feedback from the
 // existing branch/exit diagnostic (BranchTimeline, seed 0). Nothing here changes how frames are chosen.
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     string lastTransition = "";
     PlaybackState? lastBranchState;

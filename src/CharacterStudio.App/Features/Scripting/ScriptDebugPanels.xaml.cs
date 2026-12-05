@@ -1,35 +1,59 @@
+using System.Collections.Specialized;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace CharacterStudio.App;
 
-/// <summary>The debugger panels of the Script workspace (Call Stack, Locals, Globals, Watch, Breakpoints, Events) over a
-/// <see cref="ScriptDebugSession"/> DataContext. Activation (double-click) of a breakpoint or an event row asks the session to navigate.</summary>
+/// <summary>The bottom panel of the Script editor over a <see cref="ScriptDebugSession"/> DataContext: Diagnostics (of
+/// <see cref="Workspace"/>), Call Stack with the execution context selector, Locals, Globals, Watch, Breakpoints and Events. Activation
+/// (double-click) of a breakpoint or an event row asks the session to navigate; a suspension shows the Call Stack page unless a variable
+/// page is in front.</summary>
 public partial class ScriptDebugPanelsView : UserControl
 {
+    public static readonly DependencyProperty WorkspaceProperty = DependencyProperty.Register(nameof(Workspace), typeof(ScriptWorkspaceViewModel), typeof(ScriptDebugPanelsView),
+        new PropertyMetadata(null));
+
+    ScriptDebugSession? observed;
+    bool followEvents = true;
+
     public ScriptDebugPanelsView()
     {
         InitializeComponent();
         // The event list follows new events while it shows the newest one (scrolling up to read older events stops following).
-        ((System.Collections.Specialized.INotifyCollectionChanged)EventGrid.Items).CollectionChanged += (_, e) =>
+        ((INotifyCollectionChanged)EventGrid.Items).CollectionChanged += (_, e) =>
         {
-            if (e.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Add || EventGrid.Items.Count == 0 || !followEvents) return;
+            if (e.Action != NotifyCollectionChangedAction.Add || EventGrid.Items.Count == 0 || !followEvents) return;
             EventGrid.ScrollIntoView(EventGrid.Items[EventGrid.Items.Count - 1]);
         };
         EventGrid.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) =>
         {
             if (e.ExtentHeightChange == 0) followEvents = e.VerticalOffset + e.ViewportHeight >= e.ExtentHeight - 1;
         }));
+        DataContextChanged += (_, _) =>
+        {
+            if (observed is not null) observed.Suspended -= OnSuspended;
+            observed = DataContext as ScriptDebugSession;
+            if (observed is not null) observed.Suspended += OnSuspended;
+        };
     }
 
-    bool followEvents = true;
+    /// <summary>The workspace whose diagnostics the Diagnostics page lists (null: the page is empty).</summary>
+    public ScriptWorkspaceViewModel? Workspace { get => (ScriptWorkspaceViewModel?)GetValue(WorkspaceProperty); set => SetValue(WorkspaceProperty, value); }
 
     ScriptDebugSession? Session => DataContext as ScriptDebugSession;
 
-    /// <summary>Shows one of the tabs: "Call Stack", "Locals", "Globals", "Watch", "Breakpoints" or "Events".</summary>
+    /// <summary>Shows one of the pages: "Diagnostics", "Call Stack", "Locals", "Globals", "Watch", "Breakpoints" or "Events".</summary>
     public void ShowTab(string header)
     {
         foreach (var item in Tabs.Items) if (item is TabItem tab && Equals(tab.Header, header)) { tab.IsSelected = true; return; }
+    }
+
+    /// <summary>A suspension shows the Call Stack page unless the user is looking at Locals, Globals, Watch or Call Stack.</summary>
+    void OnSuspended(object? sender, EventArgs e)
+    {
+        if (Tabs.SelectedItem is TabItem { Header: "Locals" or "Globals" or "Watch" or "Call Stack" }) return;
+        ShowTab("Call Stack");
     }
 
     void BreakpointDoubleClick(object sender, MouseButtonEventArgs e)

@@ -19,7 +19,7 @@ public class ViewModelTests
 {
     [LocalCorpusFact] public async Task RealMouthOverlayVisemeEventsRestoreBodyOnClearAndStop()
     {
-        double time=0;using var vm=new MainWindowViewModel(milliseconds:()=>time);await vm.OpenAsync(Genie);
+        double time=0;using var vm=new CharacterEditorViewModel(milliseconds:()=>time);await vm.OpenAsync(Genie);
         vm.SelectedAnimationIndex=Array.IndexOf(vm.AnimationNames,"RestPose");await vm.SelectionTask;
         var original=vm.CurrentImage;Assert.NotNull(original);
         await vm.LoadVisemeEventsAsync([new(0,MouthShape.Wide4),new(100,MouthShape.Narrow),new(200,null)]);
@@ -38,7 +38,7 @@ public class ViewModelTests
     }
     [LocalCorpusFact] public async Task GlobalSoundAlsoPlaysEffectsInTimelinePreviewAndStopsOnPause()
     {
-        var sink=new FakeAudioSink();double time=0;using var vm=new MainWindowViewModel(milliseconds:()=>time,audioSink:sink);
+        var sink=new FakeAudioSink();double time=0;using var vm=new CharacterEditorViewModel(milliseconds:()=>time,audioSink:sink);
         await vm.OpenAsync(Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!,"Characters","Santa.acs"));
         vm.SelectedAnimationIndex=Array.FindIndex(vm.AnimationNames,a=>a.Equals("Show",StringComparison.OrdinalIgnoreCase));await vm.SelectionTask;
         vm.PlayCommand.Execute(null);for(time=0;time<=5000;time+=20)vm.Tick();Assert.Equal(0,sink.Plays); // sound off: silent
@@ -51,7 +51,7 @@ public class ViewModelTests
     {
         // The first frame is already displayed after selection and after Stop; pressing Play must
         // still play its cue (formerly the cue played only when the drawn frame changed). A resume from Pause does not replay it.
-        var sink=new FakeAudioSink();double time=0;using var vm=new MainWindowViewModel(milliseconds:()=>time,audioSink:sink);
+        var sink=new FakeAudioSink();double time=0;using var vm=new CharacterEditorViewModel(milliseconds:()=>time,audioSink:sink);
         // The clock never advances in this test, so only frame 1 (with its cue) is ever presented. First corpus character that has one.
         static bool Cued(Animation a)=>a.Frames.Length>1&&a.Frames[0].Sound>=0&&a.Frames[0].DurationTicks>0;
         string root=Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!;
@@ -68,7 +68,7 @@ public class ViewModelTests
     }
     [LocalCorpusFact] public async Task UnsupportedMouthPosesAreDisabledWithReasonsInsteadOfThrowing()
     {
-        double time=0;using var vm=new MainWindowViewModel(milliseconds:()=>time);await vm.OpenAsync(Genie);
+        double time=0;using var vm=new CharacterEditorViewModel(milliseconds:()=>time);await vm.OpenAsync(Genie);
         vm.SelectedAnimationIndex=Array.IndexOf(vm.AnimationNames,"RestPose");await vm.SelectionTask;
         Assert.Contains(vm.MouthPoses,p=>p.Available);Assert.All(vm.MouthPoses.Where(p=>!p.Available),p=>Assert.NotEmpty(p.Reason));
         vm.SelectedMouthShape=vm.MouthPoses.First(p=>p.Available).Shape;vm.MouthCommand.Execute(null);await vm.MouthTask;
@@ -84,10 +84,10 @@ public class ViewModelTests
         try
         {
             string file=Path.Combine(dir,"recent.json"),acs=Path.Combine(dir,"a.acs"),gone=Path.Combine(dir,"gone.acs");File.WriteAllText(acs,"x");
-            var store=new RecentFilesStore(file);store.Add(gone,false,"Gone");store.Add(acs,false,"Genie");store.Add(acs,false,"Genie");
-            var reloaded=new RecentFilesStore(file);
-            Assert.Equal(new[]{acs,gone},reloaded.Items.Select(r=>r.Path));Assert.Equal("Genie — a.acs",reloaded.Items[0].Title);Assert.False(reloaded.Items[1].Exists);
-            Assert.Equal(1,reloaded.RemoveMissing());Assert.Single(new RecentFilesStore(file).Items);
+            var store=new RecentDocumentsStore(file);store.Add(gone,"Gone");store.Add(acs,"Genie");store.Add(acs,"Genie");
+            var reloaded=new RecentDocumentsStore(file);
+            Assert.Equal(new[]{acs,gone},reloaded.Items.Select(r=>r.Path));Assert.Equal("a.acs (Genie)",reloaded.Items[0].Title);Assert.False(reloaded.Items[1].Exists);
+            Assert.Equal(1,reloaded.RemoveMissing());Assert.Single(new RecentDocumentsStore(file).Items);
         }
         finally{Directory.Delete(dir,true);}
     }
@@ -97,18 +97,20 @@ public class ViewModelTests
         try
         {
             string legacy=Path.Combine(dir,"legacy.json"),file=Path.Combine(dir,"new","recent.json"),acs=Path.Combine(dir,"a.acs"),other=Path.Combine(dir,"b.acs");
-            File.WriteAllText(acs,"x");File.WriteAllText(other,"x");new RecentFilesStore(legacy).Add(acs,false,"Genie");string before=File.ReadAllText(legacy);
-            var store=new RecentFilesStore(file,legacyFile:legacy);
+            File.WriteAllText(acs,"x");File.WriteAllText(other,"x");
+            // the list format of the former recent-files.json (characters and projects only)
+            File.WriteAllText(legacy,$$"""[{"Path":{{System.Text.Json.JsonSerializer.Serialize(acs)}},"IsProject":false,"Name":"Genie","LastUsedUtc":"2026-01-02T10:00:00Z"}]""");string before=File.ReadAllText(legacy);
+            var store=new RecentDocumentsStore(file,[legacy]);
             Assert.Equal(new[]{acs},store.Items.Select(r=>r.Path));
-            store.Add(other,false,"Merlin");
-            Assert.Equal(new[]{other,acs},new RecentFilesStore(file,legacyFile:legacy).Items.Select(r=>r.Path));
+            store.Add(other,"Merlin");
+            Assert.Equal(new[]{other,acs},new RecentDocumentsStore(file,[legacy]).Items.Select(r=>r.Path));
             Assert.Equal(before,File.ReadAllText(legacy));
         }
         finally{Directory.Delete(dir,true);}
     }
     [LocalCorpusFact] public async Task SupportedEffectsUseInjectedSinkAndMuteOrFileSwitchStopsThem()
     {
-        var sink=new FakeAudioSink();double time=0;using var vm=new MainWindowViewModel(milliseconds:()=>time,audioSink:sink);
+        var sink=new FakeAudioSink();double time=0;using var vm=new CharacterEditorViewModel(milliseconds:()=>time,audioSink:sink);
         await vm.OpenAsync(Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!,"Characters","Santa.acs"));
         Assert.False(vm.SoundEnabled);vm.SoundEnabled=true;
         vm.SelectedStateIndex=Array.FindIndex(vm.StateNames,s=>s.Equals("Showing",StringComparison.OrdinalIgnoreCase));
@@ -119,7 +121,7 @@ public class ViewModelTests
     }
     [LocalCorpusFact] public async Task ActualStateRequestUsesSchedulerAndStopClearsState()
     {
-        double time=0;using var vm=new MainWindowViewModel(milliseconds:()=>time);await vm.OpenAsync(Genie);
+        double time=0;using var vm=new CharacterEditorViewModel(milliseconds:()=>time);await vm.OpenAsync(Genie);
         vm.SelectedStateIndex=Array.FindIndex(vm.StateNames,s=>s.Equals("Showing",StringComparison.OrdinalIgnoreCase));
         Assert.True(vm.StateCommand.CanExecute(null));vm.StateCommand.Execute(null);await vm.RequestTask;
         Assert.Contains("Showing",vm.StateStatusText,StringComparison.OrdinalIgnoreCase);Assert.Contains("Requests",vm.Position);
@@ -128,7 +130,7 @@ public class ViewModelTests
     }
     [LocalCorpusFact] public async Task RequestsQueueNamedReturnsAndCharacterSwitchCancelsSession()
     {
-        double time=0; using var vm=new MainWindowViewModel(milliseconds:()=>time);
+        double time=0; using var vm=new CharacterEditorViewModel(milliseconds:()=>time);
         await vm.OpenAsync(Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!,"Best","G-Shrek Update.acs"));
         vm.RequestAnimationIndex=Array.IndexOf(vm.AnimationNames,"MoveRight"); Assert.True(vm.RequestCommand.CanExecute(null));
         vm.RequestCommand.Execute(null);await vm.RequestTask;Assert.Contains("Requests",vm.Position);Assert.False(vm.StepCommand.CanExecute(null));
@@ -140,7 +142,7 @@ public class ViewModelTests
     }
     [LocalCorpusFact] public async Task DiagnosticCompletesMinusTwoControlFrameAndPreservesRawExport()
     {
-        double time = 0; using var vm = new MainWindowViewModel(milliseconds: () => time);
+        double time = 0; using var vm = new CharacterEditorViewModel(milliseconds: () => time);
         await vm.OpenAsync(Genie); vm.SemanticPreview = true; await vm.SelectionTask;
         Assert.True(vm.CanPreview); Assert.False(vm.StepCommand.CanExecute(null));
         vm.PlayCommand.Execute(null); time = 180; vm.Tick(); Assert.Contains("Frame 4 / 15", vm.Position);
@@ -161,7 +163,7 @@ public class ViewModelTests
     {
         // Named-return semantics are verified (the return belongs to the next request), so the single-animation
         // branch/exit diagnostic no longer refuses ReturnType 0 animations (formerly: "named/unknown returns need verified … semantics").
-        using var vm = new MainWindowViewModel();
+        using var vm = new CharacterEditorViewModel();
         await vm.OpenAsync(Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!, "Best", "G-Shrek Update.acs"));
         var c = AcsReader.ReadFile(vm.SourcePath!);
         vm.SelectedAnimationIndex = Array.FindIndex(c.Animations, a => a.ReturnType == 0);
@@ -172,31 +174,31 @@ public class ViewModelTests
     static string Genie => Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!, "Best", "Genie.acs");
     [LocalCorpusFact] public async Task ZeroFrameAnimationKeepsExportDisabledWithUsefulMessage()
     {
-        using var vm = new MainWindowViewModel();
+        using var vm = new CharacterEditorViewModel();
         await vm.OpenAsync(Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!, "classic-ms-agents", "TheInvisibleMan.acs"));
         Assert.Single(vm.AnimationNames); Assert.False(vm.CanPreview); Assert.False(vm.ExportCommand.CanExecute(null));
         Assert.Contains("no frames", vm.Status); Assert.Null(vm.CurrentImage);
     }
     [UiFact] public void EmptyViewerDisablesPlaybackAndExportAndRaisesOpenRequest()
     {
-        using var vm = new MainWindowViewModel(); Assert.False(vm.PlayCommand.CanExecute(null)); Assert.False(vm.ExportCommand.CanExecute(null));
+        using var vm = new CharacterEditorViewModel(); Assert.False(vm.PlayCommand.CanExecute(null)); Assert.False(vm.ExportCommand.CanExecute(null));
         int requests = 0; vm.OpenRequested += () => requests++; vm.OpenCommand.Execute(null); Assert.Equal(1, requests);
     }
     [UiFact] public async Task FailedLoadHasUsefulErrorAndAllowsRetry()
     {
-        using var vm = new MainWindowViewModel((_, _) => throw new IOException("Injected read error"));
+        using var vm = new CharacterEditorViewModel((_, _) => throw new IOException("Injected read error"));
         await vm.OpenAsync("bad.acs"); Assert.Contains("Injected read error", vm.Status); Assert.True(vm.OpenCommand.CanExecute(null)); Assert.False(vm.CanExport);
     }
     [UiFact] public void ZoomLoopAndLifetimeRemainBindable()
     {
-        using var vm = new MainWindowViewModel(); var changes = new List<string?>(); vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        using var vm = new CharacterEditorViewModel(); var changes = new List<string?>(); vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
         vm.Zoom = 3; vm.Loop = true; vm.IsCheckerboard = false;
         Assert.Equal(384, vm.PreviewWidth); Assert.Contains(nameof(vm.PreviewWidth), changes); Assert.True(vm.Loop); Assert.False(vm.IsCheckerboard);
         vm.Dispose(); Assert.False(vm.OpenCommand.CanExecute(null));
     }
     [LocalCorpusFact] public async Task PlaybackCommandsUseOriginalTimelineAndCachedFrozenImages()
     {
-        double now = 0; using var vm = new MainWindowViewModel(milliseconds: () => now); await vm.OpenAsync(Genie);
+        double now = 0; using var vm = new CharacterEditorViewModel(milliseconds: () => now); await vm.OpenAsync(Genie);
         Assert.Equal(76, vm.AnimationNames.Length); Assert.True(vm.CanExport); Assert.True(vm.CurrentImage!.IsFrozen);
         vm.PlayCommand.Execute(null); now = 180; vm.Tick(); Assert.Contains("Frame 4 / 15", vm.Position);
         vm.PauseCommand.Execute(null); string paused = vm.Position; var image = vm.CurrentImage; now = 5000; vm.Tick(); Assert.Equal(paused, vm.Position); Assert.Same(image, vm.CurrentImage);
@@ -207,7 +209,7 @@ public class ViewModelTests
     [LocalCorpusFact] public async Task NewOpenCannotBeOverwrittenByAnOlderSlowOpen()
     {
         var pending = new TaskCompletionSource<AcsDocument>(); int loads = 0;
-        using var vm = new MainWindowViewModel((path, _) => ++loads == 1 ? pending.Task : Task.FromResult(AcsDocument.Open(path)));
+        using var vm = new CharacterEditorViewModel((path, _) => ++loads == 1 ? pending.Task : Task.FromResult(AcsDocument.Open(path)));
         Task older = vm.OpenAsync(Genie);
         string merlin = Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!, "Best", "Merlin.acs"); await vm.OpenAsync(merlin);
         pending.SetResult(AcsDocument.Open(Genie)); await older;
@@ -219,7 +221,7 @@ public class ViewModelTests
         foreach (string name in new[] { "Genie.acs", "Merlin.acs" })
         {
             string path = Path.Combine(Environment.GetEnvironmentVariable("AGENTSTUDIO_CORPUS")!, "Best", name);
-            using var vm = new MainWindowViewModel(); await vm.OpenAsync(path);
+            using var vm = new CharacterEditorViewModel(); await vm.OpenAsync(path);
             string output = Path.Combine(AppContext.BaseDirectory, "TestArtifacts", name + "-Greet.png"); await vm.ExportAsync(output);
             Assert.StartsWith("Exported Greet", vm.ExportStatus);
             using var stream = File.OpenRead(output); var decoder = new PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);

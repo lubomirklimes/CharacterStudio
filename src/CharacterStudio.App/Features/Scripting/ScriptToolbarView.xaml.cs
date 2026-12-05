@@ -7,7 +7,8 @@ using System.Windows.Data;
 
 namespace CharacterStudio.App;
 
-/// <summary>The Script workspace's commands in the main toolbar row: documents, Validate, the entry, run and debugger controls.</summary>
+/// <summary>The Script editor's toolbar commands in two groups: script files (New ▾, Open ▾, Save, Save As, Validate) and Run/Debug (entry,
+/// Run, Debug/Continue, Pause, Stop, Restart, Step Into/Over/Out, Toggle breakpoint).</summary>
 public partial class ScriptToolbarView : UserControl
 {
     public ScriptToolbarView() => InitializeComponent();

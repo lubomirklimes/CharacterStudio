@@ -1,0 +1,134 @@
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.CharacterCanvasView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CharacterStudio.App">
+    <!-- DataContext: CharacterEditorViewModel. The character canvas: the Preview | Edit mode row with the Edit task tabs and the preview
+         mode indicator, the contextual editing strip, and the preview viewport (with the side-by-side reference viewport). The pointer,
+         overlay and navigation behavior lives in the partial code-behind files (Compare/CompareView.cs, FrameEditor/DirectManipulation.cs,
+         Navigation/CanvasNavigationView.cs). -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+            <local:WidthBelowConverter x:Key="WidthBelow"/>
+            <!-- The Edit task tabs: the strip tab look with tighter padding, so the five tabs fit one line of a narrow canvas. -->
+            <Style x:Key="EditTab" TargetType="RadioButton" BasedOn="{StaticResource StripTab}"><Setter Property="Padding" Value="7,3,7,2"/></Style>
+            <Style x:Key="CanvasLayer" TargetType="Image">
+                <Setter Property="Stretch" Value="Fill"/><Setter Property="RenderOptions.BitmapScalingMode" Value="NearestNeighbor"/><Setter Property="IsHitTestVisible" Value="False"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel x:Name="PreviewHeader">
+            <!-- Mode row: Preview | Edit, the task tabs of the Edit workspace, the read-only chip and the preview subject (right, trimmed when
+                 space is short). On a narrow canvas the task tabs take their own line under the switch instead of wrapping. -->
+            <Grid x:Name="ModeRow" Margin="0,0,0,4" Visibility="{Binding HasDocument, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <StackPanel x:Name="ModeSwitch" Orientation="Horizontal" AutomationProperties.Name="Canvas mode" VerticalAlignment="Bottom" Margin="0,0,0,1">
+                    <RadioButton x:Name="PreviewModeToggle" Style="{StaticResource ModeSegment}" Tag="4,0,0,4" Content="Preview" GroupName="WorkspaceMode" IsChecked="{Binding IsPreviewMode}"
+                                 AutomationProperties.Name="Preview" ToolTip="Preview: play and inspect the animation (no editing on the canvas)"/>
+                    <RadioButton x:Name="EditModeToggle" Style="{StaticResource ModeSegment}" Tag="0,4,4,0" Content="{Binding EditModeLabel}" GroupName="WorkspaceMode" IsChecked="{Binding EditMode}"
+                                 IsEnabled="{Binding CanCompare}" AutomationProperties.Name="Edit" ToolTip="{Binding EditModeHint}"/>
+                </StackPanel>
+                <WrapPanel x:Name="EditTabs" Orientation="Horizontal" VerticalAlignment="Bottom" Visibility="{Binding EditMode, Converter={StaticResource BoolToVisibility}}"
+                           AutomationProperties.Name="Editing tasks" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle">
+                    <WrapPanel.Style><Style TargetType="WrapPanel">
+                        <Setter Property="Grid.Column" Value="1"/><Setter Property="Margin" Value="10,0,0,0"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding ActualWidth, ElementName=ModeRow, Converter={StaticResource WidthBelow}, ConverterParameter=640}" Value="True">
+                            <Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.Row" Value="1"/><Setter Property="Grid.ColumnSpan" Value="4"/><Setter Property="Margin" Value="0,3,0,0"/>
+                        </DataTrigger></Style.Triggers>
+                    </Style></WrapPanel.Style>
+                    <RadioButton x:Name="ToolsTab" Style="{StaticResource EditTab}" Content="Tools" GroupName="EditTabs" IsChecked="{Binding IsToolsTab}" AutomationProperties.Name="Tools tab"
+                                 ToolTip="Tools: layers, selection and bitmap editing (pencil, brush, eraser, eyedropper, fill, shapes)"/>
+                    <RadioButton x:Name="CompareTab" Style="{StaticResource EditTab}" Content="Compare" GroupName="EditTabs" IsChecked="{Binding IsCompareTab}" AutomationProperties.Name="Compare tab"
+                                 ToolTip="Compare: the current frame against a reference frame, mouth overlay or PNG"/>
+                    <RadioButton x:Name="TransformTab" Style="{StaticResource EditTab}" Content="Transform" GroupName="EditTabs" IsChecked="{Binding IsTransformTab}" IsEnabled="{Binding CanUseEditingTabs}"
+                                 AutomationProperties.Name="Transform tab" ToolTip="Transform: move, scale, mirror and align frames or animations with a live preview (one Undo step)"/>
+                    <RadioButton x:Name="RepairTab" Style="{StaticResource EditTab}" Content="Repair" GroupName="EditTabs" IsChecked="{Binding IsRepairTab}" IsEnabled="{Binding CanUseEditingTabs}"
+                                 AutomationProperties.Name="Repair tab" ToolTip="Repair: copy or paint a region from the reference, analyze and repair many frames"/>
+                    <RadioButton x:Name="DiagnosticsTab" Style="{StaticResource EditTab}" Content="Diagnostics" GroupName="EditTabs" IsChecked="{Binding IsDiagnosticsTab}" IsEnabled="{Binding CanCompare}"
+                                 AutomationProperties.Name="Diagnostics tab" ToolTip="Diagnostics: analyze frames and animations for structural, region, spatial, temporal and continuity problems; the results are listed in the Findings tab on the right"/>
+                </WrapPanel>
+                <Border x:Name="ReadOnlyChip" Grid.Column="2" Style="{StaticResource ModeChip}" Margin="8,0,0,2" VerticalAlignment="Bottom" Background="{StaticResource WarningSurfaceBrush}" TextElement.Foreground="{StaticResource WarningBrush}"
+                        Visibility="{Binding IsInspectionOnly, Converter={StaticResource BoolToVisibility}}" ToolTip="This ACS is opened directly: comparison and inspection only. Decompile it to edit.">
+                    <!-- A lock and the label; on a narrow canvas the lock alone (the tooltip and automation name keep the text). -->
+                    <StackPanel Orientation="Horizontal" AutomationProperties.Name="Read-only ACS · inspection only">
+                        <Viewbox Width="12" Height="12" VerticalAlignment="Center"><Path Data="{StaticResource LockIcon}" Stroke="{StaticResource WarningBrush}" StrokeThickness="1.8" Width="20" Height="20"/></Viewbox>
+                        <TextBlock Text="Read-only ACS" FontWeight="SemiBold" Margin="5,0,0,0">
+                            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                                <DataTrigger Binding="{Binding ActualWidth, ElementName=ModeRow, Converter={StaticResource WidthBelow}, ConverterParameter=640}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers></Style></TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <!-- Fit and Actual size live with the zoom control in the preview transport (every mode). -->
+                <Border x:Name="PreviewModeIndicator" Grid.Column="3" HorizontalAlignment="Right" Margin="8,0,0,1" VerticalAlignment="Bottom" Padding="3,1,8,1" CornerRadius="{StaticResource PanelCornerRadius}"
+                        Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" ToolTip="{Binding PreviewModeHint}"
+                        AutomationProperties.Name="Preview mode" AutomationProperties.HelpText="{Binding PreviewModeHint}">
+                    <Border.Style><Style TargetType="Border">
+                        <Style.Triggers><DataTrigger Binding="{Binding ActivePreviewMode}" Value="None"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style></Border.Style>
+                    <StackPanel>
+                        <DockPanel>
+                            <Border x:Name="PreviewModeChip" DockPanel.Dock="Left" CornerRadius="3" Padding="6,1" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource ChipBrush}"/><Setter Property="TextElement.Foreground" Value="{StaticResource TextStrongBrush}"/><Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActivePreviewMode}" Value="FollowBranches"><Setter Property="Background" Value="{StaticResource WarningSurfaceBrush}"/><Setter Property="TextElement.Foreground" Value="{StaticResource WarningBrush}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding ActivePreviewMode}" Value="AgentPlayback"><Setter Property="Background" Value="{StaticResource SuccessSurfaceBrush}"/><Setter Property="TextElement.Foreground" Value="{StaticResource SuccessBrush}"/></DataTrigger>
+                                </Style.Triggers></Style></Border.Style>
+                                <TextBlock Text="{Binding PreviewModeLabel}" FontWeight="SemiBold" AutomationProperties.Name="Active preview mode"/>
+                            </Border>
+                            <TextBlock Text="{Binding PreviewSubjectText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.Name="Animation shown in preview"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding SelectionMismatchText}" Foreground="{StaticResource WarningStrongBrush}" FontSize="{StaticResource SmallFontSize}" Margin="2,1,0,0" TextTrimming="CharacterEllipsis" AutomationProperties.Name="Preview selection notice">
+                            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding IsShowingOtherAnimation}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <!-- The contextual editing strip sits directly under the Preview | Edit switch, above the canvas. -->
+            <local:EditingStripView x:Name="EditingWorkspace" Margin="0,0,0,4"/>
+        </StackPanel>
+        <Grid x:Name="CompareViewports" Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="ReferenceViewportColumn" Width="0"/></Grid.ColumnDefinitions>
+            <ScrollViewer x:Name="PreviewViewport" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Preview viewport">
+                <Border Padding="20" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCheckerboard}" Value="True"><Setter Property="Background" Value="{StaticResource Checkerboard}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding CurrentImage}" Value="{x:Null}"><Setter Property="Background" Value="{StaticResource SurfaceAltBrush}"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid x:Name="CharacterSurface" Width="{Binding PreviewWidth}" Height="{Binding PreviewHeight}" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+                        <Image x:Name="CharacterImage" Source="{Binding CurrentImage}" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor">
+                            <Image.Style><Style TargetType="Image"><Style.Triggers><DataTrigger Binding="{Binding ShowsPlaybackPicture}" Value="False"><Setter Property="Visibility" Value="Hidden"/></DataTrigger></Style.Triggers></Style></Image.Style>
+                        </Image>
+                        <!-- Edit workspace: comparison picture, live stroke preview, selection mask, conflict/diagnostic highlights, layer adorners
+                             and the tool canvas, all in canvas pixels × zoom. -->
+                        <Image x:Name="CompareImageView" Style="{StaticResource CanvasLayer}" Source="{Binding CompareImage}" Visibility="{Binding ShowsComparePicture, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Comparison picture"/>
+                        <Image x:Name="PaintPreviewView" Style="{StaticResource CanvasLayer}" Source="{Binding PaintPreview}" Visibility="{Binding IsPaintPreviewActive, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Stroke preview"/>
+                        <Image x:Name="SelectionOverlayView" Style="{StaticResource CanvasLayer}" Source="{Binding SelectionOverlay}" Visibility="{Binding EditMode, Converter={StaticResource BoolToVisibility}}"/>
+                        <Image x:Name="HighlightOverlayView" Style="{StaticResource CanvasLayer}" Source="{Binding HighlightOverlay}" Visibility="{Binding ShowsHighlightOverlay, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Highlight overlay"/>
+                        <Canvas x:Name="LayerCanvas" Background="Transparent" Focusable="True" AutomationProperties.Name="Character layer canvas" AutomationProperties.HelpText="{Binding DirectEditHint}"/>
+                        <Canvas x:Name="CompareCanvas" Background="Transparent" Focusable="True" Cursor="Cross" AutomationProperties.Name="Editing canvas" AutomationProperties.HelpText="{Binding CanvasToolHint}"
+                                Visibility="{Binding EditMode, Converter={StaticResource BoolToVisibility}}" IsHitTestVisible="{Binding CanvasCapturesInput}"/>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+            <!-- Side by side: the reference in its own viewport; zoom is shared, scrolling and panning are synchronized in both directions,
+                 and Ctrl + wheel zooms at the pointer in either. -->
+            <ScrollViewer x:Name="ReferenceViewport" Grid.Column="1" Margin="6,0,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding IsSideBySide, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Reference viewport">
+                <Border Padding="20" BorderBrush="{StaticResource StrongBorderBrush}" BorderThickness="1" Background="{StaticResource Checkerboard}">
+                    <Grid x:Name="ReferenceSurface" Width="{Binding PreviewWidth}" Height="{Binding PreviewHeight}" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+                        <Image x:Name="ReferenceImageView" Source="{Binding ReferenceImage}" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="Reference picture"/>
+                        <Image Style="{StaticResource CanvasLayer}" Source="{Binding SelectionOverlay}"/>
+                        <Canvas x:Name="ReferenceCanvas" IsHitTestVisible="False"/>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

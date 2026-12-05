@@ -19,7 +19,7 @@ namespace CharacterStudio.App;
 /// each pixel in the layer that shows it (or only the selected layer), never changes the palette, previews the affected pixels, and commits
 /// one frame (Apply) or a reviewed multi-frame set as one Undo step.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     ColorMatchMode colorMatchMode = ColorMatchMode.ExactIndex;
     double colorTolerance = 40;

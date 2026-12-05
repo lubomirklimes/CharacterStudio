@@ -2,6 +2,8 @@
   <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><AssemblyName>CharacterStudio.App</AssemblyName><RootNamespace>CharacterStudio.App</RootNamespace><ApplicationIcon>Resources\CharacterStudio.ico</ApplicationIcon></PropertyGroup>
   <!-- Application icon: the executable resource (Explorer, taskbar) and the window icon. Source artwork: Resources/CharacterStudio.svg. -->
   <ItemGroup><Resource Include="Resources\CharacterStudio.ico"/></ItemGroup>
+  <!-- Start window and About: the CharacterRuntime SDK icon (the owner's artwork, copied unchanged from the CharacterRuntime.Core 1.0.0 package). -->
+  <ItemGroup><Resource Include="Resources\Start\CharacterRuntime.png"/></ItemGroup>
   <!-- Example scripts of the Script workspace: copies of CharacterRuntime.Conformance examples/script (MIT), embedded unchanged. -->
   <ItemGroup><EmbeddedResource Include="Features\Scripting\Examples\*.charscript" LogicalName="CharacterStudio.App.Examples.%(Filename)%(Extension)"/></ItemGroup>
   <ItemGroup>

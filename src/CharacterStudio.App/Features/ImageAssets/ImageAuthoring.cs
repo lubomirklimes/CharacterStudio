@@ -13,7 +13,7 @@ public sealed record ImageAssetRow(string Id,int Width,int Height,bool Authored,
     public string Detail=>$"{(Authored?"Authored":"Source")} · {Uses} layer/mouth uses";
 }
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     public string ImageAuthoringHint=>!IsProject?"Open an editable project to create or import image assets.":
         IsFileBusy||changingHistory||exporting?"Wait for the current operation to finish.":

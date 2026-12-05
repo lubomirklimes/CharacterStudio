@@ -14,9 +14,9 @@ public sealed class EditingWorkspaceTests
     static readonly string[] Body = ["5555", "5115", "5555"];
     static RepairProject Project() => new(20, 14, [(Body, 3, 6), (Body, 4, 6), (Body, 5, 6)], [(Body, 8, 9)]);
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; return vm;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask; return vm;
     }
 
     [UiFact] public async Task TabsKeepSharedStateAndEachTabRestoresItsOwnTool()
@@ -108,5 +108,5 @@ public sealed class EditingWorkspaceTests
         vm.UndoCommand.Execute(null); await vm.EditorTask; Assert.Equal([(short)3, 4, 5], vm.CanvasRenderer!.Document.Model.Animations[0].Frames.Select(f => f.Layers[0].X)); Assert.False(vm.IsDirty);
     }
 
-    static byte[] Preview(MainWindowViewModel vm, int frame) => ProjectAnimationTransform.PreviewFrame(vm.CanvasRenderer!, 0, frame, vm.CurrentTransform()!).CopyIndices();
+    static byte[] Preview(CharacterEditorViewModel vm, int frame) => ProjectAnimationTransform.PreviewFrame(vm.CanvasRenderer!, 0, frame, vm.CurrentTransform()!).CopyIndices();
 }

@@ -1,8 +1,8 @@
-<UserControl x:Class="CharacterStudio.App.FrameEditorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CharacterStudio.App"
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.FrameEditorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CharacterStudio.App"
              AutomationProperties.Name="Frame Editor">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries>
             <Style x:Key="ProjectOnly" TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed"/>
                 <Style.Triggers><DataTrigger Binding="{Binding IsProject}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style>
             <Style x:Key="AcsOnly" TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed"/>
@@ -11,25 +11,25 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
             <local:OneBasedConverter x:Key="OneBased"/>
             <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="8,3"/><Setter Property="Margin" Value="0,0,4,0"/></Style>
-            <Style x:Key="LabeledTool" TargetType="Button" BasedOn="{StaticResource CompactAction}"><Setter Property="BorderBrush" Value="#C9D3E0"/><Setter Property="Margin" Value="0,0,4,0"/></Style>
-            <Style x:Key="Muted" TargetType="TextBlock"><Setter Property="Foreground" Value="#5B6A7E"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
-            <Style x:Key="SectionSummary" TargetType="TextBlock"><Setter Property="Foreground" Value="#64758C"/><Setter Property="FontSize" Value="11"/><Setter Property="Margin" Value="8,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+            <Style x:Key="LabeledTool" TargetType="Button" BasedOn="{StaticResource CompactAction}"><Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}"/><Setter Property="Margin" Value="0,0,4,0"/></Style>
+            <Style x:Key="Muted" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+            <Style x:Key="SectionSummary" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/><Setter Property="FontSize" Value="11"/><Setter Property="Margin" Value="8,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
             <Style x:Key="RowGlyph" TargetType="ContentControl" BasedOn="{StaticResource FrameMarker}"><Setter Property="Width" Value="13"/><Setter Property="Height" Value="13"/><Setter Property="Margin" Value="0,0,6,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
             <!-- One of the seven mouth shapes: selected = editing it; a dot marks shapes the frame defines. -->
             <Style x:Key="ShapeButton" TargetType="Button">
-                <Setter Property="Margin" Value="0,0,3,3"/><Setter Property="MinWidth" Value="54"/><Setter Property="Foreground" Value="#30445D"/>
+                <Setter Property="Margin" Value="0,0,3,3"/><Setter Property="MinWidth" Value="54"/><Setter Property="Foreground" Value="{StaticResource TextStrongBrush}"/>
                 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-                    <Border x:Name="Box" Background="White" BorderBrush="#C9D3E0" BorderThickness="1" CornerRadius="4" Padding="7,3">
+                    <Border x:Name="Box" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="7,3">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Ellipse x:Name="Dot" Width="6" Height="6" Fill="#B23A6B" Margin="0,0,5,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            <Ellipse x:Name="Dot" Width="6" Height="6" Fill="{StaticResource MouthMarkerBrush}" Margin="0,0,5,0" VerticalAlignment="Center" Visibility="Collapsed"/>
                             <ContentPresenter VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding Defined}" Value="True"><Setter TargetName="Dot" Property="Visibility" Value="Visible"/></DataTrigger>
-                        <DataTrigger Binding="{Binding Selected}" Value="True"><Setter TargetName="Box" Property="Background" Value="#DFEAFE"/><Setter TargetName="Box" Property="BorderBrush" Value="#5A86D6"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#224B90"/></DataTrigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#96B3E7"/></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#224B90"/></Trigger>
+                        <DataTrigger Binding="{Binding Selected}" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource AccentSoftBrush}"/><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource AccentStrongBrush}"/></DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentSoftBorderBrush}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentStrongBrush}"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate></Setter.Value></Setter>
@@ -45,17 +45,20 @@
                 <Border DockPanel.Dock="Right" Style="{StaticResource ModeChip}" ToolTip="{Binding FrameModeHint}">
                     <TextBlock Text="{Binding FrameModeChip}" FontSize="11"/>
                 </Border>
-                <TextBlock x:Name="SelectedFrameSummary" DockPanel.Dock="Left" Text="{Binding FrameHeaderText}" FontWeight="SemiBold" FontSize="13" Foreground="#224B90" VerticalAlignment="Center"
-                           AutomationProperties.Name="Selected frame" ToolTip="Select frames in the timeline below the preview. Empty frames hold the preceding image."/>
-                <StackPanel x:Name="DurationEditor" Orientation="Horizontal" Margin="14,0,8,0" VerticalAlignment="Center" Style="{StaticResource ProjectOnly}">
-                    <TextBox x:Name="DurationInput" Width="52" Padding="4,2" VerticalAlignment="Center" IsEnabled="{Binding CanEditDuration}" AutomationProperties.Name="Frame duration ticks"
-                             Text="{Binding DurationTicksText, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" KeyDown="DurationKeyDown" LostKeyboardFocus="DurationLostFocus"
-                             ToolTip="Duration in ticks, 0 to 65535 (1 tick = 10 ms). Enter or leaving the field applies; Esc reverts."/>
-                    <TextBlock Text="{Binding DurationUnitText}" Style="{StaticResource Muted}" Margin="6,0,0,0" AutomationProperties.Name="Duration in milliseconds"/>
-                </StackPanel>
-                <TextBlock Text="{Binding FrameDurationText}" Style="{StaticResource AcsOnly}" Foreground="#5B6A7E" Margin="14,0,8,0" VerticalAlignment="Center"/>
+                <!-- The duration moves under the frame number when the inspector is narrow. -->
+                <WrapPanel>
+                    <TextBlock x:Name="SelectedFrameSummary" Margin="0,0,14,0" Text="{Binding FrameHeaderText}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource AccentStrongBrush}" VerticalAlignment="Center"
+                               AutomationProperties.Name="Selected frame" ToolTip="Select frames in the timeline below the preview. Empty frames hold the preceding image."/>
+                    <StackPanel x:Name="DurationEditor" Orientation="Horizontal" Margin="0,0,8,0" VerticalAlignment="Center" Style="{StaticResource ProjectOnly}">
+                        <TextBox x:Name="DurationInput" Width="52" Padding="4,2" VerticalAlignment="Center" IsEnabled="{Binding CanEditDuration}" AutomationProperties.Name="Frame duration ticks"
+                                 Text="{Binding DurationTicksText, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" KeyDown="DurationKeyDown" LostKeyboardFocus="DurationLostFocus"
+                                 ToolTip="Duration in ticks, 0 to 65535 (1 tick = 10 ms). Enter or leaving the field applies; Esc reverts."/>
+                        <TextBlock Text="{Binding DurationUnitText}" Style="{StaticResource Muted}" Margin="6,0,0,0" AutomationProperties.Name="Duration in milliseconds"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding FrameDurationText}" Style="{StaticResource AcsOnly}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                </WrapPanel>
             </DockPanel>
-            <TextBlock Text="{Binding DurationError}" Foreground="#A33A28" Style="{StaticResource StatusText}" Margin="0,-4,0,6"/>
+            <TextBlock Text="{Binding DurationError}" Foreground="{StaticResource ErrorBrush}" Style="{StaticResource StatusText}" Margin="0,-4,0,6"/>
 
             <!-- Original ACS: concise read-only facts and a way to make it editable. -->
             <Border x:Name="ReadOnlyFrameCard" Style="{StaticResource AcsOnly}" BorderBrush="{StaticResource SectionRuleBrush}" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,10">
@@ -68,9 +71,9 @@
                         <TextBlock Grid.Row="2" Text="Branches" Style="{StaticResource FieldLabel}"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedFrameBranchText}" Style="{StaticResource FieldValue}"/>
                     </Grid>
                     <DockPanel Margin="0,6,0,0">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource CompactAction}" BorderBrush="#C9D3E0" Tag="{StaticResource DecompileIcon}" Content="Decompile…" Command="{Binding DecompileCommand}"
+                        <Button DockPanel.Dock="Right" Style="{StaticResource CompactAction}" BorderBrush="{StaticResource PanelBorderBrush}" Tag="{StaticResource DecompileIcon}" Content="Decompile…" Command="{Binding DecompileCommand}"
                                 AutomationProperties.Name="Decompile to edit" ToolTip="Create an editable project from this ACS in a new folder; the original stays unchanged"/>
-                        <TextBlock Text="Original ACS files are read-only." Foreground="#5B6A7E" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Text="Original ACS files are read-only." Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </DockPanel>
                 </StackPanel>
             </Border>
@@ -82,18 +85,8 @@
                 <Expander.HeaderTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource PanelSectionTitle}" ToolTip="The first row is in front of the others (native layer order, verified with Double Agent)."/></DataTemplate></Expander.HeaderTemplate>
                 <StackPanel x:Name="LayersPanel">
                     <Border Style="{StaticResource SectionToolbar}">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button x:Name="EditPixelsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource RenameIcon}" Content="Edit Pixels…" IsEnabled="{Binding CanOpenPixelEditor}" Click="PixelEditorClick"
-                                        AutomationProperties.Name="Edit selected layer indexed pixels" ToolTip="{Binding PixelEditorHint}" ToolTipService.ShowOnDisabled="True"/>
-                                <Button x:Name="ImagesButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImageLibraryIcon}" Content="Image Assets…" IsEnabled="{Binding CanManageImages}" Click="ImagesClick"
-                                        AutomationProperties.Name="Image Assets" AutomationProperties.HelpText="Open the shared image asset library: create, import PNG, duplicate or edit images"
-                                        ToolTipService.ShowOnDisabled="True">
-                                    <Button.ToolTip><StackPanel MaxWidth="320"><TextBlock Text="Image Assets…" FontWeight="SemiBold"/>
-                                        <TextBlock Text="Create, import (PNG), duplicate and edit the shared images that layers and mouth overlays use." TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding ImageAuthoringHint}" TextWrapping="Wrap" Foreground="#5B6A7E" Margin="0,4,0,0"/></StackPanel></Button.ToolTip>
-                                </Button>
-                            </StackPanel>
+                        <!-- Layer actions, then pixel editing and the image library; the second group wraps below in a narrow inspector. -->
+                        <WrapPanel x:Name="LayerToolbar">
                             <StackPanel x:Name="LayerActions" Orientation="Horizontal" AutomationProperties.Name="Layer actions">
                                 <Button x:Name="AddLayerButton" Style="{StaticResource CompactAction}" Tag="{StaticResource LayerAddIcon}" Click="AddLayerClick" IsEnabled="{Binding CanAddLayer}"
                                         AutomationProperties.Name="Add layer" ToolTip="{Binding AddLayerHint}" ToolTipService.ShowOnDisabled="True"/>
@@ -102,24 +95,35 @@
                                 <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveUpIcon}" Command="{Binding LayerUpCommand}" AutomationProperties.Name="Draw layer earlier" ToolTip="Move up · bring this layer in front" ToolTipService.ShowOnDisabled="True"/>
                                 <Button Style="{StaticResource CompactAction}" Tag="{StaticResource MoveDownIcon}" Command="{Binding LayerDownCommand}" AutomationProperties.Name="Draw layer later" ToolTip="Move down · send this layer behind" ToolTipService.ShowOnDisabled="True"/>
                             </StackPanel>
-                        </DockPanel>
+                            <StackPanel x:Name="LayerAssetActions" Orientation="Horizontal">
+                                <Button x:Name="EditPixelsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource RenameIcon}" Content="Edit Pixels…" IsEnabled="{Binding CanOpenPixelEditor}" Click="PixelEditorClick"
+                                        AutomationProperties.Name="Edit selected layer indexed pixels" ToolTip="{Binding PixelEditorHint}" ToolTipService.ShowOnDisabled="True"/>
+                                <Button x:Name="ImagesButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImageLibraryIcon}" Content="Image Assets…" IsEnabled="{Binding CanManageImages}" Click="ImagesClick"
+                                        AutomationProperties.Name="Image Assets" AutomationProperties.HelpText="Open the shared image asset library: create, import PNG, duplicate or edit images"
+                                        ToolTipService.ShowOnDisabled="True">
+                                    <Button.ToolTip><StackPanel MaxWidth="320"><TextBlock Text="Image Assets…" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Create, import (PNG), duplicate and edit the shared images that layers and mouth overlays use." TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding ImageAuthoringHint}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/></StackPanel></Button.ToolTip>
+                                </Button>
+                            </StackPanel>
+                        </WrapPanel>
                     </Border>
                     <ListBox x:Name="LayerList" ItemsSource="{Binding LayerRows}" SelectedIndex="{Binding SelectedLayerIndex}" MaxHeight="176" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             AutomationProperties.Name="Frame layers" MouseDoubleClick="LayerDoubleClick" BorderBrush="#D5DDE8"
+                             AutomationProperties.Name="Frame layers" MouseDoubleClick="LayerDoubleClick" BorderBrush="{StaticResource PanelBorderBrush}"
                              ToolTip="Each layer places a shared image at an offset. Double-click a layer to edit its pixels.">
                         <ListBox.Style><Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}"><Style.Triggers>
                             <DataTrigger Binding="{Binding LayerRows.Length}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></ListBox.Style>
                         <ListBox.ItemTemplate><DataTemplate><Grid Margin="0,1"><Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding Index, Converter={StaticResource OneBased}}" Foreground="#8391A3" VerticalAlignment="Center"/>
-                            <Border Grid.Column="1" Width="28" Height="28" Background="{StaticResource Checkerboard}" BorderBrush="#DCE2EB" BorderThickness="1" Margin="0,0,6,0">
+                            <TextBlock Text="{Binding Index, Converter={StaticResource OneBased}}" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Width="28" Height="28" Background="{StaticResource Checkerboard}" BorderBrush="{StaticResource SeparatorBrush}" BorderThickness="1" Margin="0,0,6,0">
                                 <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                             </Border>
                             <TextBlock Grid.Column="2" Text="{Binding ImageId}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding ImageId}"/>
-                            <TextBlock Grid.Column="3" Text="{Binding Position}" VerticalAlignment="Center" Foreground="#64758C" FontSize="11" Margin="6,0,2,0"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Position}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="6,0,2,0"/>
                         </Grid></DataTemplate></ListBox.ItemTemplate>
                     </ListBox>
                     <!-- Empty frame: say so and offer the one useful action. -->
-                    <Border x:Name="NoLayersText" Background="#F4F6FA" BorderBrush="#D5DDE8" BorderThickness="1" Padding="8,6" AutomationProperties.Name="No layers">
+                    <Border x:Name="NoLayersText" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" Padding="8,6" AutomationProperties.Name="No layers">
                         <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding LayerRows.Length}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource LabeledTool}" Tag="{StaticResource LayerAddIcon}" Content="Add layer…" Click="AddLayerClick" IsEnabled="{Binding CanAddLayer}" Margin="6,0,0,0"
@@ -128,21 +132,22 @@
                         </DockPanel>
                     </Border>
                     <!-- Selected layer: replace its image and place it. Changes apply on Enter, on leaving a field, or on choosing an image; Esc reverts. -->
-                    <WrapPanel x:Name="LayerPlacement" Margin="0,6,0,0" KeyDown="LayerKeyDown" LostKeyboardFocus="LayerLostFocus" Visibility="{Binding HasSelectedLayer, Converter={StaticResource BoolToVisibility}}"
+                    <StackPanel x:Name="LayerPlacement" Margin="0,6,0,0" KeyDown="LayerKeyDown" LostKeyboardFocus="LayerLostFocus" Visibility="{Binding HasSelectedLayer, Converter={StaticResource BoolToVisibility}}"
                                AutomationProperties.Name="Selected layer">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
-                            <TextBlock Text="Replace image" Style="{StaticResource FieldLabel}" Margin="0,0,6,0" AutomationProperties.Name="Layer image label"/>
-                            <ComboBox x:Name="LayerImagePicker" VerticalAlignment="Center" Padding="6,3" MinWidth="150" ItemsSource="{Binding ImageAssetIds}" SelectedItem="{Binding LayerImageId}" SelectionChanged="LayerImageChosen"
+                        <!-- The image picker takes the pane's width (long image names are trimmed by the pane, not clipped by the next field). -->
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock DockPanel.Dock="Left" Text="Replace image" Style="{StaticResource FieldLabel}" Margin="0,0,6,0" AutomationProperties.Name="Layer image label"/>
+                            <ComboBox x:Name="LayerImagePicker" VerticalAlignment="Center" Padding="6,3" MinWidth="120" HorizontalAlignment="Left" ItemsSource="{Binding ImageAssetIds}" SelectedItem="{Binding LayerImageId}" SelectionChanged="LayerImageChosen"
                                       AutomationProperties.Name="Replace layer image" ToolTip="Show a different shared image on the selected layer (applies when chosen; one Undo step)"/>
-                        </StackPanel>
+                        </DockPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                             <TextBlock Text="X" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/><TextBox Text="{Binding LayerXText,UpdateSourceTrigger=PropertyChanged}" Width="50" Padding="4,2" Margin="0,0,10,0" AutomationProperties.Name="Layer X offset"
                                 ToolTip="Horizontal offset in source pixels. Enter or leaving the field applies; Esc reverts."/>
                             <TextBlock Text="Y" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/><TextBox Text="{Binding LayerYText,UpdateSourceTrigger=PropertyChanged}" Width="50" Padding="4,2" AutomationProperties.Name="Layer Y offset"
                                 ToolTip="Vertical offset in source pixels. Enter or leaving the field applies; Esc reverts."/>
                         </StackPanel>
-                    </WrapPanel>
-                    <TextBlock Text="{Binding LayerError}" Foreground="#A33A28" Style="{StaticResource StatusText}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding LayerError}" Foreground="{StaticResource ErrorBrush}" Style="{StaticResource StatusText}" Margin="0,2,0,0"/>
                 </StackPanel>
             </Expander>
 
@@ -157,13 +162,13 @@
                             <Button Style="{StaticResource CompactAction}" Tag="{StaticResource ClearAllIcon}" Command="{Binding ClearFrameSoundCommand}" AutomationProperties.Name="Clear frame sound"
                                     ToolTip="{Binding ClearSoundHint}" ToolTipService.ShowOnDisabled="True"/>
                         </StackPanel>
-                        <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource SoundIcon}" Foreground="#1F6FB2"/>
+                        <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource SoundIcon}" Foreground="{StaticResource SoundMarkerBrush}"/>
                         <ComboBox x:Name="FrameSoundPicker" VerticalAlignment="Center" Padding="6,3" ItemsSource="{Binding FrameSoundChoices}" DisplayMemberPath="Label" SelectedItem="{Binding FrameSoundChoice}" AutomationProperties.Name="Frame sound"
                                   ToolTip="Sound effect started when this frame is shown (applies when chosen). Replace sound data in Properties › Assets."/>
                     </DockPanel>
-                    <TextBlock Text="This sound is applied together with the transition changes below." Style="{StaticResource StatusText}" Foreground="#9A641A" Margin="0,4,0,0"
+                    <TextBlock Text="This sound is applied together with the transition changes below." Style="{StaticResource StatusText}" Foreground="{StaticResource WarningStrongBrush}" Margin="0,4,0,0"
                                Visibility="{Binding SoundWaitsForTransitions, Converter={StaticResource BoolToVisibility}}"/>
-                    <TextBlock Text="{Binding SoundStatusText}" Style="{StaticResource StatusText}" Foreground="#5B6A7E" Margin="0,4,0,0" AutomationProperties.Name="Sound status"/>
+                    <TextBlock Text="{Binding SoundStatusText}" Style="{StaticResource StatusText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" AutomationProperties.Name="Sound status"/>
                 </StackPanel>
             </Expander>
 
@@ -174,10 +179,10 @@
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                        <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource NextFrameIcon}" Foreground="#64758C"/>
+                        <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource NextFrameIcon}" Foreground="{StaticResource TextMutedBrush}"/>
                         <TextBlock Grid.Column="1" Text="In order" Style="{StaticResource FieldLabel}" Margin="0,0,10,6" ToolTip="Normal playback: what happens after this frame when no branch is taken"/>
                         <TextBlock Grid.Column="2" Text="{Binding ContinuationText}" Style="{StaticResource Muted}" Margin="0,0,0,6" AutomationProperties.Name="Continuation"/>
-                        <ContentControl Grid.Row="1" Style="{StaticResource RowGlyph}" Tag="{StaticResource ExitRouteIcon}" Foreground="#1D6338"/>
+                        <ContentControl Grid.Row="1" Style="{StaticResource RowGlyph}" Tag="{StaticResource ExitRouteIcon}" Foreground="{StaticResource SuccessBrush}"/>
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="Exit route" Style="{StaticResource FieldLabel}" ToolTip="Used only when the animation is interrupted or asked to exit"/>
                         <ComboBox x:Name="ExitTargetPicker" VerticalAlignment="Center" Padding="6,3" Grid.Row="1" Grid.Column="2" Margin="0,0,0,4" ItemsSource="{Binding ExitTargetChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ControlExitTarget}"
                                   AutomationProperties.Name="Frame exit target" ToolTip="Where this frame goes when the animation is interrupted or asked to exit"/>
@@ -185,7 +190,7 @@
                     <DockPanel Margin="0,6,0,2">
                         <Button x:Name="AddBranchButton" DockPanel.Dock="Right" Style="{StaticResource CompactAction}" Tag="{StaticResource PlusIcon}" Content="Add branch" Command="{Binding AddBranchCommand}"
                                 AutomationProperties.Name="Add branch" ToolTip="{Binding AddBranchHint}" ToolTipService.ShowOnDisabled="True"/>
-                        <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource BranchIcon}" Foreground="#7A4E00"/>
+                        <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource BranchIcon}" Foreground="{StaticResource WarningBrush}"/>
                         <TextBlock Text="Branches" Style="{StaticResource FieldLabel}" Margin="0" ToolTip="Weighted random jumps taken after this frame in normal playback (at most three, 100% in total)"/>
                     </DockPanel>
                     <TextBlock Text="None — playback always continues in order." Margin="19,0,0,4" AutomationProperties.Name="No branches">
@@ -209,7 +214,7 @@
                         <Button Style="{StaticResource SmallButton}" Content="Apply" Command="{Binding ApplyFrameControlsCommand}" AutomationProperties.Name="Apply frame controls" ToolTip="Apply the exit route and branches together (one Undo step)"/>
                         <Button Style="{StaticResource SmallButton}" Content="Revert" Command="{Binding RevertControlDraftsCommand}" AutomationProperties.Name="Revert frame controls" ToolTip="Discard unapplied changes to sound and transitions"/>
                     </WrapPanel>
-                    <TextBlock Text="{Binding FrameControlError}" Foreground="#A33A28" Style="{StaticResource StatusText}"/>
+                    <TextBlock Text="{Binding FrameControlError}" Foreground="{StaticResource ErrorBrush}" Style="{StaticResource StatusText}"/>
                 </StackPanel>
             </Expander>
 
@@ -219,31 +224,31 @@
                     <TextBlock Text="{Binding DefinedMouthShapeCount, StringFormat={}{0} of 7 shapes}" Style="{StaticResource SectionSummary}"/></StackPanel></Expander.Header>
                 <StackPanel>
                     <!-- Unsupported structures: one line, the details on hover. -->
-                    <TextBlock x:Name="MouthReadOnlyText" Text="{Binding MouthOverlayShortReason}" ToolTip="{Binding MouthOverlayUnavailableReason}" Foreground="#5B6A7E" Style="{StaticResource StatusText}" Margin="0,0,0,6"
+                    <TextBlock x:Name="MouthReadOnlyText" Text="{Binding MouthOverlayShortReason}" ToolTip="{Binding MouthOverlayUnavailableReason}" Foreground="{StaticResource TextSecondaryBrush}" Style="{StaticResource StatusText}" Margin="0,0,0,6"
                                AutomationProperties.Name="Mouth overlay availability" AutomationProperties.HelpText="{Binding MouthOverlayUnavailableReason}"/>
                     <!-- Overlay-set toolbar: import into the shared image library and assign, edit the assigned image, and reuse the set across frames. -->
                     <Border x:Name="MouthToolbar" Style="{StaticResource SectionToolbar}" AutomationProperties.Name="Mouth overlay toolbar">
                         <WrapPanel>
-                            <Button x:Name="ImportMouthButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImportImageIcon}" Content="Import…" IsEnabled="{Binding CanImportMouthOverlays}" Click="ImportMouthClick"
-                                    AutomationProperties.Name="Import mouth overlay" ToolTip="{Binding ImportMouthHint}"/>
-                            <Button x:Name="ImportMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImportSetIcon}" Content="Import Set…" IsEnabled="{Binding CanImportMouthOverlays}" Click="ImportMouthSetClick"
-                                    AutomationProperties.Name="Import mouth overlay set" ToolTip="{Binding ImportMouthSetHint}"/>
-                            <Button x:Name="MouthImageAssetsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImageLibraryIcon}" Content="Image Assets…" IsEnabled="{Binding CanManageImages}" Click="MouthImagesClick"
-                                    AutomationProperties.Name="Mouth Image Assets" ToolTip="Open the same shared Image Assets library, with this shape's image selected"/>
-                            <Border Width="1" Background="#D5DDE8" Margin="4,5"/>
-                            <Button x:Name="MouthPixelsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource RenameIcon}" IsEnabled="{Binding CanEditMouthImagePixels}" Click="MouthPixelsClick"
-                                    AutomationProperties.Name="Edit mouth image pixels" ToolTip="{Binding MouthImagePixelsHint}"/>
-                            <Button x:Name="CopyMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource DuplicateIcon}" IsEnabled="{Binding CanCopyMouthSet}" Click="CopyMouthSetClick"
-                                    AutomationProperties.Name="Copy overlay set" ToolTip="{Binding CopyMouthSetHint}"/>
-                            <Button x:Name="PasteMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PasteIcon}" IsEnabled="{Binding CanPasteMouthSet}" Click="PasteMouthSetClick"
-                                    AutomationProperties.Name="Paste overlay set" ToolTip="{Binding PasteMouthSetHint}"/>
-                            <Button x:Name="ApplyMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ApplyFramesIcon}" IsEnabled="{Binding CanApplyMouthSetToFrames}" Click="ApplyMouthSetClick"
-                                    AutomationProperties.Name="Apply overlay set to frames" ToolTip="{Binding ApplyMouthSetHint}"/>
-                            <Button x:Name="ClearMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ClearAllIcon}" IsEnabled="{Binding CanClearMouthSet}" Click="ClearMouthSetClick"
-                                    AutomationProperties.Name="Clear overlay set" ToolTip="{Binding ClearMouthSetHint}"/>
+                                <Button x:Name="ImportMouthButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImportImageIcon}" Content="Import…" IsEnabled="{Binding CanImportMouthOverlays}" Click="ImportMouthClick"
+                                        AutomationProperties.Name="Import mouth overlay" ToolTip="{Binding ImportMouthHint}"/>
+                                <Button x:Name="ImportMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImportSetIcon}" Content="Import Set…" IsEnabled="{Binding CanImportMouthOverlays}" Click="ImportMouthSetClick"
+                                        AutomationProperties.Name="Import mouth overlay set" ToolTip="{Binding ImportMouthSetHint}"/>
+                                <Button x:Name="MouthImageAssetsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ImageLibraryIcon}" Content="Image Assets…" IsEnabled="{Binding CanManageImages}" Click="MouthImagesClick"
+                                        AutomationProperties.Name="Mouth Image Assets" ToolTip="Open the same shared Image Assets library, with this shape's image selected"/>
+                                <Border Width="1" Background="{StaticResource PanelBorderBrush}" Margin="4,5"/>
+                                <Button x:Name="MouthPixelsButton" Style="{StaticResource CompactAction}" Tag="{StaticResource RenameIcon}" IsEnabled="{Binding CanEditMouthImagePixels}" Click="MouthPixelsClick"
+                                        AutomationProperties.Name="Edit mouth image pixels" ToolTip="{Binding MouthImagePixelsHint}"/>
+                                <Button x:Name="CopyMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource DuplicateIcon}" IsEnabled="{Binding CanCopyMouthSet}" Click="CopyMouthSetClick"
+                                        AutomationProperties.Name="Copy overlay set" ToolTip="{Binding CopyMouthSetHint}"/>
+                                <Button x:Name="PasteMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PasteIcon}" IsEnabled="{Binding CanPasteMouthSet}" Click="PasteMouthSetClick"
+                                        AutomationProperties.Name="Paste overlay set" ToolTip="{Binding PasteMouthSetHint}"/>
+                                <Button x:Name="ApplyMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ApplyFramesIcon}" IsEnabled="{Binding CanApplyMouthSetToFrames}" Click="ApplyMouthSetClick"
+                                        AutomationProperties.Name="Apply overlay set to frames" ToolTip="{Binding ApplyMouthSetHint}"/>
+                                <Button x:Name="ClearMouthSetButton" Style="{StaticResource CompactAction}" Tag="{StaticResource ClearAllIcon}" IsEnabled="{Binding CanClearMouthSet}" Click="ClearMouthSetClick"
+                                        AutomationProperties.Name="Clear overlay set" ToolTip="{Binding ClearMouthSetHint}"/>
                         </WrapPanel>
                     </Border>
-                    <TextBlock x:Name="MouthClipboardStatus" Text="{Binding MouthClipboardText}" Foreground="#64758C" FontSize="11" Margin="0,3,0,0" AutomationProperties.Name="Copied overlay set"
+                    <TextBlock x:Name="MouthClipboardStatus" Text="{Binding MouthClipboardText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,3,0,0" AutomationProperties.Name="Copied overlay set"
                                Visibility="{Binding HasMouthClipboard, Converter={StaticResource BoolToVisibility}}"/>
                     <ItemsControl x:Name="MouthShapeButtons" ItemsSource="{Binding MouthShapeOptions}" AutomationProperties.Name="Mouth shapes" Margin="0,6,0,4">
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -253,20 +258,20 @@
                     </ItemsControl>
                     <StackPanel IsEnabled="{Binding CanEditMouthOverlays}">
                         <WrapPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
-                                <TextBlock Text="Image" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
-                                <ComboBox x:Name="MouthImagePicker" VerticalAlignment="Center" Padding="6,3" MinWidth="150" ItemsSource="{Binding ImageAssetIds}" SelectedItem="{Binding MouthEditorImageId}" AutomationProperties.Name="Mouth image asset" ToolTip="Shared image drawn for this shape"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
-                                <TextBlock Text="X" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/><TextBox Text="{Binding MouthEditorX,UpdateSourceTrigger=PropertyChanged}" Width="50" Padding="4,2" Margin="0,0,10,0" AutomationProperties.Name="Mouth X" ToolTip="Horizontal offset in source pixels"/>
-                                <TextBlock Text="Y" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/><TextBox Text="{Binding MouthEditorY,UpdateSourceTrigger=PropertyChanged}" Width="50" Padding="4,2" AutomationProperties.Name="Mouth Y" ToolTip="Vertical offset in source pixels"/>
-                            </StackPanel>
-                            <CheckBox Content="Replace body" IsChecked="{Binding MouthEditorReplace}" VerticalAlignment="Center" Margin="0,0,0,4" AutomationProperties.Name="Mouth replaces base body pixels" ToolTip="While this shape shows, frame layer 0 (the first row in Layers) is hidden and only the other layers and the overlay are drawn (native Double Agent behavior)"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
+                                    <TextBlock Text="Image" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                                    <ComboBox x:Name="MouthImagePicker" VerticalAlignment="Center" Padding="6,3" MinWidth="150" ItemsSource="{Binding ImageAssetIds}" SelectedItem="{Binding MouthEditorImageId}" AutomationProperties.Name="Mouth image asset" ToolTip="Shared image drawn for this shape"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
+                                    <TextBlock Text="X" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/><TextBox Text="{Binding MouthEditorX,UpdateSourceTrigger=PropertyChanged}" Width="50" Padding="4,2" Margin="0,0,10,0" AutomationProperties.Name="Mouth X" ToolTip="Horizontal offset in source pixels"/>
+                                    <TextBlock Text="Y" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/><TextBox Text="{Binding MouthEditorY,UpdateSourceTrigger=PropertyChanged}" Width="50" Padding="4,2" AutomationProperties.Name="Mouth Y" ToolTip="Vertical offset in source pixels"/>
+                                </StackPanel>
+                                <CheckBox Content="Replace body" IsChecked="{Binding MouthEditorReplace}" VerticalAlignment="Center" Margin="0,0,0,4" AutomationProperties.Name="Mouth replaces base body pixels" ToolTip="While this shape shows, frame layer 0 (the first row in Layers) is hidden and only the other layers and the overlay are drawn (native Double Agent behavior)"/>
                         </WrapPanel>
                         <!-- Visual placement and the shared position adjustment of the whole set. -->
                         <WrapPanel Margin="0,2,0,2">
                             <ToggleButton x:Name="PlaceMouthToggle" IsChecked="{Binding MouthPlacementMode}" Padding="6,2" Margin="0,0,10,4" AutomationProperties.Name="Position overlay on preview" ToolTip="{Binding MouthPlacementHint}" ToolTipService.ShowOnDisabled="True">
-                                <StackPanel Orientation="Horizontal"><Viewbox Width="14" Height="14"><Path Data="{StaticResource PlaceIcon}" Stroke="#30445D" StrokeThickness="1.7" Width="20" Height="20"/></Viewbox><TextBlock Text="Position on preview" Margin="5,0,0,0"/></StackPanel>
+                                <StackPanel Orientation="Horizontal"><Viewbox Width="14" Height="14"><Path Data="{StaticResource PlaceIcon}" Stroke="{StaticResource TextStrongBrush}" StrokeThickness="1.7" Width="20" Height="20"/></Viewbox><TextBlock Text="Position on preview" Margin="5,0,0,0"/></StackPanel>
                             </ToggleButton>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4" IsEnabled="{Binding CanShiftMouthSet}" ToolTip="Move every shape of this frame together (shared position). Shift+click moves 10 px. One Undo step per move." ToolTipService.ShowOnDisabled="True">
                                 <TextBlock Text="Move set" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/>
@@ -276,13 +281,13 @@
                                 <Button Style="{StaticResource SmallButton}" Content="→" Tag="1,0" Click="ShiftMouthSetClick" AutomationProperties.Name="Move overlay set right" Padding="6,1"/>
                             </StackPanel>
                         </WrapPanel>
-                        <TextBlock Text="{Binding MouthRecordStatus}" Foreground="#5B6A7E" Style="{StaticResource StatusText}" Margin="0,0,0,0" AutomationProperties.Name="Mouth record status"/>
+                        <TextBlock Text="{Binding MouthRecordStatus}" Foreground="{StaticResource TextSecondaryBrush}" Style="{StaticResource StatusText}" Margin="0,0,0,0" AutomationProperties.Name="Mouth record status"/>
                         <WrapPanel Margin="0,6,0,0" Visibility="{Binding CanEditMouthOverlays, Converter={StaticResource BoolToVisibility}}">
                             <Button Style="{StaticResource SmallButton}" Content="Apply" Command="{Binding ApplyMouthEditorCommand}" AutomationProperties.Name="Apply mouth record" ToolTip="Apply this shape's image, offset and Replace body (one Undo step)"/>
                             <Button Style="{StaticResource SmallButton}" Content="Remove" Command="{Binding RemoveMouthEditorCommand}" AutomationProperties.Name="Remove mouth record" ToolTip="Remove only this shape's overlay from the frame"/>
                             <Button Style="{StaticResource SmallButton}" Content="Revert" Command="{Binding RevertMouthEditorCommand}" AutomationProperties.Name="Revert mouth draft" ToolTip="Discard unapplied changes for this shape"/>
                         </WrapPanel>
-                        <TextBlock Text="{Binding MouthDraftError}" Foreground="#A33A28" Style="{StaticResource StatusText}" AutomationProperties.Name="Mouth draft error"/>
+                        <TextBlock Text="{Binding MouthDraftError}" Foreground="{StaticResource ErrorBrush}" Style="{StaticResource StatusText}" AutomationProperties.Name="Mouth draft error"/>
                     </StackPanel>
                     <Button Style="{StaticResource LabeledTool}" Tag="{StaticResource MouthIcon}" Content="Preview shape" Command="{Binding PreviewMouthShapeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"
                             AutomationProperties.Name="Preview mouth shape" ToolTip="{Binding PreviewMouthHint}" ToolTipService.ShowOnDisabled="True"/>
@@ -290,11 +295,11 @@
             </Expander>
             </StackPanel>
 
-            <TextBlock Text="{Binding PendingEditNotice}" Foreground="#9A641A" Style="{StaticResource StatusText}" AutomationProperties.Name="Pending edit notice"/>
-            <TextBlock Text="{Binding ControlDraftGuidance}" Foreground="#9A641A" Style="{StaticResource StatusText}"/>
-            <TextBlock Text="{Binding EditStatus}" Foreground="#53616B" Style="{StaticResource StatusText}" AutomationProperties.Name="Frame edit status"/>
-            <TextBlock Text="{Binding ControlEditStatus}" Foreground="#53616B" Style="{StaticResource StatusText}"/>
-            <TextBlock Text="{Binding AssetEditStatus}" Foreground="#53616B" Style="{StaticResource StatusText}"/>
+            <TextBlock Text="{Binding PendingEditNotice}" Foreground="{StaticResource WarningStrongBrush}" Style="{StaticResource StatusText}" AutomationProperties.Name="Pending edit notice"/>
+            <TextBlock Text="{Binding ControlDraftGuidance}" Foreground="{StaticResource WarningStrongBrush}" Style="{StaticResource StatusText}"/>
+            <TextBlock Text="{Binding EditStatus}" Foreground="{StaticResource TextSecondaryBrush}" Style="{StaticResource StatusText}" AutomationProperties.Name="Frame edit status"/>
+            <TextBlock Text="{Binding ControlEditStatus}" Foreground="{StaticResource TextSecondaryBrush}" Style="{StaticResource StatusText}"/>
+            <TextBlock Text="{Binding AssetEditStatus}" Foreground="{StaticResource TextSecondaryBrush}" Style="{StaticResource StatusText}"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

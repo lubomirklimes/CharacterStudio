@@ -28,7 +28,7 @@ public enum SelectionHandle { None, Move, Left, Right, Top, Bottom, TopLeft, Top
 /// Irregular masks and the handles: moving keeps the exact mask shape; resizing scales the mask shape (nearest neighbor) into the
 /// new bounds, so its shape is never silently replaced by a rectangle.
 /// </summary>
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     CanvasTool canvasTool = CanvasTool.MoveLayer;
     int brushSize = 5;

@@ -10,7 +10,7 @@ using CharacterRuntime.Wpf;
 
 namespace CharacterStudio.App;
 
-public sealed partial class MainWindowViewModel
+public sealed partial class CharacterEditorViewModel
 {
     /// <summary>The runtime agent of the current request session (created by the first request, released by <see cref="ResetRequests"/>).</summary>
     Agent<BitmapSource>? agent;

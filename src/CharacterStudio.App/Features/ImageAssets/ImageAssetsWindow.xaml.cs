@@ -11,7 +11,7 @@ namespace CharacterStudio.App;
 
 public partial class ImageAssetsWindow : Window
 {
-    readonly MainWindowViewModel model;
+    readonly CharacterEditorViewModel model;
     readonly List<PngImportCandidate> candidates=[];
     uint[] previewPalette=[];
     byte previewKey;
@@ -20,10 +20,10 @@ public partial class ImageAssetsWindow : Window
     string? SelectedId=>(AssetList.SelectedItem as ImageAssetRow)?.Id;
     /// <summary>Image chosen with "Use for mouth shape" (opened from the Mouth overlays toolbar), or null.</summary>
     public string? ChosenMouthImage {get;private set;}
-    public ImageAssetsWindow(MainWindowViewModel model):this(model,null,null){}
+    public ImageAssetsWindow(CharacterEditorViewModel model):this(model,null,null){}
     /// <param name="preferredId">Image to select first (defaults to the selected layer's image).</param>
     /// <param name="mouthShape">When opened for a mouth shape, offers "Use for mouth shape" instead of changing layers.</param>
-    public ImageAssetsWindow(MainWindowViewModel model,string? preferredId,MouthShape? mouthShape)
+    public ImageAssetsWindow(CharacterEditorViewModel model,string? preferredId,MouthShape? mouthShape)
     {
         this.model=model;this.mouthShape=mouthShape;InitializeComponent();
         Width=Math.Min(Width,Math.Max(MinWidth,SystemParameters.WorkArea.Width-24));
@@ -45,7 +45,7 @@ public partial class ImageAssetsWindow : Window
     {
         var row=AssetList.SelectedItem as ImageAssetRow;
         if(row==null){SelectedPreview.Source=null;SelectedDetail.Text="No image assets yet.";EditImageButton.IsEnabled=DuplicateImageButton.IsEnabled=UseImageButton.IsEnabled=UseForMouthButton.IsEnabled=false;return;}
-        SelectedPreview.Source=MainWindowViewModel.ImageAuthoringBitmap(model.ReadAssetBitmap(row.Id));
+        SelectedPreview.Source=CharacterEditorViewModel.ImageAuthoringBitmap(model.ReadAssetBitmap(row.Id));
         SelectedDetail.Text=$"{row.Id}\n{row.Width} × {row.Height} · {(row.Authored?"Authored baseline":"Original source provenance")}\n{row.Uses} layer/mouth uses";
         string reason=model.ImagePixelReason(row.Id);EditImageButton.IsEnabled=DuplicateImageButton.IsEnabled=reason.Length==0;
         EditImageButton.ToolTip=DuplicateImageButton.ToolTip=reason.Length>0?reason:"Edit this shared asset, or duplicate its current pixels into a new independent ID.";
@@ -137,8 +137,8 @@ public partial class ImageAssetsWindow : Window
     void ShowCandidate()
     {
         if(PngList.SelectedItem is not PngImportCandidate c){BeforePreview.Source=AfterPreview.Source=null;return;}
-        BeforePreview.Source=c.Source!=null?MainWindowViewModel.ImageAuthoringBitmap(c.Source.Rgba):null;
-        AfterPreview.Source=c.ConvertedCrop is {} converted?MainWindowViewModel.ImageAuthoringBitmap(converted):null;
+        BeforePreview.Source=c.Source!=null?CharacterEditorViewModel.ImageAuthoringBitmap(c.Source.Rgba):null;
+        AfterPreview.Source=c.ConvertedCrop is {} converted?CharacterEditorViewModel.ImageAuthoringBitmap(converted):null;
         ImportDiagnostics.Text=$"{c.FileName} · key {previewKey}\n{c.Detail}\n"+(c.CanApply?$"Ready: becomes '{CharacterStudio.Core.ProjectDocument.ImageIdFromName(c.Name)??"authored-image"}' ({c.Crop.Width} × {c.Crop.Height}). No layer references change."
             +(Trim&&(c.Crop.X!=0||c.Crop.Y!=0)?$" Trimmed: place it {c.Crop.X}, {c.Crop.Y} px further right/down than the PNG origin.":""):"Apply refused: "+c.Status);
     }

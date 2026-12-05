@@ -23,7 +23,7 @@ public sealed class LayerEditorTests:IDisposable
     public void Dispose()=>Directory.Delete(root,true);
     [UiFact]public async Task PlacementAndStructureShareHistoryAndSaveCheckpoint()
     {
-        using var vm=new MainWindowViewModel();await vm.OpenProjectAsync(root);
+        using var vm=new CharacterEditorViewModel();await vm.OpenProjectAsync(root);
         Assert.Single(vm.LayerRows);Assert.NotNull(vm.LayerRows[0].Thumbnail);Assert.NotNull(vm.FrameRows[0].Thumbnail);Assert.Equal(50,vm.FrameRows[1].StartMs);
         vm.LayerXText="-1";vm.LayerYText="1";Assert.True(vm.HasPendingLayerEdit);Assert.False(await vm.SaveAsync());
         vm.ApplyLayerCommand.Execute(null);await vm.EditorTask;Assert.True(vm.IsDirty);Assert.False(vm.HasPendingLayerEdit);Assert.Equal(-1,vm.LayerRows[0].X);

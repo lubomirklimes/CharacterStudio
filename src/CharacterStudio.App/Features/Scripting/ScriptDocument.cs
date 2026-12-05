@@ -5,7 +5,7 @@ using CharacterStudio.Imaging;
 namespace CharacterStudio.App;
 
 /// <summary>
-/// One CharacterScript source document (<c>.charscript</c>, UTF-8) open in the Script workspace, or an untitled one. <see cref="Text"/> is
+/// One CharacterScript source document (<c>.charscript</c>, UTF-8) open in the Script editor, or an untitled one. <see cref="Text"/> is
 /// the exact editor text without a byte-order mark: a mark read from the file is remembered and written back, so a round trip preserves the
 /// file. <see cref="Version"/> increases with every text change; analyses and execution snapshots name the version they were made from.
 /// </summary>

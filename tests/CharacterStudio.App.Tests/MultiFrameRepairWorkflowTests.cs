@@ -16,9 +16,9 @@ public sealed class MultiFrameRepairWorkflowTests
 
     static RepairProject Project() => new(14, 10, Enumerable.Range(0, 30).Select(f => (f == 26 ? Hand : Defects.Contains(f) ? Bad : Good, 4, 2)));
 
-    static async Task<MainWindowViewModel> Open(RepairProject p)
+    static async Task<CharacterEditorViewModel> Open(RepairProject p)
     {
-        var vm = new MainWindowViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
+        var vm = new CharacterEditorViewModel(); await vm.OpenProjectAsync(p.Directory); await vm.SelectionTask;
         vm.CompareMode = true; vm.SetReferenceFrame(0, 0); vm.SelectRectangle(5, 2, 5, 4); vm.CompareView = CompareView.PixelDifference; return vm;
     }
 

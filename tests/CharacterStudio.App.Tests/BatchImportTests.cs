@@ -35,9 +35,9 @@ public sealed class BatchImportTests : IDisposable
         using var stream = File.Create(Path.Combine(folder, name)); GifEncoder.Write(stream, w, h, [0x00FCFCFC, 0x00201828, 0x00F4F4F8, 0x002050C0], -1, list, 0);
     }
 
-    async Task<MainWindowViewModel> NewCharacter()
+    async Task<CharacterEditorViewModel> NewCharacter()
     {
-        var vm = new MainWindowViewModel();
+        var vm = new CharacterEditorViewModel();
         Assert.True(await vm.CreateCharacterAsync(new("Panda", "", 64, 64, PaletteBuilder.Standard(), 0, "RestPose"), Path.Combine(root, "Panda")), vm.FileStatus);
         return vm;
     }

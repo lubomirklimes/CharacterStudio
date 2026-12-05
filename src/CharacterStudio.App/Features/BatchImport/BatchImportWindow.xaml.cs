@@ -46,10 +46,10 @@ public sealed record BatchReviewRow(string Name, string Action, int Frames, stri
 public sealed record BatchCompareTile(string Name, BitmapSource Image);
 
 // Import Animations from Folder: Select → Alignment → Image processing → Review & import. Planning runs in the background
-// (BatchImportService); the import itself is one Undo step (MainWindowViewModel.ImportAnimationBatchAsync).
+// (BatchImportService); the import itself is one Undo step (CharacterEditorViewModel.ImportAnimationBatchAsync).
 public partial class BatchImportWindow : Window
 {
-    readonly MainWindowViewModel model;
+    readonly CharacterEditorViewModel model;
     readonly ProjectDocument project;
     BatchImportSettings settings;
     List<BatchSource> sources = [];
@@ -62,7 +62,7 @@ public partial class BatchImportWindow : Window
     bool loading = true, freshSettings;
     long planVersion;
 
-    public BatchImportWindow(MainWindowViewModel model)
+    public BatchImportWindow(CharacterEditorViewModel model)
     {
         this.model = model;
         project = model.EditableProject ?? throw new InvalidOperationException("Open an editable project to import animations.");

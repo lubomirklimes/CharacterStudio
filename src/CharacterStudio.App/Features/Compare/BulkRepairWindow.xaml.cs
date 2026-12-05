@@ -11,10 +11,10 @@ namespace CharacterStudio.App;
 /// summary; propagation, color replacement and diagnostic repairs pass a <see cref="BulkReview"/>.</summary>
 public partial class BulkRepairWindow : Window
 {
-    readonly MainWindowViewModel model;
+    readonly CharacterEditorViewModel model;
     readonly IReadOnlyList<BulkRepairRow> rows;
     readonly BulkReview? review;
-    public BulkRepairWindow(MainWindowViewModel model, IReadOnlyList<BulkRepairRow> rows, BulkReview? review = null)
+    public BulkRepairWindow(CharacterEditorViewModel model, IReadOnlyList<BulkRepairRow> rows, BulkReview? review = null)
     {
         this.model = model; this.rows = rows; this.review = review; InitializeComponent();
         if (review != null)

@@ -1,4 +1,5 @@
-<UserControl x:Class="CharacterStudio.App.AssetEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" AutomationProperties.Name="Shared assets editor">
+<UserControl xmlns:cs="clr-namespace:CharacterStudio.App" x:Class="CharacterStudio.App.AssetEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" AutomationProperties.Name="Shared assets editor">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><cs:SharedResourceDictionary Source="/CharacterStudio.App;component/Shared/Styles/WorkspaceStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
   <!-- Shared sound replacement (asset level). Hosted in Properties › Assets; mouth overlays are edited per frame in the Frame Editor. -->
   <DockPanel Margin="0,2,0,0">
     <Button DockPanel.Dock="Right" Content="Replace with WAV…" IsEnabled="{Binding CanReplaceSoundAsset}" Click="ReplacePcmClick" Padding="8,3" Margin="6,0,0,0" ToolTipService.ShowOnDisabled="True"
