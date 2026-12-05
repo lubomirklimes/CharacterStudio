@@ -174,11 +174,11 @@ public sealed class PackageMultiCharacterRunTests
         AssertCompleted(h);
         AssertSaid(h, "Ahoj");
 
-        // 3. preview language de has no variant: CP §9 goes on with the next preferred language (en)
+        // 3. preview language de has no variant: CP §9 step 2 selects the language-neutral variant, as the Localization table's de column shows
         h.Packages.PreviewLanguage = "de";
         h.Run();
         AssertCompleted(h);
-        AssertSaid(h, "Hello");
+        AssertSaid(h, "Servus (neutral)");
 
         // 4. the de script variant resolves with its own language: no de text, so CP §9 step 2 selects the language-neutral variant
         OpenScript(h, "dialogue", "de");

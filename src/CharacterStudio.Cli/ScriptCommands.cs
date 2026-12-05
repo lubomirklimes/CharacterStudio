@@ -23,8 +23,9 @@ static class ScriptCommands
         the LoadCharacter / LoadResource / LoadResString ids and the animation and state names against the package's characters and
         resources. A packaged script is always validated against its own package. --interface adds a host interface description
         (CharacterScript.md §10.2); without one, host members are reported as unchecked-member warnings.
-        --script defaults to the package's defaultScript or its only script; --language selects a variant exactly (default: the SDK's
-        selection for the package languages).
+        --script defaults to the package's defaultScript or its only script; --language is a preferred language from which the SDK selects
+        the variant as CharacterPack §9 does (that language or its shorter tag, else the language-neutral variant, else the first package
+        language; default: the package languages). The output names the selected variant's language (null: language-neutral).
 
         Exit codes: 0 no errors (warnings allowed), 2 the script has errors, 1 a file cannot be read, 64 usage error.
 
@@ -269,13 +270,13 @@ static class ScriptCommands
         string id = a.Value("--script") ?? pack.Manifest.DefaultScript ?? (ids.Length == 1 ? ids[0]
             : throw new UsageException(ids.Length == 0 ? "The package has no scripts." : $"The package has several scripts; choose one with --script: {string.Join(", ", ids)}."));
         if (!ids.Contains(id, StringComparer.Ordinal)) throw new CommandException("not-found", $"The package has no script \"{id}\". Scripts: {(ids.Length == 0 ? "none" : string.Join(", ", ids))}.");
+        // --language is the host's preference: the SDK selects the variant by CP §9 (exact or shortened tag, then the language-neutral
+        // variant, then the first package language), so an id that exists always has a variant
         IReadOnlyList<string>? preferences = language is null ? null : [language];
-        if (language is not null && !pack.Scripts.Any(s => s.Id == id && string.Equals(s.Language, language, StringComparison.OrdinalIgnoreCase)))
-            throw new CommandException("not-found", $"Script \"{id}\" has no \"{language}\" variant. Variants: {string.Join(", ", pack.Scripts.Where(s => s.Id == id).Select(s => s.Language ?? "(neutral)"))}.");
         if (pack.CheckScriptSupport(PackScripts.SupportedVersion) is { } unsupported)
-            return new(input, input, id, language, null, [], null, true, interfaceProblems, unsupported);
+            return new(input, input, id, pack.SelectScript(id, preferences)?.Language, null, [], null, true, interfaceProblems, unsupported);
         var read = pack.ReadScript(id, preferences);
-        if (read.Error is { } readError) return new(input, input, id, read.Language ?? language, read.Entry?.Path, [], null, true, interfaceProblems, readError);
+        if (read.Error is { } readError) return new(input, input, id, read.Entry is null ? language : read.Language, read.Entry?.Path, [], null, true, interfaceProblems, readError);
         byte[] text = read.Bytes.ToArray();
         // the bridge's environment for this variant: the package characters and the resources visible to its language (CP §12.1)
         var load = PackScripts.LoadScript(pack, id, preferences);

@@ -117,7 +117,9 @@ dotnet run --project src/CharacterStudio.Cli -c Release -- inspect <file.acs>
 | `pack-validate <file.charpack> [--level structure\|content\|deep]` | SDK validation (default deep) with entry paths, items and script line/column. |
 | `pack-extract <file.charpack> --out <new-folder>` | Writes the manifest and the original entries; the folder rebuilds with `pack-create`. |
 
-In a package, `--script <id>` and `--language <tag>` select a script variant (default: the package's `defaultScript`).
+In a package, `--script <id>` chooses the script (default: the package's `defaultScript`) and `--language <tag>` is a preferred
+language from which the variant is selected as CharacterPack §9 does (the tag or a shorter prefix such as `cs` for `cs-CZ`, else the
+language-neutral variant, else the first package language); the output names the selected variant's language.
 `--interface <file.json>` (repeatable) adds a host interface description. Every command accepts `--help`, works
 non-interactively and, with `--json`, prints one JSON document (`schemaVersion` 1) on stdout; errors are JSON on stderr.
 Exit codes: `0` success (valid), `1` operational failure (missing file, existing output, protected directory, I/O),

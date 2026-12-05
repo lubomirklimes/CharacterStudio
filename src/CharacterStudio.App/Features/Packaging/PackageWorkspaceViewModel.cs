@@ -203,11 +203,15 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         }
     }
 
-    /// <summary>The languages a package run and the localization preview prefer: the chosen preview language first, then the package's.</summary>
+    /// <summary>The language a package run and the localization preview prefer (the host's preference, CP §9).</summary>
     public string PreviewLanguage { get => previewLanguage; set { if (Set(ref previewLanguage, value ?? "")) RefreshLocalization(); } }
     public IReadOnlyList<string> PackageLanguages => document?.Content.Metadata.EffectiveLanguages ?? [];
+    /// <summary>The preferred languages of a run of a language-neutral script: only the preview language when one is chosen (otherwise the
+    /// package's languages, the SDK default). The SDK then falls back by CP §9 step 2 (the language-neutral variant) and step 3 (the variant
+    /// in the first package language), exactly as the Localization table's column for that language shows; appending the other package
+    /// languages would let their variants win over the language-neutral one.</summary>
     public IReadOnlyList<string> PreviewLanguages(PackageContent content)
-        => previewLanguage.Length > 0 ? [previewLanguage, .. content.Metadata.EffectiveLanguages.Where(l => !string.Equals(l, previewLanguage, StringComparison.OrdinalIgnoreCase))] : content.Metadata.EffectiveLanguages;
+        => previewLanguage.Length > 0 ? [previewLanguage] : content.Metadata.EffectiveLanguages;
 
     bool CanEdit() => document is { IsReadOnly: false } && !busy;
     bool CanWrite => document is { IsReadOnly: false } && !busy;

@@ -88,11 +88,18 @@ public sealed class ProjectPersistenceAdversarialTests : IDisposable
     {
         string unrelated=Path.Combine(root,".agentstudio-save-backup-"+new string('1',32));
         Directory.CreateDirectory(unrelated);File.WriteAllText(Path.Combine(unrelated,"other-owner.txt"),"Keep");
-        var document=Edited();var result=ProjectPersistence.Save(document.Snapshot(),project,document.OriginRevision);
-        Assert.True(result.Changed);Assert.NotNull(result.BackupDirectory);
-        Assert.NotEqual(unrelated,result.BackupDirectory);
+        var document=Edited();string? own=null;
+        var result=ProjectPersistence.Save(document.Snapshot(),project,document.OriginRevision,checkpoint:point=>
+        {
+            if(point!=ProjectSaveCheckpoint.BeforeBackupCleanup)return;
+            own=Assert.Single(Directory.GetDirectories(root,".agentstudio-save-backup-*"),p=>p!=unrelated);
+            Assert.Equal(5,ProjectDocument.Open(own).Model.Animations[0].Frames[1].DurationTicks);
+        });
+        // Only this save's own previous generation is removed after commit.
+        Assert.True(result.Changed);Assert.Null(result.BackupDirectory);Assert.Null(result.Warning);
+        Assert.NotEqual(unrelated,own);Assert.False(Directory.Exists(own));
         Assert.Equal("Keep",File.ReadAllText(Path.Combine(unrelated,"other-owner.txt")));
-        Assert.Equal(5,ProjectDocument.Open(result.BackupDirectory!).Model.Animations[0].Frames[1].DurationTicks);
+        Assert.Equal([unrelated],Directory.GetFileSystemEntries(root,".agentstudio-save-*"));
         Assert.Equal(42,ProjectDocument.Open(project).Model.Animations[0].Frames[1].DurationTicks);
     }
 

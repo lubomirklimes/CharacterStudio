@@ -6,13 +6,25 @@ using CharacterRuntime.Core;
 
 namespace CharacterStudio.Core;
 
-public enum ProjectSaveCheckpoint { Staging, Staged, Validated, BeforeBackupRename, AfterBackupRename, AfterPublication, BeforeJournalCleanup }
+public enum ProjectSaveCheckpoint { Staging, Staged, Validated, BeforeBackupRename, AfterBackupRename, AfterPublication, BeforeJournalCleanup, BeforeBackupCleanup }
+
+/// <summary>Outcome of <see cref="ProjectPersistence.Save"/>.</summary>
+/// <param name="Changed">True once the new generation is published and verified at the active path (the save is committed).</param>
+/// <param name="Revision">Revision of the active generation after the call.</param>
+/// <param name="BackupDirectory">
+/// The previous generation when it is still on disk after a committed save: retained because final cleanup was interrupted,
+/// the generation changed after the save, or its removal could not complete. Null after a clean save, whose previous
+/// generation is removed once the new generation is verified and the recovery journal is deleted.
+/// </param>
+/// <param name="Warning">Set when a committed save could not finish cleanup; it names what was retained.</param>
 public sealed record ProjectSaveResult(bool Changed,string Revision,string? BackupDirectory,string? Warning);
 
 /// <summary>
 /// Recoverable same-volume directory publication. Each individual rename is atomic on ordinary
 /// local filesystems; the two renames together are not a filesystem transaction. The journal and
 /// retained previous generation cover process failure, not arbitrary power-loss metadata ordering.
+/// A successful save removes its own previous generation and lock file; a failed or interrupted save keeps the
+/// journal, previous generation and staging exactly as recovery needs them.
 /// </summary>
 public static class ProjectPersistence
 {
@@ -216,14 +228,69 @@ public static class ProjectPersistence
         var data=new byte[input.Length];input.ReadExactly(data);return data;
     }
 
+    /// <summary>
+    /// Exclusive (FileShare.None) writer lock beside the project. On Windows the lock file is created with
+    /// delete-on-close, so the system removes it when the last handle closes, including on process exit or crash;
+    /// sharing is mandatory there, so no second opener can hold a handle to a file that is about to be removed.
+    /// A lock file left by an earlier version is opened and held as before and is not deleted. Elsewhere the lock
+    /// stays an advisory lock on a persistent file: unlinking a held lock file there would let two savers lock two inodes.
+    /// </summary>
     static FileStream AcquireLock(string root)
     {
         string file=JournalPath(root)+".lock";ProjectPaths.NoLinks(file);
-        try {return new(file,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
-        catch(IOException ex){throw new IOException("Another project save or recovery may be active. Retry after it finishes.",ex);}
+        var options=OperatingSystem.IsWindows()?FileOptions.DeleteOnClose:FileOptions.None;
+        try
+        {
+            for(int attempt=0;;attempt++)
+            {
+                // Exists (held by another saver, or left by an earlier version), delete-pending or not a file: fall through.
+                try {return new(file,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,1,options);}
+                catch(IOException){}
+                // An existing lock that nobody holds is reused unchanged; a held one is a sharing violation.
+                try {return new(file,FileMode.Open,FileAccess.ReadWrite,FileShare.None);}
+                catch(FileNotFoundException)when(attempt<2){} // released between the two opens: create it again
+            }
+        }
+        // A delete-pending lock file (its holder is closing) is reported by Windows as access denied.
+        catch(Exception ex)when(ex is IOException or UnauthorizedAccessException)
+        {throw new IOException("Another project save or recovery may be active. Retry after it finishes.",ex);}
+    }
+
+    /// <summary>
+    /// Removes this transaction's previous generation after a committed, verified save whose journal is deleted.
+    /// The generation is first renamed aside, which Windows refuses while any file in it is open, so it is kept
+    /// whole in that case. It is removed only if it is still exactly the generation this save moved aside (no links,
+    /// same revision); otherwise it is kept and the returned warning names it. Never throws for filesystem failures.
+    /// </summary>
+    static (string? Retained,string? Warning) DiscardPreviousGeneration(string backup,string discard,string revision)
+    {
+        const string Saved="Project was saved and verified, ";
+        if(!Directory.Exists(backup))return File.Exists(backup)?(backup,Saved+"but a file now occupies its previous-generation path and was left untouched: "+backup):(null,null);
+        bool moved=false;
+        try
+        {
+            ProjectPaths.NoLinks(backup);ProjectPaths.NoLinks(discard);
+            if(Directory.Exists(discard)||File.Exists(discard))return (backup,Saved+"but its cleanup path is occupied. Previous generation retained: "+backup);
+            Directory.Move(backup,discard);moved=true;
+            if(CaptureRevision(discard)!=revision)
+            {
+                Directory.Move(discard,backup);moved=false;
+                return (backup,Saved+"but its previous generation changed after the save. Previous generation retained for inspection: "+backup);
+            }
+            Directory.Delete(discard,true);
+            return (null,null);
+        }
+        catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or AcsFormatException)
+        {
+            string at=moved?discard:backup;
+            if(!Directory.Exists(at))return (null,null);
+            return (at,Saved+"but its previous generation could not be removed ("+ex.Message+"). "+
+                (moved?"Remaining previous-generation entries retained: ":"Previous generation retained: ")+at);
+        }
     }
 
     static string Generation(string root,string transaction,bool backup)=>Path.Combine(Path.GetDirectoryName(root)!,".agentstudio-save-"+(backup?"backup-":"stage-")+transaction);
+    static string Discarded(string root,string transaction)=>Path.Combine(Path.GetDirectoryName(root)!,".agentstudio-save-discard-"+transaction);
     static bool IsRevision(string? revision)=>revision is {Length:64}&&revision.All(c=>c is >= '0' and <= '9' or >= 'A' and <= 'F');
     static Journal ReadJournal(string root)
     {
@@ -383,7 +450,10 @@ public static class ProjectPersistence
             CheckRevision(root,newRevision,"A save generation changed externally: "+root);
             checkpoint?.Invoke(ProjectSaveCheckpoint.BeforeJournalCleanup);
             File.Delete(journalPath);Phase("post-publication-check");
-            return new(true,newRevision,backup,null);
+            // The transaction is closed: recovery no longer needs the previous generation.
+            checkpoint?.Invoke(ProjectSaveCheckpoint.BeforeBackupCleanup);
+            var (retained,warning)=DiscardPreviousGeneration(backup,Discarded(root,transaction),expectedRevision);Phase("backup-cleanup");
+            return new(true,newRevision,retained,warning);
         }
         catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or OperationCanceledException or AcsFormatException or JsonException)
         {

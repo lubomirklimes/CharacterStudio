@@ -71,9 +71,15 @@ public sealed class ProjectPersistencePerformanceTests : IDisposable
     [Fact] public void SavedRevisionMatchesTheEarlierAlgorithmForActiveAndBackupGenerations()
     {
         var document=ProjectDocument.Open(project);document.Model.Animations[0].Frames[1].DurationTicks=42;
-        var result=ProjectPersistence.Save(document.Snapshot(),project,document.OriginRevision);
+        string? backupRevision=null;
+        var result=ProjectPersistence.Save(document.Snapshot(),project,document.OriginRevision,checkpoint:point=>
+        {
+            // The previous generation exists until the committed save removes it.
+            if(point==ProjectSaveCheckpoint.BeforeBackupCleanup)
+                backupRevision=ReferenceRevision(Assert.Single(Directory.GetDirectories(root,".agentstudio-save-backup-*")));
+        });
         Assert.Equal(ReferenceRevision(project),result.Revision);
-        Assert.Equal(document.OriginRevision,ReferenceRevision(result.BackupDirectory!));
+        Assert.Equal(document.OriginRevision,backupRevision);
     }
 
     [Fact] public void ParallelPassesReportTheFirstFailureInOrder()

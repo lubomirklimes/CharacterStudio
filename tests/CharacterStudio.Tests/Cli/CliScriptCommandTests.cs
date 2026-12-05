@@ -145,9 +145,48 @@ public sealed class CliScriptCommandTests : IDisposable
         var unknown = Run("script-validate", package, "--script", "nope");
         Assert.True(unknown.ExitCode == 1, unknown.ToString());
         Assert.Equal("not-found", unknown.Error.GetProperty("error").GetString());
-        Assert.Equal(1, Run("script-validate", package, "--script", "dialogue", "--language", "de").ExitCode);
         Assert.Equal(64, Run("script-validate", package, "--package", package).ExitCode);
         Assert.Equal(64, Run("script-validate", Write("x.charscript", PackageTestKit.MainScript), "--script", "x").ExitCode);
+    }
+
+    /// <summary>--language is a preference resolved as CharacterPack §9 does: the tag or its shortened prefix, then the language-neutral
+    /// variant, then the first package language; only an unknown script id is not-found.</summary>
+    [Theory]
+    [InlineData("intro", "cs", null, "scripts/intro.charscript")]                       // neutral-only script: step 2
+    [InlineData("intro", "cs-CZ", null, "scripts/intro.charscript")]
+    [InlineData("dialogue", "cs", "cs", "scripts/cs/dialogue.charscript")]               // step 1, exact
+    [InlineData("dialogue", "CS", "cs", "scripts/cs/dialogue.charscript")]               // compared case-insensitively
+    [InlineData("dialogue", "cs-CZ", "cs", "scripts/cs/dialogue.charscript")]            // step 1, cs-CZ → cs
+    [InlineData("dialogue", "de", "en", "scripts/en/dialogue.charscript")]               // no de, no neutral: step 3, first package language
+    public void LanguageIsAPreferenceResolvedLikeCharacterPackSection9(string script, string language, string? selected, string entry)
+    {
+        string package = Package();
+        foreach (string command in new[] { "script-validate", "script-inspect" })
+        {
+            var r = Run(command, package, "--script", script, "--language", language, "--json");
+            Assert.True(r.ExitCode == 0, r.ToString());
+            Assert.True(r.Json.GetProperty("valid").GetBoolean(), r.ToString());
+            var source = r.Json.GetProperty("source");
+            Assert.Equal(script, source.GetProperty("script").GetString());
+            Assert.Equal(selected, source.GetProperty("language").GetString());
+            Assert.Equal(entry, source.GetProperty("entry").GetString());
+        }
+        var text = Run("script-validate", package, "--script", script, "--language", language);
+        Assert.True(text.ExitCode == 0, text.ToString());
+        Assert.Contains($"!{entry}: valid", text.Stdout);
+    }
+
+    [Fact]
+    public void AnUnknownScriptIdWithALanguageIsNotFound()
+    {
+        string package = Package();
+        foreach (string command in new[] { "script-validate", "script-inspect" })
+        {
+            var r = Run(command, package, "--script", "nope", "--language", "cs", "--json");
+            Assert.True(r.ExitCode == 1, r.ToString());
+            Assert.Equal("not-found", r.Error.GetProperty("error").GetString());
+            Assert.Contains("no script \"nope\"", r.Error.GetProperty("message").GetString());
+        }
     }
 
     [Fact]

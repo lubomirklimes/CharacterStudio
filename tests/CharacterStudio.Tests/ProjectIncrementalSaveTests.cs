@@ -43,66 +43,94 @@ public sealed class ProjectIncrementalSaveTests : IDisposable
 
     static IEnumerable<ProjectBlob> Blobs(ProjectDocument d)=>d.Model.Images.SelectMany(i=>new[]{i.Original,i.Indices}).Concat(d.Model.Sounds.Select(s=>s.Original)).Concat(d.Model.Opaque.Select(o=>o.Data));
 
+    /// <summary>
+    /// Saves and runs <paramref name="inspect"/> on the previous generation at the last point it exists: a successful save
+    /// removes it after commit (removing its links leaves the shared active files intact, which the callers assert).
+    /// </summary>
+    ProjectSaveResult SaveInspectingPrevious(ProjectDocument document,string revision,Action<string> inspect)
+    {
+        bool inspected=false;
+        var result=ProjectPersistence.Save(document.Snapshot(),project,revision,checkpoint:point=>
+        {
+            if(point!=ProjectSaveCheckpoint.BeforeBackupCleanup)return;
+            inspect(Assert.Single(Directory.GetDirectories(root,".agentstudio-save-backup-*")));inspected=true;
+        });
+        Assert.True(inspected);Assert.True(result.Changed);Assert.Null(result.Warning);Assert.Null(result.BackupDirectory);
+        Assert.Empty(Directory.GetFileSystemEntries(root,".agentstudio-save-*"));
+        Assert.Equal(result.Revision,ProjectPersistence.CaptureRevision(project));
+        return result;
+    }
+
     [Fact] public void UnchangedBlobsAreSharedChangedManifestIsNewAndBackupStaysExact()
     {
         if(!OperatingSystem.IsWindows())return;
         var before=ProjectDocument.Open(project);var document=EditDuration(project,42);
-        var result=ProjectPersistence.Save(document.Snapshot(),project,document.OriginRevision);
-        var active=ProjectDocument.Open(project);var backup=ProjectDocument.Open(result.BackupDirectory!);
-        Assert.Equal(42,active.Model.Animations[0].Frames[1].DurationTicks);Assert.Equal(5,backup.Model.Animations[0].Frames[1].DurationTicks);
-        foreach(var blob in Blobs(active))
+        var ids=new Dictionary<string,ulong>();
+        SaveInspectingPrevious(document,document.OriginRevision,previous=>
         {
-            string a=Path.Combine(project,blob.Path),b=Path.Combine(result.BackupDirectory!,blob.Path);
-            Assert.Equal(Identity(b).Id,Identity(a).Id);Assert.True(Identity(a).Links>=2);
-            Assert.Equal(before.ReadBlob(blob),File.ReadAllBytes(a));
+            var active=ProjectDocument.Open(project);var backup=ProjectDocument.Open(previous);
+            Assert.Equal(42,active.Model.Animations[0].Frames[1].DurationTicks);Assert.Equal(5,backup.Model.Animations[0].Frames[1].DurationTicks);
+            foreach(var blob in Blobs(active))
+            {
+                string a=Path.Combine(project,blob.Path),b=Path.Combine(previous,blob.Path);
+                Assert.Equal(Identity(b).Id,Identity(a).Id);Assert.True(Identity(a).Links>=2);ids[a]=Identity(a).Id;
+                Assert.Equal(before.ReadBlob(blob),File.ReadAllBytes(a));
+            }
+            string manifest=ProjectStore.ManifestName;
+            Assert.NotEqual(Identity(Path.Combine(previous,manifest)).Id,Identity(Path.Combine(project,manifest)).Id);
+            Assert.Equal(1u,Identity(Path.Combine(project,manifest)).Links);
+        });
+        // Removing the previous generation drops only its links: the shared active files keep their identity and bytes.
+        foreach(var blob in Blobs(ProjectDocument.Open(project)))
+        {
+            string a=Path.Combine(project,blob.Path);
+            Assert.Equal(ids[a],Identity(a).Id);Assert.Equal(1u,Identity(a).Links);Assert.Equal(before.ReadBlob(blob),File.ReadAllBytes(a));
         }
-        string manifest=ProjectStore.ManifestName;
-        Assert.NotEqual(Identity(Path.Combine(result.BackupDirectory!,manifest)).Id,Identity(Path.Combine(project,manifest)).Id);
-        Assert.Equal(1u,Identity(Path.Combine(project,manifest)).Links);
     }
 
     [Fact] public void ChangedBlobIsWrittenAsANewFileAndOldBytesStayInTheBackup()
     {
         if(!OperatingSystem.IsWindows())return;
         var original=ProjectDocument.Open(project);var document=EditSound(project);var changed=document.Model.Sounds[0].Original;
-        var result=ProjectPersistence.Save(document.Snapshot(),project,document.OriginRevision);
-        string active=Path.Combine(project,changed.Path),previous=Path.Combine(result.BackupDirectory!,original.Model.Sounds[0].Original.Path);
-        Assert.NotEqual(Identity(previous).Id,Identity(active).Id);
+        string active=Path.Combine(project,changed.Path);
+        SaveInspectingPrevious(document,document.OriginRevision,backup=>
+        {
+            string previous=Path.Combine(backup,original.Model.Sounds[0].Original.Path);
+            Assert.NotEqual(Identity(previous).Id,Identity(active).Id);
+            Assert.Equal(original.ReadBlob(original.Model.Sounds[0].Original),File.ReadAllBytes(previous));
+            Assert.Equal(original.Model.Sounds[0].Original.Sha256,ProjectDocument.Open(backup).Model.Sounds[0].Original.Sha256);
+        });
         Assert.Equal(document.ReadBlob(changed),File.ReadAllBytes(active));
-        Assert.Equal(original.ReadBlob(original.Model.Sounds[0].Original),File.ReadAllBytes(previous));
-        Assert.Equal(original.Model.Sounds[0].Original.Sha256,ProjectDocument.Open(result.BackupDirectory!).Model.Sounds[0].Original.Sha256);
         Assert.Equal(document.Model.Sounds[0].Original.Sha256,ProjectDocument.Open(project).Model.Sounds[0].Original.Sha256);
     }
 
-    [Fact] public void RepeatedSavesKeepEveryGenerationLoadableWithItsOwnData()
+    [Fact] public void RepeatedSavesKeepEveryGenerationLoadableWithItsOwnDataUntilCommitted()
     {
-        var generations=new List<(string Directory,int Ticks)>();int ticks=5;string revision=ProjectDocument.Open(project).OriginRevision;
-        var document=ProjectDocument.Open(project);
+        int ticks=5;var document=ProjectDocument.Open(project);string revision=document.OriginRevision;
         for(int i=0;i<4;i++)
         {
-            generations.Add(("",ticks));
+            int expected=ticks;
             document.Model.Animations[0].Frames[1].DurationTicks=(ushort)(ticks=40+i);
-            var result=ProjectPersistence.Save(document.Snapshot(),project,revision);revision=result.Revision;
-            generations[^1]=(result.BackupDirectory!,generations[^1].Ticks);
+            revision=SaveInspectingPrevious(document,revision,previous=>
+            {
+                var generation=ProjectDocument.Open(previous);var reference=ProjectDocument.Open(project);
+                Assert.Equal(expected,generation.Model.Animations[0].Frames[1].DurationTicks);
+                foreach(var blob in Blobs(generation))Assert.Equal(reference.ReadBlob(blob),generation.ReadBlob(blob));
+            }).Revision;
         }
         Assert.Equal(43,ProjectDocument.Open(project).Model.Animations[0].Frames[1].DurationTicks);
-        var reference=ProjectDocument.Open(project);
-        foreach(var (directory,expected) in generations)
-        {
-            var generation=ProjectDocument.Open(directory);Assert.Equal(expected,generation.Model.Animations[0].Frames[1].DurationTicks);
-            foreach(var blob in Blobs(generation))Assert.Equal(reference.ReadBlob(blob),generation.ReadBlob(blob));
-        }
     }
 
     [Fact] public void LinkFallbackWritesIndependentFilesWithTheSameResult()
     {
         HardLinks.Disabled=true;var document=EditDuration(project,42);
-        var result=ProjectPersistence.Save(document.Snapshot(),project,document.OriginRevision);
+        SaveInspectingPrevious(document,document.OriginRevision,previous=>
+        {
+            if(OperatingSystem.IsWindows())
+                foreach(var blob in Blobs(document))
+                    Assert.NotEqual(Identity(Path.Combine(previous,blob.Path)).Id,Identity(Path.Combine(project,blob.Path)).Id);
+        });
         Assert.Equal(42,ProjectDocument.Open(project).Model.Animations[0].Frames[1].DurationTicks);
-        Assert.Equal(result.Revision,ProjectPersistence.CaptureRevision(project));
-        if(OperatingSystem.IsWindows())
-            foreach(var blob in Blobs(document))
-                Assert.NotEqual(Identity(Path.Combine(result.BackupDirectory!,blob.Path)).Id,Identity(Path.Combine(project,blob.Path)).Id);
     }
 
     [Fact] public void LinkSourcesThatAreNotOrdinaryFilesAreNeverLinked()

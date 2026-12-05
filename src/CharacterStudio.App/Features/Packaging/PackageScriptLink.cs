@@ -70,7 +70,7 @@ public sealed class PackageScriptLink(PackageWorkspaceViewModel workspace, Guid 
             if (opened.Pack is not { } pack) { openProblem = "The package does not open: " + opened.Error; return null; }
             // this variant exactly: its language, or "und" (no variant has it) so CP §9 step 2 selects the language-neutral variant
             var loaded = PackScripts.LoadScript(pack, id, [language ?? "und"]);
-            // a language-neutral script reads resources with the preview languages (the host's preferences, CP §9)
+            // a language-neutral script reads resources with the host's preference (the preview language, CP §9), as the Localization table shows
             if (language is null && loaded.Succeeded) loaded = loaded with { Resolver = PackScripts.CreateResolver(pack, preferences) };
             return (pack, loaded);
         }

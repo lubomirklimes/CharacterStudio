@@ -276,13 +276,15 @@ public sealed class PackageWorkspaceItemTests
         h.Packages.AddVariantCommand.Execute(null);
         Assert.Contains(h.Packages.Document.Content.Resources, r => r.Id == "greeting" && r.Language == "en");
 
-        // the preference order: move up, preview language first
+        // the preference order: move up; a run prefers only the preview language (the SDK falls back by CP §9 steps 2 and 3)
         h.Packages.MoveLanguageUpCommand.Execute("cs");
         Assert.Equal(["cs", "en"], h.Packages.Document.Content.Metadata.Languages);
         h.Packages.PreviewLanguage = "en";
-        Assert.Equal(["en", "cs"], h.Packages.PreviewLanguages(h.Packages.Document.Content));
+        Assert.Equal(["en"], h.Packages.PreviewLanguages(h.Packages.Document.Content));
         h.Packages.PreviewLanguage = "de";
-        Assert.Equal(["de", "cs", "en"], h.Packages.PreviewLanguages(h.Packages.Document.Content));
+        Assert.Equal(["de"], h.Packages.PreviewLanguages(h.Packages.Document.Content));
+        h.Packages.PreviewLanguage = "";
+        Assert.Equal(["cs", "en"], h.Packages.PreviewLanguages(h.Packages.Document.Content));
 
         // removing a language with variants asks and removes them
         h.ConfirmAnswer = false;
