@@ -38,20 +38,49 @@ public static class PackageFiles
         var opened = CharacterPack.Open(full, options);
         if (!opened.Succeeded) return new(null, opened.Error, opened.Warnings, [], null);
         using var pack = opened.Pack!;
+        using var zip = ZipFile.OpenRead(full);
+        return Read(pack, zip, opened.Warnings);
+    }
+
+    /// <summary>Opens a package held in memory for editing (the same reading as <see cref="Open(string, PackOptions?)"/>): used for an
+    /// archive assembled from a manifest and its source files before it is built.</summary>
+    public static PackageOpenResult Open(byte[] archive, PackOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        var opened = CharacterPack.Open(archive, options);
+        if (!opened.Succeeded) return new(null, opened.Error, opened.Warnings, [], null);
+        using var pack = opened.Pack!;
+        using var zip = new ZipArchive(new MemoryStream(archive, writable: false), ZipArchiveMode.Read);
+        return Read(pack, zip, opened.Warnings);
+    }
+
+    /// <summary>The authoring content of an archive the SDK opened: the entry bytes (each compared with the manifest's size and SHA-256)
+    /// and the manifest members, with the optional members the SDK model cannot tell apart from absent ones taken from the manifest JSON.</summary>
+    static PackageOpenResult Read(CharacterPack pack, ZipArchive zip, IReadOnlyList<PackDiagnostic> warnings)
+    {
         var manifest = pack.Manifest;
         var notes = new List<string>();
         var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        using (var zip = ZipFile.OpenRead(full))
+        System.Text.Json.JsonElement root = default;
+        foreach (var entry in zip.Entries)
         {
-            foreach (var entry in zip.Entries)
+            if (entry.FullName.EndsWith('/')) continue;
+            using var stream = entry.Open();
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            if (entry.FullName == "characterpack.json")
             {
-                if (entry.FullName.EndsWith('/') || entry.FullName == "characterpack.json") continue;
-                using var stream = entry.Open();
-                using var buffer = new MemoryStream();
-                stream.CopyTo(buffer);
-                bytes[entry.FullName] = buffer.ToArray();
+                using var json = System.Text.Json.JsonDocument.Parse(buffer.ToArray());
+                root = json.RootElement.Clone();
             }
+            else bytes[entry.FullName] = buffer.ToArray();
         }
+        bool Declares(string member) => root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty(member, out _);
+        // whether a character entry (by its JSON pointer, /characters/n) declares languages (an empty declared list is kept)
+        bool DeclaresCharacterLanguages(string pointer)
+            => int.TryParse(pointer.Split('/').LastOrDefault(), out int index) && root.ValueKind == System.Text.Json.JsonValueKind.Object
+            && root.TryGetProperty("characters", out var list) && list.ValueKind == System.Text.Json.JsonValueKind.Array && index < list.GetArrayLength()
+            && list[index].ValueKind == System.Text.Json.JsonValueKind.Object && list[index].TryGetProperty("languages", out _);
         ReadOnlyMemory<byte> Read(PackEntry e)
         {
             if (!bytes.TryGetValue(e.Path, out var b)) { notes.Add($"{e.Path}: the entry cannot be read."); return ReadOnlyMemory<byte>.Empty; }
@@ -65,9 +94,9 @@ public static class PackageFiles
             {
                 FormatVersion = manifest.FormatVersion.ToString(),
                 Id = manifest.Id, Version = manifest.Version, Name = PackageText.From(manifest.Name)!, Description = PackageText.From(manifest.Description),
-                Authors = manifest.Authors.Count == 0 && !Declares(full, "authors") ? null : [.. manifest.Authors.Select(a => new PackageAuthor(a.Name, a.Url, a.Email))],
+                Authors = manifest.Authors.Count == 0 && !Declares("authors") ? null : [.. manifest.Authors.Select(a => new PackageAuthor(a.Name, a.Url, a.Email))],
                 Copyright = manifest.Copyright, License = manifest.License, LicenseText = manifest.LicenseText,
-                Languages = Declares(full, "languages") ? [.. manifest.Languages] : null,
+                Languages = Declares("languages") ? [.. manifest.Languages] : null,
                 Preview = manifest.Preview, Icon = manifest.Icon, DefaultCharacter = manifest.DefaultCharacter, DefaultScript = manifest.DefaultScript,
                 RequiredScriptVersion = manifest.RequiredScriptVersion?.ToString(),
             },
@@ -75,7 +104,7 @@ public static class PackageFiles
             {
                 Id = c.Id, Path = c.Path, Bytes = Read(c), Origin = PackageItemOrigin.Package,
                 Name = PackageText.From(c.Name), Description = PackageText.From(c.Description),
-                Languages = c.Languages.Count == 0 && !DeclaresCharacterLanguages(full, c.Pointer) ? null : [.. c.Languages], Preview = c.Preview, Icon = c.Icon, Guid = c.Guid,
+                Languages = c.Languages.Count == 0 && !DeclaresCharacterLanguages(c.Pointer) ? null : [.. c.Languages], Preview = c.Preview, Icon = c.Icon, Guid = c.Guid,
             })],
             Scripts = [.. manifest.Scripts.Select(s =>
             {
@@ -92,36 +121,13 @@ public static class PackageFiles
                 Id = r.Id, Language = r.Language, Path = r.Path, Bytes = Read(r), Origin = PackageItemOrigin.Package,
                 Type = r.Type, DurationMs = r.DurationMs, Description = PackageText.From(r.Description),
             })],
-            WriteEmptyScripts = manifest.Scripts.Count == 0 && Declares(full, "scripts"),
-            WriteEmptyResources = manifest.Resources.Count == 0 && Declares(full, "resources"),
+            WriteEmptyScripts = manifest.Scripts.Count == 0 && Declares("scripts"),
+            WriteEmptyResources = manifest.Resources.Count == 0 && Declares("resources"),
         };
         string? readOnly = manifest.IsNewerMinorVersion
             ? $"The package uses CharacterPack {manifest.FormatVersion}, newer than the 1.0 this version of CharacterStudio writes: it can be inspected, validated and run, but not saved."
             : null;
-        return new(content, null, opened.Warnings, notes, readOnly);
-    }
-
-    /// <summary>Whether the manifest declares an optional top-level member (the SDK model gives absent lists as empty, so an empty
-    /// declared list would otherwise be dropped on a round trip).</summary>
-    static bool Declares(string path, string member)
-    {
-        using var zip = ZipFile.OpenRead(path);
-        if (zip.GetEntry("characterpack.json") is not { } entry) return false;
-        using var stream = entry.Open();
-        using var json = System.Text.Json.JsonDocument.Parse(stream);
-        return json.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object && json.RootElement.TryGetProperty(member, out _);
-    }
-
-    /// <summary>Whether a character entry (by its JSON pointer, <c>/characters/n</c>) declares <c>languages</c> (an empty declared list is kept).</summary>
-    static bool DeclaresCharacterLanguages(string path, string pointer)
-    {
-        if (!int.TryParse(pointer.Split('/').LastOrDefault(), out int index)) return false;
-        using var zip = ZipFile.OpenRead(path);
-        if (zip.GetEntry("characterpack.json") is not { } entry) return false;
-        using var stream = entry.Open();
-        using var json = System.Text.Json.JsonDocument.Parse(stream);
-        return json.RootElement.TryGetProperty("characters", out var list) && list.ValueKind == System.Text.Json.JsonValueKind.Array && index < list.GetArrayLength()
-            && list[index].ValueKind == System.Text.Json.JsonValueKind.Object && list[index].TryGetProperty("languages", out _);
+        return new(content, null, warnings, notes, readOnly);
     }
 
     /// <summary>Validates content at a level with the SDK (structure, content or deep; the script steps through

@@ -135,4 +135,32 @@ public sealed class PandaDemoPackageWorkspaceTests : IDisposable
             AssertPandaTimeline(scripts2.Session);
         }
     }
+
+    /// <summary>The CLI round trip (pack-extract, then pack-create from the extracted folder, with the real executable) gives a package that
+    /// opens, validates and runs in CharacterStudio with the same timeline as the original.</summary>
+    [PandaDemoUiFact]
+    public async Task PackageRebuiltByTheCliRunsLikeTheOriginal()
+    {
+        string folder = Path.Combine(temp, "cli extract");
+        string rebuilt = Path.Combine(temp, "cli rebuilt.charpack");
+        foreach (var args in new[] { new[] { "pack-extract", Original("PandaDemo.charpack"), "--out", folder }, ["pack-create", folder, "--out", rebuilt] })
+        {
+            var r = CharacterStudio.Tests.CliProcess.Run(args);
+            Assert.True(r.ExitCode == 0, r.ToString());
+        }
+        using (var a = CharacterPack.Open(Original("PandaDemo.charpack")).Pack!)
+        using (var b = CharacterPack.Open(rebuilt).Pack!)
+            Assert.Equal(a.Digest, b.Digest);
+        var (scripts, packages, frames) = Workspaces();
+        using (scripts) using (packages)
+        {
+            Assert.True(await packages.OpenAsync(rebuilt), packages.Status);
+            foreach (var level in new[] { PackValidationLevel.Structure, PackValidationLevel.Content, PackValidationLevel.Deep })
+                Assert.Equal(PackValidationResult.Valid, (await packages.ValidateAsync(level))!.Result);
+            packages.OpenScript(packages.Document!.Content.Scripts.Single());
+            Assert.True(scripts.Validate()!.IsValid);
+            RunToEnd(scripts, frames, debug: false);
+            AssertPandaTimeline(scripts.Session);
+        }
+    }
 }

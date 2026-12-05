@@ -2,7 +2,8 @@
 
 CharacterStudio is a Windows desktop editor for animated characters in the Microsoft Agent ACS format. It opens,
 previews, edits and compiles characters, edits, runs and debugs CharacterScript programs that animate them, authors and
-builds CharacterPack packages, and includes a command-line tool for inspection, export and compilation.
+builds CharacterPack packages, and includes a command-line tool for inspection, export, compilation, script validation
+and package builds.
 
 ## Platform and format support
 
@@ -93,6 +94,36 @@ compiles and verifies editable projects and exports ACD sources. Run it without 
 ```
 dotnet run --project src/CharacterStudio.Cli -c Release -- inspect <file.acs>
 ```
+
+### CharacterScript and CharacterPack commands
+
+| Command | Purpose |
+| --- | --- |
+| `script-validate <file.charscript \| file.charpack>` | Syntax and semantic validation with source locations; `--package <file.charpack>` also checks character, resource, animation and state names. |
+| `script-inspect <file.charscript \| file.charpack>` | Version, entry points, procedures and signatures, variables, constants, types, arrays, events, host bindings, static and dynamic references. |
+| `pack-create <characterpack.json \| folder> --out <file.charpack>` | Builds a package from a manifest and the files it names; computes sizes and hashes; validates at all levels before writing. |
+| `pack-inspect <file.charpack>` | Identity, digest, characters, scripts, resources, languages, host requirements and verified entry hashes. |
+| `pack-validate <file.charpack> [--level structure\|content\|deep]` | SDK validation (default deep) with entry paths, items and script line/column. |
+| `pack-extract <file.charpack> --out <new-folder>` | Writes the manifest and the original entries; the folder rebuilds with `pack-create`. |
+
+In a package, `--script <id>` and `--language <tag>` select a script variant (default: the package's `defaultScript`).
+`--interface <file.json>` (repeatable) adds a host interface description. Every command accepts `--help`, works
+non-interactively and, with `--json`, prints one JSON document (`schemaVersion` 1) on stdout; errors are JSON on stderr.
+Exit codes: `0` success (valid), `1` operational failure (missing file, existing output, protected directory, I/O),
+`2` invalid script or package (nothing is written), `64` usage error. Outputs are never overwritten without
+`--overwrite` (`pack-create` only); `pack-extract` needs a new or empty folder.
+
+Extract, edit, validate and rebuild a package:
+
+```
+characterstudio pack-extract demo.charpack --out work
+characterstudio script-validate work/scripts/demo.charscript --package demo.charpack --json
+characterstudio pack-create work --out rebuilt.charpack --json
+characterstudio pack-validate rebuilt.charpack --level deep --json
+```
+
+`pack-create` builds the same bytes from the same folder with the same .NET runtime; an unchanged extracted folder rebuilds
+a package with the same digest and entry hashes.
 
 ## Runtime
 

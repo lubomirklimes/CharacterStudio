@@ -4,6 +4,7 @@ using CharacterRuntime.Acs;
 using CharacterRuntime.Core;
 using CharacterStudio.Imaging;
 using CharacterStudio.Core;
+using CharacterStudio.Cli;
 
 var json = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 // ACS 1.5: compound files are recognized by their signature; ACS 2.x keeps its reader, outputs and errors unchanged.
@@ -12,6 +13,8 @@ static IAcsDocument OpenDocument(string path) => IsLegacy(path) ? Acs15Document.
 if (ProtectedLocations.SettingsError is { } settingsError) Console.Error.WriteLine("Warning: " + settingsError + " Only folders from environment variables are protected.");
 try
 {
+    // CharacterScript and CharacterPack commands (script-*, pack-*): their own options, --json output and exit codes (see --help).
+    if(args.Length>=1&&CharacterCommands.Find(args[0]) is { } command)return CharacterCommands.Run(command,args);
     if(args.Length>=2&&args[0]=="verify-compiled")
     {
         string Option(string key){int at=Array.IndexOf(args,key);return at>=0&&at+1<args.Length?args[at+1]:throw new ArgumentException("Missing "+key);}
@@ -233,7 +236,8 @@ try
         Console.WriteLine($"total={rows.Count} parsed={passed} unsupported={unsupported} failed={failed}"); return failed > 0 ? 2 : 0;
     }
     Console.Error.WriteLine("ACS 1.5 (.acs compound files) is recognized by inspect, scan, decompile [--allow-partial], export-* and verify-project. mouth-anchors <file.acs|project> inspects mouth anchor words (read-only). Exit codes: 0 success, 1 error (JSON on stderr), 2 verification mismatch or failed scan, 3 partial ACS 1.5 import needs --allow-partial (report JSON on stdout), 130 cancelled.");
-    Console.Error.WriteLine("characterstudio inspect <file.acs> | scan <directory> --recursive --json <path> | export-frames <file.acs> --animation <name> --out <directory> | export-sprite-sheet <file.acs> --animation <name> --out <file.png> [--columns 6] | export-mouth <file.acs> --animation <name> --frame <index> --shape <ACS shape> --out <file.png> | verify-compiled <project-directory> --acs <file.acs> [--reloaded-project <directory>] | compile-project <project-directory> --out <new-file.acs> | decompile <file.acs> --out <new-directory> | export-acd <project-directory|file.acs> --out <new-directory> [--name <stem>] [--allow-partial] | project-inspect <project-directory> | project-export-sprite-sheet <project-directory> --animation <name> --out <file.png> | verify-project <file.acs> --project <directory>"); return args.Length==1&&args[0]=="--help"?0:64;
+    Console.Error.WriteLine("characterstudio inspect <file.acs> | scan <directory> --recursive --json <path> | export-frames <file.acs> --animation <name> --out <directory> | export-sprite-sheet <file.acs> --animation <name> --out <file.png> [--columns 6] | export-mouth <file.acs> --animation <name> --frame <index> --shape <ACS shape> --out <file.png> | verify-compiled <project-directory> --acs <file.acs> [--reloaded-project <directory>] | compile-project <project-directory> --out <new-file.acs> | decompile <file.acs> --out <new-directory> | export-acd <project-directory|file.acs> --out <new-directory> [--name <stem>] [--allow-partial] | project-inspect <project-directory> | project-export-sprite-sheet <project-directory> --animation <name> --out <file.png> | verify-project <file.acs> --project <directory>");
+    Console.Error.WriteLine(CharacterCommands.Usage); return args.Length==1&&args[0]=="--help"?0:64;
 }
 catch (OperationCanceledException) { Console.Error.WriteLine("Operation cancelled; unpublished staging cleaned up.");return 130; }
 catch (Exception ex) when (ex is AcsFormatException or IOException or UnauthorizedAccessException or ArgumentException or FormatException or OverflowException or NotSupportedException or JsonException)

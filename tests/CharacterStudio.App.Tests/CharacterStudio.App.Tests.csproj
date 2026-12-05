@@ -5,9 +5,12 @@
     <PackageReference Include="xunit" Version="2.9.3"/>
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4"><PrivateAssets>all</PrivateAssets></PackageReference>
     <ProjectReference Include="../../src/CharacterStudio.App/CharacterStudio.App.csproj"/>
+    <!-- built first: the Panda Demo CLI round trip runs its executable as a process -->
+    <ProjectReference Include="../../src/CharacterStudio.Cli/CharacterStudio.Cli.csproj" ReferenceOutputAssembly="false"/>
     <Compile Include="../CharacterStudio.Tests/Baseline/SyntheticAcs.cs" Link="Baseline/SyntheticAcs.cs"/>
     <Compile Include="../CharacterStudio.Tests/Baseline/LegacySystemRandom.cs" Link="Baseline/LegacySystemRandom.cs"/>
     <Compile Include="../CharacterStudio.Tests/Legacy/Acs15Fixtures.cs" Link="Legacy/Acs15Fixtures.cs"/>
     <Compile Include="../CharacterStudio.Tests/ProtectedTestRoot.cs" Link="ProtectedTestRoot.cs"/>
+    <Compile Include="../CharacterStudio.Tests/Cli/CliProcess.cs" Link="Cli/CliProcess.cs"/>
   </ItemGroup>
 </Project>

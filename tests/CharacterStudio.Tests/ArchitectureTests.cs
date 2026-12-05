@@ -13,7 +13,7 @@ namespace CharacterStudio.Tests;
 /// CharacterStudio.Imaging → CharacterRuntime.Acs; CharacterStudio.Core → CharacterRuntime.Acs, CharacterRuntime.Core, CharacterRuntime.Pack,
 /// CharacterRuntime.Script, CharacterRuntime.ScriptPack, CharacterStudio.Imaging; CharacterStudio.App → CharacterStudio.Core, CharacterRuntime.Wpf,
 /// CharacterRuntime.Script, CharacterRuntime.ScriptPack; CharacterStudio.Cli → CharacterRuntime.Acs, CharacterRuntime.Core,
-/// CharacterStudio.Core, CharacterStudio.Imaging. The runtime is consumed only as the published CharacterRuntime NuGet packages (one shared
+/// CharacterRuntime.Pack, CharacterRuntime.Script, CharacterRuntime.ScriptPack, CharacterStudio.Core, CharacterStudio.Imaging. The runtime is consumed only as the published CharacterRuntime NuGet packages (one shared
 /// version), never as source or project references; no cycles; no other production packages; no stale projects or namespaces.
 /// </summary>
 public sealed class ArchitectureTests
@@ -56,7 +56,7 @@ public sealed class ArchitectureTests
         Assert.Equal(["CharacterRuntime.Acs"], Dependencies("CharacterStudio.Imaging"));
         Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterRuntime.Pack", "CharacterRuntime.Script", "CharacterRuntime.ScriptPack", "CharacterStudio.Imaging"], Dependencies("CharacterStudio.Core"));
         Assert.Equal(["CharacterRuntime.Script", "CharacterRuntime.ScriptPack", "CharacterRuntime.Wpf", "CharacterStudio.Core"], Dependencies("CharacterStudio.App"));
-        Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterStudio.Core", "CharacterStudio.Imaging"], Dependencies("CharacterStudio.Cli"));
+        Assert.Equal(["CharacterRuntime.Acs", "CharacterRuntime.Core", "CharacterRuntime.Pack", "CharacterRuntime.Script", "CharacterRuntime.ScriptPack", "CharacterStudio.Core", "CharacterStudio.Imaging"], Dependencies("CharacterStudio.Cli"));
         var graph = Production.ToDictionary(p => p, p => Dependencies(p).Where(d => d.StartsWith("CharacterStudio.")).ToArray());
         IEnumerable<string> Closure(string p) => graph[p].Concat(graph[p].SelectMany(Closure)).Distinct();
         foreach (string p in Production) Assert.DoesNotContain(p, Closure(p));

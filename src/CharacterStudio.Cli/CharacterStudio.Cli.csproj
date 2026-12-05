@@ -3,6 +3,10 @@
   <ItemGroup>
     <PackageReference Include="CharacterRuntime.Acs" Version="$(CharacterRuntimeVersion)" />
     <PackageReference Include="CharacterRuntime.Core" Version="$(CharacterRuntimeVersion)" />
+    <!-- script-* and pack-* commands: the CharacterScript SDK, the CharacterPack reader and validator, and their bridge. -->
+    <PackageReference Include="CharacterRuntime.Pack" Version="$(CharacterRuntimeVersion)" />
+    <PackageReference Include="CharacterRuntime.Script" Version="$(CharacterRuntimeVersion)" />
+    <PackageReference Include="CharacterRuntime.ScriptPack" Version="$(CharacterRuntimeVersion)" />
     <ProjectReference Include="../CharacterStudio.Imaging/CharacterStudio.Imaging.csproj" />
     <ProjectReference Include="../CharacterStudio.Core/CharacterStudio.Core.csproj" />
   </ItemGroup>
