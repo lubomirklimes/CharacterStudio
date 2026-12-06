@@ -4,10 +4,17 @@ on: [push, pull_request]
 permissions:
   contents: read
 
-# Tests that need a local character corpus or external fixtures skip themselves when those are not configured.
+defaults:
+  run:
+    shell: pwsh
+
+# Tests that need a local character corpus or external fixtures (AGENTSTUDIO_* variables) skip themselves when those are not
+# configured. The WPF window, canvas and input tests (mouse capture, focus, rendering) need an interactive, unlocked desktop session.
+# GitHub-hosted Windows runners are expected to provide one; a self-hosted runner installed as a service or a disconnected Remote Desktop
+# session does not, and eight canvas tests then fail. Such failures are not skipped: rerun on an interactive desktop to tell them apart.
 jobs:
   windows:
-    runs-on: windows-latest
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,5 +23,21 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet restore CharacterStudio.slnx
-      - run: dotnet build CharacterStudio.slnx -c Release --no-restore
+      - run: dotnet build CharacterStudio.slnx -c Release --no-restore -warnaserror
       - run: dotnet test CharacterStudio.slnx -c Release --no-build
+      - name: Check documentation links
+        run: ./.github/scripts/Test-DocumentationLinks.ps1
+      # The release assets of this revision, built and validated exactly as release.yml does, and the validator's own self-test.
+      - name: Build and validate the release assets
+        run: |
+          $version = (dotnet msbuild src/CharacterStudio.App -getProperty:Version).Trim()
+          ./.github/scripts/New-ReleaseAssets.ps1 -Output artifacts/release -Version $version
+          ./.github/scripts/Test-ReleaseAssets.ps1 -Directory artifacts/release -Version $version
+          ./.github/scripts/Test-ReleaseAssetValidator.ps1 -Directory artifacts/release -Version $version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets-${{ github.sha }}
+          path: artifacts/release/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

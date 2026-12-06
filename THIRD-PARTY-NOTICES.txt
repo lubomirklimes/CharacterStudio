@@ -28,13 +28,72 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-CharacterRuntime.Script contains material derived from fdlibm 5.3 (Sun Microsystems) and data generated from the
-Unicode Character Database 15.1.0 (Unicode, Inc.). Their notices are in THIRD-PARTY-NOTICES.md inside the
-CharacterRuntime.Script package and at
-https://github.com/lubomirklimes/CharacterRuntime.NET/blob/main/THIRD-PARTY-NOTICES.md
+CharacterRuntime.Script contains a C# translation of parts of fdlibm 5.3 (Sun Microsystems,
+https://www.netlib.org/fdlibm/) and case-mapping data generated from the Unicode Character Database
+15.1.0 (Unicode, Inc.). The following notices are reproduced from THIRD-PARTY-NOTICES.md in the
+CharacterRuntime.Script 1.1.0 package.
+
+fdlibm 5.3:
+
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunSoft, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+
+Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+
+(k_tan.c reads "Copyright 2004 Sun Microsystems, Inc. All Rights Reserved." with the same permission.)
+
+Unicode Character Database 15.1.0:
+
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2023 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
 
 ================================================================================
-CharacterRuntime.Conformance (example scripts bundled with the Script workspace)
+CharacterRuntime.Conformance (example scripts embedded in the CharacterStudio app, Script editor New menu)
 https://github.com/lubomirklimes/CharacterRuntime.Conformance
 ================================================================================
 
@@ -89,7 +148,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-.NET runtime, Windows Desktop runtime (WPF) and System.Speech
+.NET runtime, Windows Desktop runtime (WPF) and System.Speech 10.0.0
 https://github.com/dotnet/runtime
 https://github.com/dotnet/wpf
 https://github.com/dotnet/winforms
@@ -120,7 +179,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Self-contained distributions also redistribute the .NET runtime (and, for the
-editor, the Windows Desktop runtime). Their license and third-party notices are included in the
-licenses folder next to this file, one subfolder per runtime pack. Further
-notices are published at https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
+app, the Windows Desktop runtime). The license of each runtime pack, and its
+third-party notices where the pack contains them, are included in the licenses
+folder next to this file, one subfolder per runtime pack. The app also
+redistributes System.Speech.dll from the System.Speech 10.0.0 NuGet package
+(MIT, built from https://github.com/dotnet/runtime). Further notices are
+published at https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
 and https://github.com/dotnet/wpf/blob/main/THIRD-PARTY-NOTICES.TXT.

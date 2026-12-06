@@ -25,7 +25,7 @@ jobs:
       prerelease: ${{ steps.metadata.outputs.prerelease }}
       commit: ${{ steps.metadata.outputs.commit }}
     steps:
-      # The tag is the only version source: v<major>.<minor>.<patch>[-<prerelease>], for example v0.1.0-preview.1 or v1.0.0.
+      # v<major>.<minor>.<patch>[-<prerelease>], for example v1.0.0. The build job checks that it equals the project Version.
       - name: Validate tag
         id: metadata
         env:
@@ -44,7 +44,7 @@ jobs:
           "Release $version from $env:RELEASE_COMMIT" >> $env:GITHUB_STEP_SUMMARY
 
   build:
-    name: Build, test and publish applications
+    name: Build, test, publish and validate
     needs: validate
     runs-on: windows-2025
     env:
@@ -57,51 +57,29 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      # The tag must name the version of record (Directory.Build.props); a different tag is refused before anything is built.
+      - name: Check the project version
+        run: |
+          $version = (dotnet msbuild src/CharacterStudio.App -getProperty:Version).Trim()
+          if ($version -cne $env:RELEASE_VERSION) { throw "Tag v$env:RELEASE_VERSION does not match the project version $version (Directory.Build.props)." }
       - run: dotnet restore CharacterStudio.slnx
-      - run: dotnet build CharacterStudio.slnx -c Release --no-restore -warnaserror -p:Version=$env:RELEASE_VERSION
+      - run: dotnet build CharacterStudio.slnx -c Release --no-restore -warnaserror
       - run: dotnet test CharacterStudio.slnx -c Release --no-build
-      # Self-contained win-x64 applications (no trimming, no single-file); symbols are not distributed. Publishing adds
-      # THIRD-PARTY-NOTICES.txt and the .NET runtime pack licenses (Directory.Build.targets).
-      - name: Publish and archive CharacterStudio and CharacterStudio.Cli
+      # Self-contained win-x64 publications of the application and the CLI, their archives and SHA256SUMS.txt, then the complete
+      # validation of the assets (inventory, checksums, contents, versions, architecture, notices).
+      - name: Build and validate the release assets
         run: |
-          New-Item -ItemType Directory -Force artifacts/release | Out-Null
-          $apps = @{ 'CharacterStudio' = 'src/CharacterStudio.App'; 'CharacterStudio.Cli' = 'src/CharacterStudio.Cli' }
-          foreach ($name in $apps.Keys) {
-            $out = "artifacts/publish/$name"
-            dotnet publish $apps[$name] -c Release -r win-x64 --self-contained true -p:Version=$env:RELEASE_VERSION -o $out
-            if ($LASTEXITCODE -ne 0) { throw "Publishing $name failed." }
-            Get-ChildItem $out -Recurse -Filter *.pdb | Remove-Item
-            foreach ($notice in 'THIRD-PARTY-NOTICES.txt', 'licenses/Microsoft.NETCore.App.Runtime.win-x64/LICENSE.TXT') {
-              if (-not (Test-Path "$out/$notice")) { throw "$name lacks $notice." }
-            }
-            $unexpected = Get-ChildItem $out -Recurse -File | Where-Object { $_.Name -match '(Tests|xunit|TestPlatform|testhost)' -or $_.Extension -in '.acs', '.pdb' }
-            if ($unexpected) { throw "Unexpected files in ${name}: $($unexpected.Name -join ', ')" }
-            Compress-Archive -Path "$out/*" -DestinationPath "artifacts/release/$name-$env:RELEASE_VERSION-win-x64.zip"
-          }
-      # The archived applications must start from a fresh extraction without an installed .NET runtime dependency.
-      - name: Verify the archives
-        run: |
-          $root = "artifacts/verify"
-          Expand-Archive "artifacts/release/CharacterStudio.Cli-$env:RELEASE_VERSION-win-x64.zip" "$root/cli"
-          & "$root/cli/characterstudio.exe" --help
-          if ($LASTEXITCODE -ne 0) { throw 'The published CLI did not run.' }
-          foreach ($file in 'THIRD-PARTY-NOTICES.txt', 'CharacterRuntime.Acs.dll', 'CharacterRuntime.Core.dll', 'CharacterRuntime.Script.dll', 'CharacterRuntime.Pack.dll', 'CharacterRuntime.ScriptPack.dll') {
-            if (-not (Test-Path "$root/cli/$file")) { throw "CharacterStudio.Cli archive lacks $file." }
-          }
-          & "$root/cli/characterstudio.exe" pack-validate --help
-          if ($LASTEXITCODE -ne 0) { throw 'The published CLI package commands did not run.' }
-          Expand-Archive "artifacts/release/CharacterStudio-$env:RELEASE_VERSION-win-x64.zip" "$root/app"
-          foreach ($file in 'CharacterStudio.App.exe', 'CharacterRuntime.Wpf.dll', 'CharacterRuntime.Core.dll', 'CharacterRuntime.Acs.dll', 'CharacterRuntime.Script.dll', 'CharacterRuntime.Pack.dll', 'CharacterRuntime.ScriptPack.dll', 'THIRD-PARTY-NOTICES.txt', 'licenses/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE') {
-            if (-not (Test-Path "$root/app/$file")) { throw "CharacterStudio archive lacks $file." }
-          }
+          ./.github/scripts/New-ReleaseAssets.ps1 -Output artifacts/release -Version $env:RELEASE_VERSION
+          ./.github/scripts/Test-ReleaseAssets.ps1 -Directory artifacts/release -Version $env:RELEASE_VERSION
       - uses: actions/upload-artifact@v4
         with:
           name: release-assets
           path: artifacts/release/*
           if-no-files-found: error
+          compression-level: 0
 
   release:
-    name: Publish complete GitHub Release
+    name: Create draft GitHub Release
     needs: [validate, build]
     runs-on: ubuntu-24.04
     permissions:
@@ -111,13 +89,17 @@ jobs:
         with:
           name: release-assets
           path: artifacts/release
-      - name: Generate SHA-256 checksums
+      # The build job generated and validated SHA256SUMS.txt: check the transferred files against it (every file listed, nothing else).
+      - name: Verify the downloaded assets
         working-directory: artifacts/release
+        shell: bash
         run: |
-          $sums = Get-ChildItem -File | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" }
-          Set-Content SHA256SUMS.txt $sums
-      # Only this step accesses GitHub release APIs. A new release stays a draft until every asset is uploaded and verified.
-      - name: Create draft, upload and verify all assets, then publish
+          set -euo pipefail
+          sha256sum --check --strict SHA256SUMS.txt
+          diff <(ls -1 | grep -vx SHA256SUMS.txt | LC_ALL=C sort) <(cut -c67- SHA256SUMS.txt | LC_ALL=C sort)
+      # Only this step accesses GitHub release APIs. The release is created as a DRAFT and stays one: the owner reviews the notes and
+      # the assets and publishes it. A published release is never modified.
+      - name: Create the draft, upload and verify all assets
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -129,8 +111,11 @@ jobs:
           $assets = Get-ChildItem artifacts/release -File
           $expected = "CharacterStudio-$env:RELEASE_VERSION-win-x64.zip", "CharacterStudio.Cli-$env:RELEASE_VERSION-win-x64.zip", 'SHA256SUMS.txt'
           if (Compare-Object ($expected | Sort-Object) ($assets.Name | Sort-Object)) { throw "Unexpected release assets: $($assets.Name -join ', ')" }
-          gh release view $tag --json isDraft *> $null
-          if ($LASTEXITCODE -ne 0) {
+          $existing = gh release view $tag --json isDraft 2> $null
+          if ($LASTEXITCODE -eq 0) {
+            # A rerun may complete its own draft; a published release is never modified.
+            if (-not ($existing | ConvertFrom-Json).isDraft) { throw "The GitHub Release $tag is already published." }
+          } else {
             $flags = @('--draft', '--verify-tag', '--generate-notes', '--title', "CharacterStudio $env:RELEASE_VERSION")
             if ($env:RELEASE_PRERELEASE -eq 'true') { $flags += '--prerelease' }
             gh release create $tag @flags
@@ -138,8 +123,14 @@ jobs:
           }
           gh release upload $tag @($assets.FullName) --clobber
           if ($LASTEXITCODE -ne 0) { throw 'Uploading the release assets failed.' }
-          $uploaded = gh release view $tag --json assets --jq '.assets[].name'
-          $missing = $assets.Name | Where-Object { $_ -notin $uploaded }
-          if ($missing) { throw "Missing release assets: $($missing -join ', ')" }
-          gh release edit $tag --draft=false --prerelease=$env:RELEASE_PRERELEASE
-          if ($LASTEXITCODE -ne 0) { throw 'Publishing the release failed.' }
+          $uploaded = @(gh release view $tag --json assets --jq '.assets[].name')
+          if ($LASTEXITCODE -ne 0) { throw 'Listing the uploaded release assets failed.' }
+          if (Compare-Object ($assets.Name | Sort-Object) ($uploaded | Sort-Object)) { throw "The draft's assets differ from the validated set: $($uploaded -join ', ')" }
+          # Download the uploaded assets again and check them against the validated checksums.
+          gh release download $tag --dir artifacts/uploaded
+          if ($LASTEXITCODE -ne 0) { throw 'Downloading the uploaded release assets failed.' }
+          Push-Location artifacts/uploaded
+          sha256sum --check --strict SHA256SUMS.txt
+          if ($LASTEXITCODE -ne 0) { throw 'The uploaded release assets do not match SHA256SUMS.txt.' }
+          Pop-Location
+          "Draft release $tag is ready for review: $(gh release view $tag --json url --jq .url)" >> $env:GITHUB_STEP_SUMMARY

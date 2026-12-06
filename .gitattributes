@@ -1,0 +1,6 @@
+# Fixed line endings, so that every checkout (Windows, CI, any core.autocrlf) builds the same release archives and the
+# documented CharacterPack digests: text files use CRLF, CharacterScript sources LF.
+* text=auto eol=crlf
+*.charscript text eol=lf
+# The Script editor tests embed CharacterScript sources in raw string literals and search them for LF line ends.
+tests/CharacterStudio.App.Tests/Scripting/*.cs text eol=lf

@@ -1,4 +1,7 @@
 <Project><PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors><Deterministic>true</Deterministic></PropertyGroup>
+  <!-- The CharacterStudio version: the application, the CLI and the release archives. A release tag v<Version> must name exactly
+       this value (release.yml refuses a different tag); assembly, file and informational versions all derive from it. -->
+  <PropertyGroup><Version>1.0.0</Version><Product>CharacterStudio</Product><Company>Lubomir Klimes</Company><Copyright>Copyright (c) 2026 Lubomir Klimes</Copyright></PropertyGroup>
   <!-- The CharacterRuntime SDK packages (NuGet.org) used by the editor projects: one centrally managed version. -->
   <PropertyGroup><CharacterRuntimeVersion>1.1.0</CharacterRuntimeVersion></PropertyGroup>
 </Project>
