@@ -25,12 +25,16 @@ public enum ScriptEventCategory
     Runtime,
 }
 
-/// <summary>One row of the Events panel: plain data (no SDK object is kept).</summary>
+/// <summary>One row of the Events panel: plain data (no SDK object is kept). <see cref="Run"/> is the number of the run the row belongs
+/// to (0 before the first run); <see cref="IsRunStart"/> marks the row that starts a run (the panel shows it as a separator).</summary>
 public sealed record ScriptEventItem(long Sequence, double TimeMs, ScriptEventCategory Category, string Kind, string Text, bool IsError,
     bool IsRuntime, int? ExecutionId = null, int? Line = null, SourceSpan? Span = null, int? SnapshotVersion = null, ScriptDocument? Document = null)
 {
+    public int Run { get; init; }
+    public bool IsRunStart { get; init; }
     public string Time => TimeMs.ToString("0.###", CultureInfo.InvariantCulture) + " ms";
-    public string Origin => IsRuntime ? "Runtime" : "Script";
+    public string Origin => IsRunStart ? Invariant($"Run {Run}") : IsRuntime ? "Runtime" : "Script";
+    static string Invariant(FormattableString text) => FormattableString.Invariant(text);
     public string LineText => Line is { } l ? l.ToString(CultureInfo.InvariantCulture) : "";
     public override string ToString() => $"{Time} [{Category}] {Kind}: {Text}";
 }
@@ -39,15 +43,18 @@ public sealed record ScriptEventItem(long Sequence, double TimeMs, ScriptEventCa
 /// The bounded, filterable list of script and runtime events of the Script editor (CharacterScript.md §16.4 script events and the
 /// runtime's agent events): lifecycle, requests, raised events, handled and unhandled errors, debugger suspension and continuation, and
 /// runtime events (high-rate frame, mouth, word, position and balloon events are not listed). At most <see cref="Capacity"/> rows are
-/// kept; the oldest are dropped first.
+/// kept; the oldest are dropped first. The rows of several runs are kept: each run is numbered (<see cref="BeginRun"/>) and its first row
+/// is a run-start row that every filter shows, so the runs stay distinguishable; <see cref="ShowLatestRunOnly"/> narrows the list to the
+/// latest run.
 /// </summary>
 public sealed class ScriptEventLog : ScriptObservable
 {
     public const int DefaultCapacity = 1000;
     readonly LinkedList<ScriptEventItem> all = new();
     long sequence;
-    int dropped;
+    int dropped, run;
     bool showLifecycle = true, showRequests = true, showRaised = true, showErrors = true, showDebugger = true, showHostCalls = true, showRuntime = true;
+    bool latestRunOnly;
 
     public ScriptEventLog(int capacity = DefaultCapacity)
     {
@@ -64,7 +71,9 @@ public sealed class ScriptEventLog : ScriptObservable
     public int Count => all.Count;
     /// <summary>Rows dropped because the log was full.</summary>
     public int DroppedCount { get => dropped; private set { if (Set(ref dropped, value)) Changed(nameof(Summary)); } }
-    public string Summary => Invariant($"{all.Count} event{(all.Count == 1 ? "" : "s")}") + (dropped > 0 ? Invariant($" ({dropped} older dropped)") : "");
+    /// <summary>"96 events", or "34 of 96 events shown" while filters hide some.</summary>
+    public string Summary => (Items.Count == all.Count ? Invariant($"{all.Count} event{(all.Count == 1 ? "" : "s")}") : Invariant($"{Items.Count} of {all.Count} events shown"))
+        + (dropped > 0 ? Invariant($" ({dropped} older dropped)") : "");
     public RelayCommand ClearCommand { get; }
 
     public bool ShowLifecycle { get => showLifecycle; set { if (Set(ref showLifecycle, value)) Refilter(); } }
@@ -74,8 +83,28 @@ public sealed class ScriptEventLog : ScriptObservable
     public bool ShowDebugger { get => showDebugger; set { if (Set(ref showDebugger, value)) Refilter(); } }
     public bool ShowHostCalls { get => showHostCalls; set { if (Set(ref showHostCalls, value)) Refilter(); } }
     public bool ShowRuntime { get => showRuntime; set { if (Set(ref showRuntime, value)) Refilter(); } }
+    /// <summary>Only the rows of the latest run (<see cref="CurrentRun"/>) are listed.</summary>
+    public bool ShowLatestRunOnly { get => latestRunOnly; set { if (Set(ref latestRunOnly, value)) Refilter(); } }
 
-    public bool Passes(ScriptEventItem item) => item.Category switch
+    /// <summary>The number of the latest run (0 before the first one); new rows belong to it.</summary>
+    public int CurrentRun => run;
+
+    /// <summary>Starts the next run: rows added from now on carry its number. Returns the number.</summary>
+    public int BeginRun()
+    {
+        run++;
+        Changed(nameof(CurrentRun));
+        if (latestRunOnly) Refilter();
+        return run;
+    }
+
+    /// <summary>Adds the row that starts the current run (shown as a separator, whatever the category filters).</summary>
+    public ScriptEventItem AddRunStart(double timeMs, string kind, string text, int? executionId = null) =>
+        Add(new ScriptEventItem(0, timeMs, ScriptEventCategory.Lifecycle, kind, text, false, false, executionId) { IsRunStart = true });
+
+    public bool Passes(ScriptEventItem item) => (!latestRunOnly || item.Run == run) && (item.IsRunStart || PassesCategory(item));
+
+    bool PassesCategory(ScriptEventItem item) => item.Category switch
     {
         ScriptEventCategory.Lifecycle => showLifecycle,
         ScriptEventCategory.Request => showRequests,
@@ -152,7 +181,7 @@ public sealed class ScriptEventLog : ScriptObservable
 
     ScriptEventItem Add(ScriptEventItem item)
     {
-        item = item with { Sequence = ++sequence };
+        item = item with { Sequence = ++sequence, Run = run };
         all.AddLast(item);
         if (Passes(item)) Items.Add(item);
         while (all.Count > Capacity)
@@ -171,6 +200,7 @@ public sealed class ScriptEventLog : ScriptObservable
     {
         Items.Clear();
         foreach (var item in all) if (Passes(item)) Items.Add(item);
+        Changed(nameof(Summary));
     }
 
     /// <summary>"error 11: Division by zero (line 7)".</summary>

@@ -9,17 +9,17 @@
       <TextBlock x:Name="AssetTitle" FontSize="18" FontWeight="SemiBold" AutomationProperties.Name="Indexed image asset title"/>
       <TextBlock Text="Shared image · edits affect every use. Close keeps applied edits; save in the Character editor." Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
       <WrapPanel x:Name="ToolsPanel">
-        <RadioButton Style="{StaticResource PixelTool}" Content="✎ Pencil" Tag="Pencil" IsChecked="True" Checked="ToolChanged" ToolTip="Pencil (B) · interpolated stroke" AutomationProperties.Name="Pencil"/>
+        <RadioButton Style="{StaticResource PixelTool}" Content="✎ Pencil" Tag="Pencil" IsChecked="True" Checked="ToolChanged" ToolTip="Pencil (P) · interpolated stroke" AutomationProperties.Name="Pencil"/>
         <RadioButton Style="{StaticResource PixelTool}" Content="▱ Eraser" Tag="Eraser" Checked="ToolChanged" ToolTip="Eraser (E) · actual transparent key" AutomationProperties.Name="Eraser"/>
-        <RadioButton Style="{StaticResource PixelTool}" Content="▨ Fill" Tag="Fill" Checked="ToolChanged" ToolTip="Flood fill (F) · four connected pixels" AutomationProperties.Name="Fill"/>
+        <RadioButton Style="{StaticResource PixelTool}" Content="▨ Fill" Tag="Fill" Checked="ToolChanged" ToolTip="Flood fill (G) · four connected pixels" AutomationProperties.Name="Fill"/>
         <RadioButton Style="{StaticResource PixelTool}" Content="╱ Line" Tag="Line" Checked="ToolChanged" ToolTip="Line (L)" AutomationProperties.Name="Line"/>
-        <RadioButton Style="{StaticResource PixelTool}" Content="□ Rect" Tag="Rectangle" Checked="ToolChanged" ToolTip="Rectangle outline (R)" AutomationProperties.Name="Rectangle"/>
-        <RadioButton Style="{StaticResource PixelTool}" Content="■ Filled" Tag="Filled" Checked="ToolChanged" ToolTip="Filled rectangle (Shift+R)" AutomationProperties.Name="Filled rectangle"/>
-        <RadioButton Style="{StaticResource PixelTool}" Content="▣ Select" Tag="Select" Checked="ToolChanged" ToolTip="Selection (S) · Ctrl+A selects all" AutomationProperties.Name="Select"/>
-        <RadioButton Style="{StaticResource PixelTool}" Content="↔ Move" Tag="Move" Checked="ToolChanged" ToolTip="Move (M) · preview, Enter applies, Escape cancels" AutomationProperties.Name="Move"/>
+        <RadioButton Style="{StaticResource PixelTool}" Content="□ Rect" Tag="Rectangle" Checked="ToolChanged" ToolTip="Rectangle outline (U)" AutomationProperties.Name="Rectangle"/>
+        <RadioButton Style="{StaticResource PixelTool}" Content="■ Filled" Tag="Filled" Checked="ToolChanged" ToolTip="Filled rectangle (Shift+U)" AutomationProperties.Name="Filled rectangle"/>
+        <RadioButton Style="{StaticResource PixelTool}" Content="▣ Select" Tag="Select" Checked="ToolChanged" ToolTip="Rectangle selection (M) · Ctrl+A selects all, Ctrl+Shift+A deselects" AutomationProperties.Name="Select"/>
+        <RadioButton Style="{StaticResource PixelTool}" Content="↔ Move" Tag="Move" Checked="ToolChanged" ToolTip="Move selection (V) · preview, Enter applies, Escape cancels" AutomationProperties.Name="Move"/>
       </WrapPanel>
       <WrapPanel>
-        <Button x:Name="UndoButton" Content="Undo" Click="UndoClick" ToolTip="Global undo (Ctrl+Z)"/><Button x:Name="RedoButton" Content="Redo" Click="RedoClick" ToolTip="Global redo (Ctrl+Y)"/>
+        <Button x:Name="UndoButton" Content="Undo" Click="UndoClick" ToolTip="Global undo (Ctrl+Z)"/><Button x:Name="RedoButton" Content="Redo" Click="RedoClick" ToolTip="Global redo (Ctrl+Y or Ctrl+Shift+Z)"/>
         <Button x:Name="CopyButton" Content="Copy" Click="CopyClick" ToolTip="Copy selection (Ctrl+C) within this image"/><Button x:Name="CutButton" Content="Cut" Click="CutClick" ToolTip="Cut (Ctrl+X)"/><Button x:Name="PasteButton" Content="Paste" Click="PasteClick" ToolTip="Preview paste (Ctrl+V) · transparent indices overwrite, edges clip"/>
         <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="5,0,4,4"/><ComboBox x:Name="ZoomPicker" Width="58" Margin="0,0,8,4" SelectionChanged="ZoomChanged" AutomationProperties.Name="Indexed image zoom"/>
         <CheckBox x:Name="GridToggle" Content="Grid" VerticalAlignment="Center" Margin="0,0,8,4" Checked="GridChanged" Unchecked="GridChanged" ToolTip="Pixel grid at 8× and above"/><Button Content="?" Click="HelpClick" ToolTip="Tools and keyboard shortcuts" AutomationProperties.Name="Pixel editor shortcuts"/>

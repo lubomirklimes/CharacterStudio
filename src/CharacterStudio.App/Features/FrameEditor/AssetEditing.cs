@@ -54,7 +54,60 @@ public sealed partial class CharacterEditorViewModel
     /// <summary>True when the selected shape already has a record on this frame.</summary>
     public bool MouthRecordExists=>EditableFrame is {} f&&CanEditMouthOverlays&&MouthOverlayRecords.Read(f.MouthRecords).Any(r=>r.Type==(byte)mouthEditorShape);
     public string MouthRecordStatus=>!CanEditMouthOverlays?"":MouthRecordExists?$"{mouthEditorShape} is defined on this frame.":$"No {mouthEditorShape} overlay on this frame yet — choose an image and Apply to add it.";
-    public bool CanReplaceSoundAsset=>CanEditDuration&&!exporting&&!HasPendingEdits&&AssetSoundIds.Contains(replacementSound);
+    public bool CanReplaceSoundAsset=>CanManageSounds&&AssetSoundIds.Contains(replacementSound);
+    /// <summary>Sounds can be added, replaced and removed: an editable project with a selected frame, no file operation and no pending draft.</summary>
+    public bool CanManageSounds=>CanEditDuration&&!exporting&&!HasPendingEdits;
+    public string SoundAuthoringHint=>!IsProject?"Original ACS files are read-only. Decompile to add sounds.":
+        IsFileBusy||exporting||changingHistory?"Wait for the current operation to finish.":
+        HasPendingEdits?"Apply or revert pending drafts before managing sounds.":
+        !CanEditDuration?"Select an editable frame before managing sounds.":
+        $"Import a WAV file ({ProjectDocument.SoundImportFormats}) as a new sound asset, stored unchanged; one Undo step.";
+    /// <summary>Frames that play the sound chosen in Properties › Assets.</summary>
+    IReadOnlyList<SoundReference> SelectedSoundUses=>document?.Project is {} p&&AssetSoundIds.Contains(replacementSound)?p.SoundReferences(replacementSound):[];
+    public string SelectedSoundUsageText=>document?.Project==null||!AssetSoundIds.Contains(replacementSound)?"":
+        SelectedSoundUses.Count is var n&&n==0?"Not used by any frame":n==1?"Used by 1 frame":$"Used by {n} frames";
+    public bool CanRemoveSoundAsset=>CanManageSounds&&AssetSoundIds.Contains(replacementSound)&&SelectedSoundUses.Count==0;
+    public string RemoveSoundHint=>!CanManageSounds?SoundAuthoringHint:!AssetSoundIds.Contains(replacementSound)?"Choose a sound to remove.":
+        SelectedSoundUses is {Count:>0} uses?ProjectDocument.SoundInUseMessage(replacementSound,uses).Replace("; nothing was removed.","."):
+        $"Remove the unused sound '{replacementSound}' from the project (one Undo step).";
+    /// <summary>Imports <paramref name="wave"/> as a new sound named after <paramref name="name"/> (a file stem). With
+    /// <paramref name="assignToSelectedFrame"/>, the selected frame plays it, in the same Undo step. Returns the new ID, or null with the
+    /// reason in <see cref="AssetEditStatus"/> (and the Sound section status when assigning).</summary>
+    public async Task<string?> AddSoundAssetAsync(byte[] wave,string? name,bool assignToSelectedFrame)
+    {
+        var p=document?.Project;
+        void Report(string text){AssetEditStatus=text;if(assignToSelectedFrame)SoundStatusText=text;}
+        if(p==null||history==null||!CanManageSounds){Report(SoundAuthoringHint);return null;}
+        if(assignToSelectedFrame&&!CanEditFrameControls){Report("This frame's sound cannot be edited here.");return null;}
+        try
+        {
+            int animation=selectedIndex,frame=selectedFrame;
+            string id=p.AddSound(history,wave,name,assignToSelectedFrame?(animation,frame):null,assignToSelectedFrame?"Add sound to frame":"Add sound");
+            IsDirty=history.IsDirty;
+            await RefreshEditedVisualsAsync(frame,Math.Max(0,selectedLayer));
+            Changed(nameof(AssetSoundIds));ReplacementSoundId=id;
+            Report(assignToSelectedFrame?$"Added sound {id} and assigned it to frame {frame+1}.":$"Added sound {id}. Choose it in Frame Editor › Sound to play it on a frame.");
+            return id;
+        }
+        catch(Exception ex)when(IsExpected(ex)||ex is InvalidOperationException){Report(ex.Message);return null;}
+        finally{RefreshAssetCommands();}
+    }
+    /// <summary>Removes the sound <paramref name="soundId"/> when no frame plays it (one Undo step); a used sound is refused with the frames
+    /// that use it.</summary>
+    public async Task<bool> RemoveSoundAssetAsync(string soundId)
+    {
+        var p=document?.Project;
+        if(p==null||history==null||!CanManageSounds){AssetEditStatus=SoundAuthoringHint;return false;}
+        try
+        {
+            p.RemoveSounds(history,[soundId]);IsDirty=history.IsDirty;
+            await RefreshEditedVisualsAsync(selectedFrame,Math.Max(0,selectedLayer));
+            Changed(nameof(AssetSoundIds));ReplacementSoundId=EditableFrame?.SoundId??AssetSoundIds.FirstOrDefault()??"";
+            AssetEditStatus=$"Removed sound {soundId}. Undo restores it.";return true;
+        }
+        catch(Exception ex)when(IsExpected(ex)||ex is InvalidOperationException){AssetEditStatus=ex.Message;return false;}
+        finally{RefreshAssetCommands();}
+    }
     public bool CanOpenPixelEditor=>PixelEditorUnavailableReason.Length==0;
     public string PixelEditorUnavailableReason
     {
@@ -112,16 +165,21 @@ public sealed partial class CharacterEditorViewModel
     void RefreshAssetCommands()
     {
         ApplyMouthEditorCommand?.Refresh();RemoveMouthEditorCommand?.Refresh();RevertMouthEditorCommand?.Refresh();
-        Changed(nameof(CanReplaceSoundAsset));Changed(nameof(CanOpenPixelEditor));Changed(nameof(MouthEditorError));Changed(nameof(MouthOverlayUnavailableReason));Changed(nameof(CanEditMouthOverlays));Changed(nameof(MouthDraftError));Changed(nameof(MouthRecordExists));Changed(nameof(MouthRecordStatus));Changed(nameof(HasPendingMouthEdit));Changed(nameof(HasPendingEdits));Changed(nameof(PendingEditNotice));
+        Changed(nameof(CanReplaceSoundAsset));Changed(nameof(CanManageSounds));Changed(nameof(SoundAuthoringHint));Changed(nameof(CanRemoveSoundAsset));Changed(nameof(RemoveSoundHint));Changed(nameof(SelectedSoundUsageText));Changed(nameof(CanAddFrameSound));Changed(nameof(AddFrameSoundHint));
+        Changed(nameof(CanOpenPixelEditor));Changed(nameof(MouthEditorError));Changed(nameof(MouthOverlayUnavailableReason));Changed(nameof(CanEditMouthOverlays));Changed(nameof(MouthDraftError));Changed(nameof(MouthRecordExists));Changed(nameof(MouthRecordStatus));Changed(nameof(HasPendingMouthEdit));Changed(nameof(HasPendingEdits));Changed(nameof(PendingEditNotice));
         Changed(nameof(PixelEditorUnavailableReason));Changed(nameof(PixelEditorHint));
         Changed(nameof(CanManageImages));Changed(nameof(ImageAuthoringHint));
         SaveProjectCommand?.Refresh();SaveAsCommand?.Refresh();CompileCommand?.Refresh();ExportAcdCommand?.Refresh();
     }
-    public Task<bool> ReplaceSoundAssetAsync(string soundId,byte[] wave)
+    public async Task<bool> ReplaceSoundAssetAsync(string soundId,byte[] wave)
     {
-        if(!CanReplaceSoundAsset)return Task.FromResult(false);
-        if(wave.Length>1024*1024){AssetEditStatus="Sound import is limited to 1 MiB in this editor.";return Task.FromResult(false);}
-        byte[] detached=wave.ToArray();return RunAssetMutationAsync("Replace sound",p=>p.ReplaceSoundPcm(soundId,detached));
+        if(!CanReplaceSoundAsset)return false;
+        if(wave.Length>ProjectDocument.MaxSoundImportBytes){AssetEditStatus="Sound import is limited to 1 MiB in this editor.";return false;}
+        byte[] detached=wave.ToArray();
+        bool replaced=await RunAssetMutationAsync("Replace sound",p=>p.ReplaceSoundPcm(soundId,detached));
+        // Refreshing the visuals reloads the frame selection, which resets the Assets picker to the frame's sound; keep the replaced one.
+        if(AssetSoundIds.Contains(soundId)){ReplacementSoundId=soundId;RefreshAssetCommands();}
+        return replaced;
     }
     async Task<bool> RunAssetMutationAsync(string label,Action<ProjectDocument> edit)
     {

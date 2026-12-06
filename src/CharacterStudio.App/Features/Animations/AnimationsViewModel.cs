@@ -11,7 +11,8 @@ namespace CharacterStudio.App;
 /// <summary>An animation shown in the sorted list, with its index in the ACS/project animation order.</summary>
 public sealed record AnimationListItem(string Name, int Index) { public override string ToString() => Name; }
 
-public sealed record AnimationNameRequest(string Title, string ActionText, string InitialName, Func<string, string?> Validate);
+/// <param name="FieldName">Accessible name of the name field (the dialog serves animations, states and regions).</param>
+public sealed record AnimationNameRequest(string Title, string ActionText, string InitialName, Func<string, string?> Validate, string FieldName = "Animation name");
 
 // Owns the compact animation catalog actions. Selection and history stay in the shared session;
 // domain refusals (dependencies, uniqueness, protected data) stay in ProjectDocument operations.

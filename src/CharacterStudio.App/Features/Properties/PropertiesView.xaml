@@ -290,7 +290,7 @@
                         </DockPanel>
                         <TextBlock Text="{Binding SoundsText}" Margin="0,0,0,4"/>
                         <StackPanel Style="{StaticResource ProjectOnly}">
-                            <TextBlock Text="Replace a sound" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,2"/>
+                            <TextBlock Text="Add, replace or remove a sound" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,2"/>
                             <local:AssetEditor x:Name="SoundReplacement" DataContext="{Binding Workspace}"/>
                             <TextBlock Text="{Binding Workspace.AssetEditStatus}" Foreground="{StaticResource TextSecondaryBrush}" Style="{StaticResource StatusText}"/>
                         </StackPanel>

@@ -22,7 +22,7 @@
         <local:ScriptEditorPane x:Name="EditorPane" Grid.Column="2"/>
         <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" IsTabStop="False"
                       AutomationProperties.Name="Resize stage" DragCompleted="OnSplitterMoved"/>
-        <local:ScriptStageView x:Name="StagePane" Grid.Column="4" Stage="{Binding Stage}"/>
+        <local:ScriptStageView x:Name="StagePane" Grid.Column="4" Stage="{Binding Stage}" RunStateText="{Binding Session.StateText}"/>
 
         <GridSplitter Grid.Row="1" Grid.ColumnSpan="5" HorizontalAlignment="Stretch" Background="Transparent" ResizeDirection="Rows" IsTabStop="False"
                       AutomationProperties.Name="Resize debugger panels" DragCompleted="OnSplitterMoved"/>

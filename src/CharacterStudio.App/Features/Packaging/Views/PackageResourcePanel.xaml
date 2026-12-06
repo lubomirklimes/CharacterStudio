@@ -10,7 +10,8 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding Editor.IsAudio, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                     <Button x:Name="PlayAudioButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PlayIcon}" Content="Play" Command="{Binding PlayAudioCommand}"
-                            AutomationProperties.Name="Play audio" ToolTip="Play the audio (an MP3 plays for its declared durationMs)"/>
+                            AutomationProperties.Name="Play audio" ToolTipService.ShowOnDisabled="True"
+                            ToolTip="Play the audio (an MP3 plays for its declared durationMs, so Play is available once durationMs is set; Estimate fills it in)"/>
                     <Button Style="{StaticResource CompactAction}" Tag="{StaticResource StopIcon}" Command="{Binding StopAudioCommand}" AutomationProperties.Name="Stop audio" ToolTip="Stop the audio"/>
                 </StackPanel>
                 <TextBlock Style="{StaticResource PanelTitle}" VerticalAlignment="Center" DataContext="{Binding Editor}">

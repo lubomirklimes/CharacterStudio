@@ -183,7 +183,8 @@ public partial class NewCharacterWindow : Window
             + (file ? filePalette!.TransparentIndex is int t ? $" The file declares transparent index {t}." : " The file declares no transparent index; 0 is proposed." : "")
             + (keyIndex >= 0 ? $" Transparent: index {keyIndex} (#{palette[keyIndex] & 0xFFFFFF:X6})." : "");
     }
-    public sealed record SwatchItem(int Index, Brush Brush, Brush? Outline, Thickness Thickness, string Tip);
+    /// <summary>One palette preview swatch; its text (index, color, transparency) is also the screen-reader name.</summary>
+    public sealed record SwatchItem(int Index, Brush Brush, Brush? Outline, Thickness Thickness, string Tip) { public override string ToString() => Tip; }
     static readonly Brush KeyOutline = Frozen(Brushes.OrangeRed);
     static Brush Frozen(Brush brush) { brush.Freeze(); return brush; }
     static Brush Swatch(uint color) { var brush = new SolidColorBrush(Color.FromRgb((byte)(color >> 16), (byte)(color >> 8), (byte)color)); brush.Freeze(); return brush; }

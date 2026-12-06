@@ -47,13 +47,13 @@ public sealed partial class ProjectDocument
         catch{RestoreAssetState(before);throw;}
     }
 
-    /// <summary>Replaces an existing stable sound ID with a validated bounded PCM or documented ADPCM RIFF; other sound blobs stay exact.
-    /// The supplied envelope is stored verbatim (ADPCM is not re-encoded); preview decodes it on demand.</summary>
+    /// <summary>Replaces an existing stable sound ID with a validated bounded PCM or documented ADPCM RIFF (the same contract as a new sound,
+    /// <see cref="ValidateSoundImport"/>); other sound blobs stay exact. The supplied envelope is stored verbatim (ADPCM is not re-encoded);
+    /// preview decodes it on demand. Every frame that plays the sound keeps its reference and plays the new audio.</summary>
     public void ReplaceSoundPcm(string soundId,ReadOnlySpan<byte> wave)
     {
-        var sound=Model.Sounds.Single(s=>s.Id==soundId);
-        var audio=WaveAudio.Read(wave);
-        if(audio.EnvelopeLength!=wave.Length)throw new ArgumentException("Sound replacement must contain exactly one RIFF envelope without trailing bytes.",nameof(wave));
+        var sound=Model.Sounds.SingleOrDefault(s=>s.Id==soundId)??throw new ArgumentException("Sound '"+soundId+"' does not exist.",nameof(soundId));
+        ValidateSoundImport(wave);
         ReplaceAsset(sound.Original,wave.ToArray());
     }
 

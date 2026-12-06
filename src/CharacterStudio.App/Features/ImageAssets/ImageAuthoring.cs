@@ -11,6 +11,7 @@ public sealed record ImageAssetRow(string Id,int Width,int Height,bool Authored,
 {
     public string Label=>$"{Id} · {Width}×{Height}";
     public string Detail=>$"{(Authored?"Authored":"Source")} · {Uses} layer/mouth uses";
+    public override string ToString()=>$"{Label}, {Detail}";
 }
 
 public sealed partial class CharacterEditorViewModel
@@ -35,6 +36,15 @@ public sealed partial class CharacterEditorViewModel
             foreach(var m in MouthOverlayRecords.Read(f.MouthRecords))if(m.ImageIndex<uses.Length)uses[(int)m.ImageIndex]++;
         }
         return p.Model.Images.Select((i,n)=>new ImageAssetRow(i.Id,i.Width,i.Height,i.IsAuthored,uses[n])).ToArray();
+    }
+    /// <summary>Initial size offered for a new blank image: the size of <paramref name="likeImageId"/> when given (a mouth shape is drawn
+    /// like the image it replaces), otherwise the character canvas, so a new layer image covers the frame.</summary>
+    public (int Width,int Height) BlankImageDefaultSize(string? likeImageId=null)
+    {
+        var m=document?.Project?.Model;if(m==null)return(1,1);
+        if(likeImageId!=null&&m.Images.FirstOrDefault(i=>i.Id==likeImageId) is {} image)return(image.Width,image.Height);
+        static int Clamp(int value)=>Math.Clamp(value,1,ProjectDocument.MaxAuthoringDimension);
+        return(Clamp(m.Metadata.Width),Clamp(m.Metadata.Height));
     }
     public (uint[] Palette,byte Key) ImagePalette()
     {

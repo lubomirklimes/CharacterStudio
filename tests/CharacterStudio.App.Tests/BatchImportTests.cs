@@ -42,6 +42,17 @@ public sealed class BatchImportTests : IDisposable
         return vm;
     }
 
+    [UiFact] public async Task AStateSuggestionForAnExistingStateUsesTheCharactersSpelling()
+    {
+        // The review showed IDLINGLEVEL1 for a character whose state is IdlingLevel1 (the suggestion merges into that state).
+        using var vm = await NewCharacter(); var project = vm.EditableProject!;
+        Assert.True(vm.CreateState("IdlingLevel1")); await vm.EditorTask;
+        var (sources, _, _) = BatchImportService.Discover(folder);
+        var settings = BatchImportService.Reconcile(new BatchImportSettings(), folder, sources, vm.AnimationNames);
+        settings.States = BatchImportService.SuggestStates(settings, project);
+        Assert.Equal(new[] { ("IdlingLevel1", "BreatheIdle"), ("MOVINGRIGHT", "WalkRight01") }, settings.States.Select(s => (s.State, s.Animation)));
+    }
+
     [UiFact] public async Task BatchImportsReplacesWithoutDuplicatesAndUndoesAsOneStep()
     {
         using var vm = await NewCharacter(); var project = vm.EditableProject!;

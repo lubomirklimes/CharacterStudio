@@ -22,7 +22,7 @@ internal static class ProjectValidation
         foreach(var n in meta.Names!) { Require(n!=null,"Null localized name.");Text(n!.Name);Text(n.Description);Text(n.ExtraDescription); }
         Require(m.Images!.Count<=l.MaxImages&&m.Sounds!.Count<=l.MaxRecords&&m.Animations!.Count<=l.MaxRecords&&m.States!.Count<=l.MaxRecords&&m.Opaque!.Count<=l.MaxRecords,"Project record count exceeds policy.");
         // Authored projects may hold only TTS/balloon blocks that CharacterStudio wrote; never source provenance.
-        if(m.IsAuthored)Require(m.Sounds!.Count==0&&m.Opaque!.All(o=>o!=null&&o.IsAuthored&&ProjectDocument.IsMetadataKind(o.Kind)),"Original-free authored projects cannot claim source sound/opaque provenance.");
+        if(m.IsAuthored)Require(m.Sounds!.All(s=>s!=null&&s.IsAuthored)&&m.Opaque!.All(o=>o!=null&&o.IsAuthored&&ProjectDocument.IsMetadataKind(o.Kind)),"Original-free authored projects cannot claim source sound/opaque provenance.");
         // ACS 1.5 imports: provenance lives in Legacy (decoded-stream offsets), never in the ACS 2.x SourceOffset fields.
         bool legacy=m.SourceFormat!=null;
         Require(m.SourceFormat is null or LegacyImport.SourceFormat&&(m.Legacy!=null)==legacy&&!(legacy&&m.IsAuthored),"Invalid source format or legacy provenance.");
@@ -69,7 +69,13 @@ internal static class ProjectValidation
             }
         }
         // Offset/checksum describe the imported source. Editable sound bytes can grow independently.
-        foreach(var s in m.Sounds!) { Require(s!=null,"Null sound.");Id(s!.Id);Require(legacy?s.SourceOffset==0:s.SourceOffset<=m.SourceBytes,"Sound provenance offset outside source."); }
+        foreach(var s in m.Sounds!)
+        {
+            Require(s!=null,"Null sound.");Id(s!.Id);
+            // Authored sounds (Add sound) carry no provenance and hold a WAV of the import contract; source sounds keep their earlier rule.
+            if(s.IsAuthored)Require(s.SourceOffset==0&&s.Checksum==0&&ProjectDocument.IsAuthoredSoundBlob(blobs[s.Original.Path]),"Authored sound is not a supported WAV without source provenance: "+s.Id);
+            else Require(legacy?s.SourceOffset==0:s.SourceOffset<=m.SourceBytes,"Sound provenance offset outside source.");
+        }
         foreach(var o in m.Opaque!)
         {
             Require(o!=null,"Null opaque block.");Id(o!.Id);Text(o.Kind);

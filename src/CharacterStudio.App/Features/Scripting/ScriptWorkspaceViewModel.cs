@@ -17,6 +17,8 @@ public sealed record ScriptDiagnosticRow(ScriptDocument Document, int Version, S
     public int Line => Diagnostic.Span.StartLine;
     public int Column => Diagnostic.Span.StartColumn;
     public string Location => $"{Line}:{Column}";
+    /// <summary>"Error unknown-animation at 5:3: …" (what a screen reader announces for the row).</summary>
+    public override string ToString() => $"{Severity} {Code} at {Location}: {Message}";
 }
 
 /// <summary>
@@ -65,6 +67,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
                 runStatus = null;
             }
         };
+        Session.RestartAttempted += (_, refusal) => OnRestartAttempted(refusal);
         Session.Suspended += (_, _) => ShowExecutionPoint(reveal: true);
         Session.Resumed += (_, _) => Editor.SetExecutionMarker(null, true);
         Session.Ended += (_, _) => { Editor.SetExecutionMarker(null, true); RefreshExecution(); };
@@ -160,6 +163,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
             Changed(); Changed(nameof(Title)); Changed(nameof(CaretText));
             if (!Session.IsActive) Session.Breakpoints = active is null ? null : BreakpointsOf(active);
             ShowLatest();
+            RefreshValidationStatus();   // a shown validation result describes the document shown
             RefreshExecution();
             if (active is not null && Latest(active) is null) Analyzer.Schedule(active);
         }
@@ -267,7 +271,8 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         if (!document.IsModified || UnsavedPrompt is null) return true;
         return await UnsavedPrompt(document) switch
         {
-            UnsavedChoice.Save or UnsavedChoice.SaveAs => Save(document),
+            UnsavedChoice.Save => Save(document),
+            UnsavedChoice.SaveAs => SaveAs(document),
             UnsavedChoice.Discard => true,
             _ => false,
         };
@@ -336,8 +341,24 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
     {
         if (active is null) return null;
         var result = Analyzer.AnalyzeNow(active);
-        Status = result.IsValid ? $"Valid ({result.Diagnostics.Count} warning{(result.Diagnostics.Count == 1 ? "" : "s")})" : DiagnosticsSummaryOf(result);
+        Status = validationStatus = ValidationText(result);
         return result;
+    }
+
+    /// <summary>The status text of the latest Validate while it is still shown: a later analysis of the active document (the text or the
+    /// bindings changed) replaces it with the current result, so the status line always agrees with the Diagnostics list.</summary>
+    string? validationStatus;
+
+    static string ValidationText(ScriptAnalysisResult r) =>
+        r.IsValid ? $"Valid ({r.Diagnostics.Count} warning{(r.Diagnostics.Count == 1 ? "" : "s")})" : DiagnosticsSummaryOf(r);
+
+    /// <summary>Keeps a shown validation result current: the active document's latest analysis of its current text replaces it; without
+    /// one it is cleared.</summary>
+    void RefreshValidationStatus()
+    {
+        if (validationStatus is null || Status != validationStatus) { validationStatus = null; return; }
+        Status = validationStatus = Latest(active) is { } r && r.Version == active!.Version ? ValidationText(r) : "";
+        if (Status.Length == 0) validationStatus = null;
     }
 
     static string DiagnosticsSummaryOf(ScriptAnalysisResult r)
@@ -356,6 +377,7 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         {
             Stage.Bindings.Update(result.Facts);
             ShowLatest();
+            if (result.Version == result.Document.Version) RefreshValidationStatus();
         }
         RefreshMarkers();
         RefreshCommands();
@@ -370,7 +392,15 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
         Changed(nameof(DiagnosticsSummary));
         string? keep = selectedEntry;
         Entries.Clear();
-        foreach (var e in result?.Facts?.Entries ?? []) Entries.Add(e.Name);
+        // only entries that run without arguments: CharacterStudio runs an entry with no arguments (CharacterScript.md §10.1), so a
+        // Public Sub with a required parameter would always be refused (argument-missing)
+        var needArguments = new List<string>();
+        foreach (var e in result?.Facts?.Entries ?? [])
+        {
+            if (IsRunnableWithoutArguments(e)) Entries.Add(e.Name);
+            else needArguments.Add(e.Name);
+        }
+        if (!EntriesNeedingArguments.SequenceEqual(needArguments)) { EntriesNeedingArguments = needArguments; Changed(nameof(EntriesNeedingArguments)); Changed(nameof(EntryTip)); }
         SelectedEntry = Entries.FirstOrDefault(e => e == keep) ?? Entries.FirstOrDefault(e => e.Equals("Main", StringComparison.OrdinalIgnoreCase)) ?? Entries.FirstOrDefault();
         Procedures.Clear();
         if (result is not null) foreach (var p in ScriptOutline.From(result).Procedures) Procedures.Add(p);
@@ -394,6 +424,19 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
     }
 
     public string? SelectedEntry { get => selectedEntry; set { if (Set(ref selectedEntry, value)) RefreshCommands(); } }
+
+    /// <summary>The Public Subs of the latest analysis that are not offered as entries: they have a required parameter, and CharacterStudio
+    /// cannot pass entry arguments.</summary>
+    public IReadOnlyList<string> EntriesNeedingArguments { get; private set; } = [];
+
+    /// <summary>The entry selector's tool tip: what it chooses, and which Public Subs are left out because they need arguments.</summary>
+    public string EntryTip => EntriesNeedingArguments.Count == 0
+        ? "Entry procedure (a Public Sub without required parameters) that Run and Debug start"
+        : "Entry procedure (a Public Sub without required parameters) that Run and Debug start. Not listed because they need arguments, which CharacterStudio cannot pass: "
+          + string.Join(", ", EntriesNeedingArguments);
+
+    /// <summary>An entry runs without arguments when none of its parameters is required (an Optional parameter takes its default).</summary>
+    public static bool IsRunnableWithoutArguments(ScriptEntryFact entry) => entry.Parameters.All(p => p.IsOptional);
 
     /// <summary>The selected procedure (the explorer's Procedures list): follows the caret; choosing one shows it in the code (the view
     /// returns the focus to the code when the choice is confirmed).</summary>
@@ -446,15 +489,19 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
 
     bool IsRunning(ScriptDocument document) => Session.IsActive && ReferenceEquals(Session.Document, document);
 
-    /// <summary>A run can start: no active run, a selected entry, and the latest analysis of the current text is valid.</summary>
-    bool CanStart() => !Session.IsActive && active is not null && SelectedEntry is not null && Latest(active) is { IsValid: true } r && r.Version == active.Version;
+    /// <summary>A run can start: no active run, a selected entry, the latest analysis of the current text is valid and the bindings can
+    /// run (the same conditions as <see cref="RunBlockedReason"/>, so an enabled Run is never refused for a reason shown beforehand).</summary>
+    bool CanStart() => !Session.IsActive && active is not null && SelectedEntry is not null && Latest(active) is { IsValid: true } r && r.Version == active.Version
+        && !Stage.Bindings.HasProblem;
 
     /// <summary>Why Run is unavailable (tool tip), or empty.</summary>
     public string RunBlockedReason => Session.IsActive ? "A run is active: Stop it first."
         : active is null ? "Open or create a script."
         : Latest(active) is not { } r || r.Version != active.Version ? "Validating…"
         : !r.IsValid ? "The script has errors (see Diagnostics)."
-        : SelectedEntry is null ? "The script has no Public Sub entry."
+        : SelectedEntry is null ? (EntriesNeedingArguments.Count > 0
+            ? "No Public Sub of the script runs without arguments, and CharacterStudio cannot pass entry arguments (" + string.Join(", ", EntriesNeedingArguments) + ")."
+            : "The script has no Public Sub entry.")
         : Stage.Bindings.HasProblem ? Stage.Bindings.Problem ?? "" : "";
 
     void Start(bool debug)
@@ -473,8 +520,21 @@ public sealed class ScriptWorkspaceViewModel : ScriptObservable, IDisposable
             if (package is null) { Status = "Not run: " + problem; return; }
         }
         if (!Session.Start(snapshot, entry, set, debug, out var refusal, package)) { Status = "Not run: " + refusal; return; }
-        Status = runStatus = (debug ? "Debugging " : "Running ") + entry + " of " + active.Title + (package is not null ? " (package snapshot: later package edits apply to the next run)" : "");
+        Status = runStatus = (debug ? "Debugging " : "Running ") + entry + " of " + active.Title + (package is not null ? " (package snapshot: later package edits apply to the next Run or Debug, not to Restart)" : "");
         if (Session.State is not (ScriptSessionState.Starting or ScriptSessionState.Running or ScriptSessionState.Suspended)) { Status = ""; runStatus = null; }   // it already ended
+        RefreshExecution();
+    }
+
+    /// <summary>Restart (the session's command) ran or was refused: the status line says which snapshot runs, or why nothing runs.</summary>
+    void OnRestartAttempted(string? refusal)
+    {
+        if (disposed) return;
+        if (refusal is not null) { runStatus = null; Status = "Restart refused: " + refusal; return; }
+        if (Session.State is not (ScriptSessionState.Starting or ScriptSessionState.Running or ScriptSessionState.Suspended)) return;   // it already ended
+        Status = runStatus = "Restarted " + Session.Entry + " of " + Session.Document?.Title
+            + (Session.PackageRun is not null
+                ? " (same snapshot: the text and package of the last Run or Debug; package edits since then need a fresh Run or Debug)"
+                : " (same snapshot as the last Run or Debug)");
         RefreshExecution();
     }
 

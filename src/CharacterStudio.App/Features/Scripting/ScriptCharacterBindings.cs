@@ -113,8 +113,15 @@ public sealed class ScriptBindingRow : ScriptObservable
         {
             var list = choices.ToList();
             if (Choices.SequenceEqual(list)) return;
-            Choices.Clear();
-            foreach (var c in list) Choices.Add(c);
+            // Edit the list in place instead of clearing it: a cleared list made the row's drop-down drop its selected item, and the
+            // drop-down then stayed empty while the row was still bound (opening another ACS or an editable character).
+            for (int i = Choices.Count - 1; i >= 0; i--) if (!list.Contains(Choices[i])) Choices.RemoveAt(i);
+            for (int i = 0; i < list.Count; i++)
+            {
+                int at = Choices.IndexOf(list[i]);
+                if (at == i) continue;
+                if (at < 0) Choices.Insert(i, list[i]); else Choices.Move(at, i);
+            }
         }
         finally { updating = false; }
         Changed(nameof(Selected));
@@ -140,8 +147,12 @@ public sealed class ScriptBindingRow : ScriptObservable
     internal void Evaluate(Func<ICharacterSource?> editable, ScriptPackageContext? package)
     {
         EvaluateCore(editable, package);
-        Changed(nameof(Summary));
+        Changed(nameof(Summary)); Changed(nameof(AccessibleName));
     }
+
+    /// <summary>What a screen reader announces for the row: "LoadCharacter panda: Bound to an opened ACS (Panda.acs)".</summary>
+    public string AccessibleName => $"{KindText} {Identifier}: {Summary}" + (Status == ScriptBindingStatus.Bound && selected is { } s && SourceType != "Package" ? $" ({s.DisplayName})" : "");
+    public override string ToString() => AccessibleName;
 
     void EvaluateCore(Func<ICharacterSource?> editable, ScriptPackageContext? package)
     {
@@ -186,7 +197,10 @@ public sealed class ScriptBindingRow : ScriptObservable
 /// exactly one does. Choices are kept across re-analysis by (kind, identifier).</remarks>
 public sealed class ScriptCharacterBindings : ScriptObservable
 {
-    readonly Dictionary<(ScriptBindingKind, string), ScriptBindingRow> rowsByKey = [];
+    /// <summary>The rows (with their choices) of standalone scripts and of package scripts, kept apart: switching to a package script
+    /// and back keeps the standalone script's manual bindings.</summary>
+    readonly Dictionary<(ScriptBindingKind, string), ScriptBindingRow> standaloneRows = [], packageRows = [];
+    Dictionary<(ScriptBindingKind, string), ScriptBindingRow> rowsByKey;
     readonly ScriptCharacterChoice chooseFile = new(ScriptCharacterSourceKind.ChooseFile, "Choose ACS file…", null, null, null);
     Func<ICharacterSource?> editable = () => null;
     Func<string> editableName = () => "";
@@ -197,7 +211,11 @@ public sealed class ScriptCharacterBindings : ScriptObservable
     bool analyzed;
     ScriptPackageContext? package;
 
-    public ScriptCharacterBindings() { RemoveCharacterCommand = new(() => RemoveCharacter(SelectedCharacter), () => SelectedCharacter != null); }
+    public ScriptCharacterBindings()
+    {
+        rowsByKey = standaloneRows;
+        RemoveCharacterCommand = new(() => RemoveCharacter(SelectedCharacter), () => SelectedCharacter != null);
+    }
 
     /// <summary>The rows of the latest analyzed script, in the order: LoadCharacter ids, HostCharacter names, resources, host objects.</summary>
     public ObservableCollection<ScriptBindingRow> Rows { get; } = [];
@@ -228,14 +246,17 @@ public sealed class ScriptCharacterBindings : ScriptObservable
     public ScriptPackageContext? Package => package;
 
     /// <summary>Switches between a package context and the standalone workspace (the rows are rebuilt by the next analysis), or refreshes
-    /// the package context (same rows, new evaluation).</summary>
+    /// the package context (same rows, new evaluation). The choices of each mode are kept for when the workspace returns to it: a
+    /// standalone script's manual binding survives working on a package script (an automatic re-binding could be ambiguous by then, for
+    /// example when the Character editor opened a character of the same name meanwhile).</summary>
     public void SetPackage(ScriptPackageContext? context)
     {
         bool modeChanged = (package is null) != (context is null);
         package = context;
         if (modeChanged)
         {
-            rowsByKey.Clear(); Rows.Clear(); analyzed = false; signature = null;
+            rowsByKey = context is null ? standaloneRows : packageRows;
+            Rows.Clear(); analyzed = false; signature = null;
             Changed(nameof(Package));
             Reevaluate(force: true);
             return;

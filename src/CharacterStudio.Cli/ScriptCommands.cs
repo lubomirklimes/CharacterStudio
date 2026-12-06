@@ -27,7 +27,10 @@ static class ScriptCommands
         the variant as CharacterPack §9 does (that language or its shorter tag, else the language-neutral variant, else the first package
         language; default: the package languages). The output names the selected variant's language (null: language-neutral).
 
-        Exit codes: 0 no errors (warnings allowed), 2 the script has errors, 1 a file cannot be read, 64 usage error.
+        Exit codes: 0 no errors (warnings allowed), 2 the script has errors, 1 a file cannot be read or the package has no script to
+        validate (not-found: a missing file, an unknown --script id, a package without scripts), 64 usage error (also --script or
+        --language with a .charscript, --package with a .charpack, or a package with several scripts and no defaultScript without
+        --script).
 
         Examples:
           characterstudio script-validate demo.charscript
@@ -45,7 +48,8 @@ static class ScriptCommands
         are listed (resolved against the package when there is one); names computed at run time are listed as dynamic, with their
         location, because their value cannot be known statically.
 
-        Exit codes: 0 inspected (also when the script has errors: see "valid" and "diagnostics"), 1 a file cannot be read, 64 usage error.
+        Exit codes: 0 inspected (also when the script has errors: see "valid" and "diagnostics"), 1 a file cannot be read or the package
+        has no script to inspect (not-found), 64 usage error (as script-validate).
 
         Examples:
           characterstudio script-inspect demo.charscript --json
@@ -53,7 +57,15 @@ static class ScriptCommands
         """;
 
     static readonly string[] ValueOptions = ["--package", "--script", "--language", "--interface"];
-    static readonly string[] Flags = ["--json", "--help"];
+    static readonly string[] Flags = ["--json"];
+
+    public static readonly CommandSpec[] Specs =
+    [
+        new("script-validate", "script-validate <file.charscript | file.charpack> [--package <file.charpack>] [--script <id>] [--language <tag>] [--interface <description.json>]... [--json]",
+            ValidateHelp, "script or package file", ValueOptions, Flags, Validate, Repeatable: ["--interface"], Utf8: true),
+        new("script-inspect", "script-inspect <file.charscript | file.charpack> [same options as script-validate]",
+            InspectHelp, "script or package file", ValueOptions, Flags, Inspect, Repeatable: ["--interface"], Utf8: true),
+    ];
 
     /// <summary>A script loaded for analysis: its text and where it came from, and the validation environment.</summary>
     sealed record LoadedScript(string File, string? Package, string? ScriptId, string? Language, string? EntryPath, byte[] Bytes,
@@ -62,10 +74,8 @@ static class ScriptCommands
         public string Display => EntryPath is null ? File : File + "!" + EntryPath;
     }
 
-    public static int Validate(string[] args)
+    static int Validate(CommandArguments a)
     {
-        var a = CommandArguments.Parse(args, ValueOptions, Flags);
-        if (a.Has("--help")) { Console.Out.WriteLine(ValidateHelp); return ExitCodes.Success; }
         var script = Load(a);
         bool json = a.Has("--json");
         var diagnostics = script.PackError is null ? Analyse(script, out _, out _) : [];
@@ -87,10 +97,8 @@ static class ScriptCommands
         return valid ? ExitCodes.Success : ExitCodes.Invalid;
     }
 
-    public static int Inspect(string[] args)
+    static int Inspect(CommandArguments a)
     {
-        var a = CommandArguments.Parse(args, ValueOptions, Flags);
-        if (a.Has("--help")) { Console.Out.WriteLine(InspectHelp); return ExitCodes.Success; }
         var script = Load(a);
         bool json = a.Has("--json");
         ScriptSemanticModel? model = null; ScriptFacts? facts = null;
@@ -239,8 +247,7 @@ static class ScriptCommands
 
     static LoadedScript Load(CommandArguments a)
     {
-        string input = Path.GetFullPath(a.Input("script or package file"));
-        if (!File.Exists(input)) throw new FileNotFoundException("The file does not exist: " + input, input);
+        string input = Outputs.ExistingFile(a.Input, "script or package file");
         var (interfaces, interfaceProblems) = Interfaces(a.All("--interface"));
         string? language = a.Value("--language");
         if (!IsArchive(input))
@@ -268,8 +275,10 @@ static class ScriptCommands
         if (pack is null) return new(input, input, a.Value("--script"), language, null, [], null, false, interfaceProblems, openError);
         string[] ids = [.. pack.Scripts.Select(s => s.Id).Distinct(StringComparer.Ordinal)];
         string id = a.Value("--script") ?? pack.Manifest.DefaultScript ?? (ids.Length == 1 ? ids[0]
-            : throw new UsageException(ids.Length == 0 ? "The package has no scripts." : $"The package has several scripts; choose one with --script: {string.Join(", ", ids)}."));
-        if (!ids.Contains(id, StringComparer.Ordinal)) throw new CommandException("not-found", $"The package has no script \"{id}\". Scripts: {(ids.Length == 0 ? "none" : string.Join(", ", ids))}.");
+            // a package without scripts is not a command-line mistake (C10): there is nothing to select
+            : ids.Length == 0 ? throw new CommandException(ErrorCodes.NotFound, "The package has no scripts.")
+            : throw new UsageException($"The package has several scripts and no defaultScript; choose one with --script: {string.Join(", ", ids)}."));
+        if (!ids.Contains(id, StringComparer.Ordinal)) throw new CommandException(ErrorCodes.NotFound, $"The package has no script \"{id}\". Scripts: {(ids.Length == 0 ? "none" : string.Join(", ", ids))}.");
         // --language is the host's preference: the SDK selects the variant by CP §9 (exact or shortened tag, then the language-neutral
         // variant, then the first package language), so an id that exists always has a variant
         IReadOnlyList<string>? preferences = language is null ? null : [language];
@@ -287,7 +296,7 @@ static class ScriptCommands
     static CharacterPack? OpenPackage(string path, out PackDiagnostic? error)
     {
         string full = Path.GetFullPath(path);
-        if (!File.Exists(full)) throw new FileNotFoundException("The package does not exist: " + full, full);
+        if (!File.Exists(full)) throw new CommandException(ErrorCodes.NotFound, "The package does not exist: " + full);
         var opened = CharacterPack.Open(full);
         error = opened.Error;
         return opened.Pack;

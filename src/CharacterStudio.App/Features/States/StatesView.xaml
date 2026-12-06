@@ -38,12 +38,12 @@
         <StackPanel Margin="0,12,0,0">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource CompactAction}" Tag="{StaticResource PlayIcon}" Content="Play state" Command="{Binding StateCommand}" BorderBrush="{StaticResource PanelBorderBrush}" Padding="7,4"
-                        AutomationProperties.Name="Play state" ToolTip="Play this state as the scheduler would: the first usable mapped animation, interrupting what is playing"/>
+                        AutomationProperties.Name="Play state" ToolTip="Preview this state with its first usable mapped animation, interrupting what is playing (at run time the character picks one of the usable mappings at random)"/>
                 <TextBlock Text="{Binding SelectedStateName}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource AccentStrongBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <TextBlock Text="{Binding StateStatusText}" Style="{StaticResource Hint}" AutomationProperties.Name="State status"/>
             <TextBlock Text="Mapped animations" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,10,0,4"
-                       ToolTip="Ordered list. The scheduler plays the first mapping that names an existing animation."/>
+                       ToolTip="Animations of this state. At run time the character picks one of the usable mappings at random; Play state previews the first usable one."/>
             <Border Style="{StaticResource Toolbar}">
                 <DockPanel>
                     <StackPanel x:Name="MappingActions" DockPanel.Dock="Right" Orientation="Horizontal" AutomationProperties.Name="Mapping actions">

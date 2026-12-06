@@ -103,7 +103,7 @@ public sealed class ProjectAnimationAuthoringTests : IDisposable
         var p=New();p.Model.Animations.Add(new(){Name="Caller",StoredName="Caller",ReturnType=kind=="return"?(byte)0:(byte)2,ReturnName="Greet",Frames=[new(){ExitFrame=-2}]});
         if(kind=="state")p.Model.States=[new(){Name="Showing",Animations=["Greet"]}];
         var h=new ProjectEditHistory(p.Model);byte[] before=Json(p);var error=Assert.Throws<InvalidOperationException>(()=>p.DeleteAnimation(h,0));
-        Assert.Contains(kind=="state"?"state 'Showing' entry 0":"animation 'Caller'",error.Message);Assert.Equal(before,Json(p));Assert.False(h.IsDirty);
+        Assert.Contains(kind=="state"?"mapping 1 of state 'Showing'":"animation 'Caller'",error.Message);Assert.Equal(before,Json(p));Assert.False(h.IsDirty);
     }
     [Theory] [InlineData("")] [InlineData(" greet")] [InlineData("greet ")] [InlineData("GREET")] [InlineData("bad\nname")]
     public void InvalidOrCollidingNamesDoNotMutateHistory(string name)

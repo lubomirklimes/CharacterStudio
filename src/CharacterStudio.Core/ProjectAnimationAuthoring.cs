@@ -209,7 +209,7 @@ public sealed partial class ProjectDocument
         RequireAuthoringHistory(history);RequireKnownNameCatalog();var owner=AuthoringAnimation(animation);RequireKnownAnimation(owner);
         if(Model.Animations.Count<=1)throw new InvalidOperationException("Keep at least one animation in the project.");
         foreach(var state in Model.States)for(int slot=0;slot<state.Animations.Count;slot++)if(state.Animations[slot].Equals(owner.Name,StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException($"Cannot delete animation '{owner.Name}': state '{state.Name}' entry {slot} references it.");
+            throw new InvalidOperationException($"Cannot delete animation '{owner.Name}': mapping {slot + 1} of state '{state.Name}' references it.");
         foreach(var item in Model.Animations)if(item.ReturnType==0&&item.ReturnName.Equals(owner.Name,StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"Cannot delete animation '{owner.Name}': animation '{item.Name}' names it as its return.");
         var before=SelectionBefore(selection,animation);var old=Model.Animations;var after=old.Where((_,i)=>i!=animation).ToList();int selected=Math.Min(animation,after.Count-1);

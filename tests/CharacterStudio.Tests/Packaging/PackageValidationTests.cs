@@ -352,4 +352,43 @@ public sealed class PackageValidationTests : PackageTempFolder
         Assert.False(v.HasErrors, Describe(v.Diagnostics));
         Assert.NotEqual(PackValidationResult.Invalid, v.Result);
     }
+
+    const string HostObjectScript = """
+        Version 1.0
+        Dim Editor As CodeEditor
+        Public Sub Main()
+            Set Editor = HostObject("editor")
+            Editor.ShowHint "Hello"
+        End Sub
+        """;
+
+    [Fact]
+    public void CharacterScriptWarningsFromDeepValidationAreDeepDiagnostics()
+    {
+        // The CharacterScript warning unchecked-member is found by the deep script check (an interface without description); it
+        // used to be labelled Structure in the Package editor's Level column and in pack-validate --json ("check").
+        var content = Simple().With(Script("hint", HostObjectScript));
+        var deep = PackageFiles.Validate(content, PackValidationLevel.Deep);
+        var warning = Assert.Single(deep.Diagnostics, d => d.Code == "unchecked-member");
+        Assert.Equal(PackageDiagnosticSource.Deep, warning.Source);
+        Assert.Equal(PackSeverity.Warning, warning.Severity);
+        Assert.True(warning.Line > 0);
+        Assert.Equal(PackValidationResult.ValidUnchecked, deep.Result);
+        Assert.DoesNotContain(deep.Diagnostics, d => d.Source == PackageDiagnosticSource.Structure);
+    }
+
+    [Fact]
+    public void PassedThroughScriptWarningsBelongToTheScriptCheckOfTheValidatedLevel()
+    {
+        // CP §15 / PackDiagnostic: a passed-through CharacterScript warning carries the CharacterScript code as Code and Detail.
+        var passed = new PackDiagnostic("unchecked-name", PackSeverity.Warning, "scripts/a.charscript", "CharacterScript warning", "unchecked-name", 3, 5);
+        Assert.Equal(PackageDiagnosticSource.Content, PackageValidation.SourceOf(passed, PackValidationLevel.Content));
+        Assert.Equal(PackageDiagnosticSource.Deep, PackageValidation.SourceOf(passed, PackValidationLevel.Deep));
+        // Pack codes keep their own levels; a detail that differs from the code (script-invalid, character-invalid) is not a pass-through.
+        var invalid = new PackDiagnostic(PackCodes.ScriptInvalid, PackSeverity.Error, "scripts/a.charscript", "x", "type-mismatch", 3, 5);
+        Assert.Equal(PackageDiagnosticSource.Deep, PackageValidation.SourceOf(invalid, PackValidationLevel.Deep));
+        Assert.Equal(PackageDiagnosticSource.Content, PackageValidation.SourceOf(invalid, PackValidationLevel.Content));
+        var structural = new PackDiagnostic("manifest-invalid", PackSeverity.Error, "/id", "x");
+        Assert.Equal(PackageDiagnosticSource.Structure, PackageValidation.SourceOf(structural, PackValidationLevel.Deep));
+    }
 }

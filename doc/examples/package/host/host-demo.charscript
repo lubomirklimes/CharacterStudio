@@ -1,0 +1,16 @@
+Version 1.0
+
+' Needs two things from the host application: a character and an object.
+Dim Guide As Character
+Dim Editor As CodeEditor
+
+Public Sub Main()
+    Set Guide = HostCharacter("guide")
+    Set Editor = HostObject("editor")
+    Guide.Show
+    If Editor.LineCount() > 20 Then
+        Guide.Speak "That is a long program."
+    Else
+        Guide.Speak "Keep going!"
+    End If
+End Sub

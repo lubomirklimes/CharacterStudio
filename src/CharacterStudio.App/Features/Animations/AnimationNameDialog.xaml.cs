@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 
 namespace CharacterStudio.App;
@@ -12,6 +13,7 @@ public partial class AnimationNameDialog : Window
         this.request = request;
         InitializeComponent();
         Title = request.Title; AcceptButton.Content = request.ActionText;
+        AutomationProperties.SetName(NameText, request.FieldName); AutomationProperties.SetName(ErrorText, request.FieldName + " validation");
         NameText.Text = request.InitialName;
         Loaded += (_, _) => { NameText.Focus(); NameText.SelectAll(); };
         Validate();

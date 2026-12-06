@@ -58,13 +58,13 @@ public partial class StatesView : UserControl
     void NewStateClick(object sender, RoutedEventArgs e)
     {
         if (observed == null) return;
-        var dialog = new AnimationNameDialog(new("New state", "Create", "", n => observed.ValidateStateName(n, false))) { Owner = Window.GetWindow(this) };
+        var dialog = new AnimationNameDialog(new("New state", "Create", "", n => observed.ValidateStateName(n, false), "State name")) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() == true && dialog.AcceptedName is { } name && observed.CreateState(name)) { StateSearch.Text = ""; RefreshStates(); }
     }
     void RenameStateClick(object sender, RoutedEventArgs e)
     {
         if (observed == null || observed.SelectedStateName.Length == 0) return;
-        var dialog = new AnimationNameDialog(new("Rename state", "Rename", observed.SelectedStateName, n => observed.ValidateStateName(n, true))) { Owner = Window.GetWindow(this) };
+        var dialog = new AnimationNameDialog(new("Rename state", "Rename", observed.SelectedStateName, n => observed.ValidateStateName(n, true), "State name")) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() == true && dialog.AcceptedName is { } name) observed.RenameState(name);
     }
 }

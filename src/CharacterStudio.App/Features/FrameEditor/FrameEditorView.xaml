@@ -161,10 +161,12 @@
                                     ToolTip="{Binding PreviewSoundHint}" ToolTipService.ShowOnDisabled="True"/>
                             <Button Style="{StaticResource CompactAction}" Tag="{StaticResource ClearAllIcon}" Command="{Binding ClearFrameSoundCommand}" AutomationProperties.Name="Clear frame sound"
                                     ToolTip="{Binding ClearSoundHint}" ToolTipService.ShowOnDisabled="True"/>
+                            <Button x:Name="AddFrameSoundButton" Style="{StaticResource CompactAction}" Tag="{StaticResource PlusIcon}" Click="AddFrameSoundClick" IsEnabled="{Binding CanAddFrameSound}"
+                                    AutomationProperties.Name="Add sound from WAV to this frame" ToolTip="{Binding AddFrameSoundHint}" ToolTipService.ShowOnDisabled="True"/>
                         </StackPanel>
                         <ContentControl Style="{StaticResource RowGlyph}" Tag="{StaticResource SoundIcon}" Foreground="{StaticResource SoundMarkerBrush}"/>
                         <ComboBox x:Name="FrameSoundPicker" VerticalAlignment="Center" Padding="6,3" ItemsSource="{Binding FrameSoundChoices}" DisplayMemberPath="Label" SelectedItem="{Binding FrameSoundChoice}" AutomationProperties.Name="Frame sound"
-                                  ToolTip="Sound effect started when this frame is shown (applies when chosen). Replace sound data in Properties › Assets."/>
+                                  ToolTip="Sound effect started when this frame is shown (applies when chosen). + adds a WAV as a new sound; replace or remove sounds in Properties › Assets."/>
                     </DockPanel>
                     <TextBlock Text="This sound is applied together with the transition changes below." Style="{StaticResource StatusText}" Foreground="{StaticResource WarningStrongBrush}" Margin="0,4,0,0"
                                Visibility="{Binding SoundWaitsForTransitions, Converter={StaticResource BoolToVisibility}}"/>

@@ -41,7 +41,8 @@ public sealed class BatchRow : INotifyPropertyChanged
 }
 
 /// <summary>A Review step row.</summary>
-public sealed record BatchReviewRow(string Name, string Action, int Frames, string Timing, string Scale, string Colors, int Halo, string Checks);
+public sealed record BatchReviewRow(string Name, string Action, int Frames, string Timing, string Scale, string Colors, int Halo, string Checks)
+{ public override string ToString() => $"{Name}, {Action}"; }
 /// <summary>A Compare-all tile.</summary>
 public sealed record BatchCompareTile(string Name, BitmapSource Image);
 

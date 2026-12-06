@@ -14,6 +14,15 @@ public partial class FrameEditorView : UserControl
     public FrameEditorView() => InitializeComponent();
     CharacterEditorViewModel? Model => DataContext as CharacterEditorViewModel;
 
+    /// <summary>Sound › +: chooses a WAV, adds it as a new sound and assigns it to the selected frame (one Undo step).</summary>
+    async void AddFrameSoundClick(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { CanAddFrameSound: true } vm) return;
+        var owner = Window.GetWindow(this);
+        if (AssetEditor.PickWave(owner, "Add a sound from a WAV file to this frame", "Add sound") is not { } file) return;
+        if (await vm.AddSoundAssetAsync(file.Bytes, file.Name, true) == null) AssetEditor.ShowRefusal(owner, vm.SoundStatusText, "Add sound");
+    }
+
     /// <summary>Expands and scrolls to the sound, exit-route and branch editor so other panels can link to it.</summary>
     public void RevealFrameControls() => Reveal(EditorSection.Transitions);
     /// <summary>Expands the requested section, scrolls it to the top of the editor and focuses its first field.</summary>

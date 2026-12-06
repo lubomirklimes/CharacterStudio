@@ -1,0 +1,10 @@
+Version 1.0
+
+' Needs a host object "editor" with the CodeEditor interface (see code-editor.json).
+Dim Editor As CodeEditor
+
+Public Sub Main()
+    Set Editor = HostObject("editor")
+    Editor.HighlightLine 5
+    If Editor.LineCount() > 20 Then Editor.ShowHint "That is a long program."
+End Sub

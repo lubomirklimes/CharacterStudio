@@ -59,9 +59,11 @@ public sealed class AcdExportWorkflowTests : IDisposable
         try
         {
             var vm=Assert.IsType<CharacterEditorViewModel>(window.DataContext);var menu=window.BuildOpenMenu();
-            var export=menu.Items.OfType<MenuItem>().Single(i=>Equals(i.Header,"_Export"));
-            Assert.Same(vm.ExportAcdCommand,Assert.IsType<MenuItem>(Assert.Single(export.Items)).Command);
-            Assert.Equal("_ACD…",((MenuItem)export.Items[0]).Header);
+            // One click deep in the Open dropdown (the editor's file menu), right after New Character… and Open File…; no nested submenu.
+            var export=menu.Items.OfType<MenuItem>().Single(i=>ReferenceEquals(i.Command,vm.ExportAcdCommand));
+            Assert.Equal("_Export ACD…",export.Header);Assert.Empty(export.Items);Assert.Equal(3,menu.Items.IndexOf(export));
+            Assert.True(ToolTipService.GetShowOnDisabled(export));Assert.Contains("NEW folder",(string)export.ToolTip);
+            Assert.DoesNotContain(menu.Items.OfType<MenuItem>(),i=>Equals(i.Header,"_Export"));
         }
         finally {window.Close();}
     }

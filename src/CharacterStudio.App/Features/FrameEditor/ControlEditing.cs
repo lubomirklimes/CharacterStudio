@@ -6,9 +6,10 @@ using CharacterStudio.Core;
 
 namespace CharacterStudio.App;
 
-public sealed record EditorControlChoice(int Value,string Label);
-public sealed record EditorSoundChoice(string? Id,short Sentinel,string Label);
-public sealed record EditorStateRow(int Index,string Name);
+// ToString is the screen-reader name of the list and combo box items (otherwise the record's member dump).
+public sealed record EditorControlChoice(int Value,string Label){public override string ToString()=>Label;}
+public sealed record EditorSoundChoice(string? Id,short Sentinel,string Label){public override string ToString()=>Label;}
+public sealed record EditorStateRow(int Index,string Name){public override string ToString()=>Name;}
 
 public sealed class EditorBranchDraft : INotifyPropertyChanged
 {
@@ -157,6 +158,9 @@ public sealed partial class CharacterEditorViewModel
             FrameSoundChoices=[new(null,-1,"No sound"),new(null,-2,"Silent marker (stops sound)"),..model?.Sounds.Select(s=>new EditorSoundChoice(s.Id,-1,s.Id))??[]];
             if(frame!=null&&frame.SoundId==null&&frame.SoundSentinel is not (-1 or -2))FrameSoundChoices=[..FrameSoundChoices,new(null,frame.SoundSentinel,$"Unsupported source marker ({frame.SoundSentinel})")];
             Changed(nameof(FrameSoundChoices));
+            // Sounds can be added and removed (also by Undo/Redo): keep the asset list and its chosen sound current.
+            Changed(nameof(AssetSoundIds));if(!AssetSoundIds.Contains(replacementSound))ReplacementSoundId=frame?.SoundId??AssetSoundIds.FirstOrDefault()??"";
+            Changed(nameof(SelectedSoundUsageText));Changed(nameof(CanRemoveSoundAsset));Changed(nameof(RemoveSoundHint));
             SelectedFrameSound=FrameSoundChoices.FirstOrDefault(s=>s.Id==frame?.SoundId&&s.Sentinel==(frame?.SoundSentinel??-1))??FrameSoundChoices[0];
             FrameTargetChoices=animation?.Frames.Select((f,i)=>new EditorControlChoice(i,$"Frame {i+1}  ({f.DurationTicks} ticks)")).ToArray()??[];
             ExitTargetChoices=[new(-2,"Continue in order (default)"),new(-1,"End the animation"),..FrameTargetChoices];
@@ -224,7 +228,7 @@ public sealed partial class CharacterEditorViewModel
     {
         if(loadingControlDrafts)return;
         foreach(var command in new[]{ApplyFrameControlsCommand,ApplyReturnCommand,ApplyStatesCommand,AddStateCommand,RemoveStateCommand,StateUpCommand,StateDownCommand,RevertControlDraftsCommand})command?.Refresh();
-        foreach(string property in new[]{nameof(CanEditFrameControls),nameof(CanEditAnimationReturn),nameof(CanChooseReturnAnimation),nameof(CanEditStateMappings),nameof(FrameControlError),nameof(AnimationReturnError),nameof(StateMappingError),nameof(ControlDraftGuidance),nameof(HasPendingControlEdit),nameof(HasPendingEdits),nameof(PendingEditNotice)})Changed(property);
+        foreach(string property in new[]{nameof(CanEditFrameControls),nameof(CanAddFrameSound),nameof(AddFrameSoundHint),nameof(CanEditAnimationReturn),nameof(CanChooseReturnAnimation),nameof(CanEditStateMappings),nameof(FrameControlError),nameof(AnimationReturnError),nameof(StateMappingError),nameof(ControlDraftGuidance),nameof(HasPendingControlEdit),nameof(HasPendingEdits),nameof(PendingEditNotice)})Changed(property);
         SaveProjectCommand?.Refresh();SaveAsCommand?.Refresh();CompileCommand?.Refresh();ExportAcdCommand?.Refresh();RefreshMappingCommands();
     }
 }

@@ -277,7 +277,7 @@ public sealed class PackageWorkspaceItemTests
         Assert.Contains(h.Packages.Document.Content.Resources, r => r.Id == "greeting" && r.Language == "en");
 
         // the preference order: move up; a run prefers only the preview language (the SDK falls back by CP §9 steps 2 and 3)
-        h.Packages.MoveLanguageUpCommand.Execute("cs");
+        h.Packages.MoveLanguageEarlierCommand.Execute("cs");
         Assert.Equal(["cs", "en"], h.Packages.Document.Content.Metadata.Languages);
         h.Packages.PreviewLanguage = "en";
         Assert.Equal(["en"], h.Packages.PreviewLanguages(h.Packages.Document.Content));
@@ -288,17 +288,17 @@ public sealed class PackageWorkspaceItemTests
 
         // removing a language with variants asks and removes them
         h.ConfirmAnswer = false;
-        h.Packages.RemoveLanguage("cs");
+        await h.Packages.RemoveLanguageAsync("cs");
         Assert.Single(h.Confirms);
         Assert.Contains("cs", h.Packages.Document.Content.Metadata.Languages!);
         h.ConfirmAnswer = true;
         h.Packages.PreviewLanguage = "cs";
-        h.Packages.RemoveLanguage("cs");
+        await h.Packages.RemoveLanguageAsync("cs");
         Assert.Equal(["en"], h.Packages.Document.Content.Metadata.Languages);
         Assert.DoesNotContain(h.Packages.Document.Content.Resources, r => r.Language == "cs");
         Assert.Equal("en", h.Packages.PreviewLanguage);                                   // the preview follows
         // the last language removed: the package has no languages member (und)
-        h.Packages.RemoveLanguage("en");
+        await h.Packages.RemoveLanguageAsync("en");
         Assert.Null(h.Packages.Document.Content.Metadata.Languages);
         Assert.Equal(["und"], h.Packages.PackageLanguages);
     }

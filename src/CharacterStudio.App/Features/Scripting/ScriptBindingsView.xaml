@@ -19,6 +19,10 @@
     <StackPanel x:Name="Body" DataContext="{Binding Bindings, ElementName=Root}">
         <TextBlock Text="Bindings" Style="{StaticResource PaneHeaderText}"/>
         <ItemsControl x:Name="RowList" ItemsSource="{Binding Rows}" Focusable="False" AutomationProperties.Name="Binding rows">
+            <!-- each row is announced by its requirement and binding, not by its type name -->
+            <ItemsControl.ItemContainerStyle>
+                <Style TargetType="ContentPresenter"><Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/></Style>
+            </ItemsControl.ItemContainerStyle>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Margin="0,2,0,5">
@@ -28,7 +32,7 @@
                                        ToolTip="{Binding Identifier}"/>
                         </DockPanel>
                         <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected, Mode=TwoWay}" DisplayMemberPath="DisplayName" Margin="0,2,0,1"
-                                  Visibility="{Binding IsBindable, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{Binding Identifier}" ToolTip="Character bound to this identifier"/>
+                                  Visibility="{Binding IsBindable, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{Binding Identifier, StringFormat=Character bound to {0}}" ToolTip="Character bound to this identifier"/>
                         <TextBlock Style="{StaticResource StatusStyle}" Text="{Binding Summary}" ToolTip="{Binding Summary}"/>
                     </StackPanel>
                 </DataTemplate>

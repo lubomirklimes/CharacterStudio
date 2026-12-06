@@ -1,0 +1,88 @@
+Version 1.0
+' Interactive Panda: two characters, mouse events, a function and a race between a click and a timeout.
+
+Private Type Spot
+    X As Double
+    Y As Double
+End Type
+
+Dim WithEvents Panda As Character
+Dim WithEvents Buddy As Character
+Dim Spots(1 To 3) As Spot
+Dim Clicks As Long
+
+Public Sub Main()
+    Dim answered As Boolean
+
+    Set Panda = LoadCharacter("panda")
+    Set Buddy = LoadCharacter("buddy")
+    Panda.Scale = 0.3
+    Buddy.Scale = 0.3
+    PlanSpots
+    Panda.Left = Spots(1).X: Panda.Top = Spots(1).Y
+    Buddy.Left = Spots(3).X: Buddy.Top = Spots(3).Y
+
+    Parallel
+    Branch
+        Panda.Show
+    Branch
+        Buddy.Show
+        Buddy.Speak "Click Panda before I count to ten!"
+    End Parallel
+
+    Parallel Any
+    Branch
+        Wait For Panda.Click
+        answered = True
+    Branch
+        Sleep 10000
+    End Parallel
+
+    If answered Then
+        Panda.Speak "Hello! Let me show you around."
+        Panda.MoveTo Spots(2).X, Spots(2).Y
+        Panda.Play "Wave"
+        Panda.MoveTo Spots(1).X, Spots(1).Y
+    Else
+        Buddy.Speak "Too slow! Panda fell asleep."
+    End If
+    Buddy.Speak "Now click me, or double-click Panda."
+End Sub
+
+Private Sub PlanSpots()
+    Dim i As Long
+    For i = 1 To 3
+        Spots(i).X = (i - 1) * 100
+        Spots(i).Y = 10
+    Next i
+End Sub
+
+Private Function Reply(ByVal count As Long) As String
+    Select Case count
+        Case 1
+            Reply = "Hi there!"
+        Case 2 To 3
+            Reply = "Again? That tickles."
+        Case Else
+            Reply = "Enough clicking. Goodbye!"
+    End Select
+End Function
+
+Private Sub Buddy_Click()
+    Clicks = Clicks + 1
+    Buddy.Speak Reply(Clicks)
+    If Clicks >= 4 Then
+        Parallel
+        Branch
+            Buddy.Hide
+        Branch
+            Panda.Hide
+        End Parallel
+        End
+    End If
+End Sub
+
+Private Sub Panda_DoubleClick()
+    Panda.Play "Wave"
+    Panda.Speak "A double click! You found my secret."
+End Sub

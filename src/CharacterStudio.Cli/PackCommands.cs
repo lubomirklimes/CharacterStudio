@@ -76,13 +76,21 @@ static class PackCommands
           characterstudio pack-validate rebuilt.charpack --json
         """;
 
+    public static readonly CommandSpec[] Specs =
+    [
+        new("pack-create", "pack-create <characterpack.json | folder> --out <file.charpack> [--overwrite] [--interface <description.json>]... [--json]", CreateHelp,
+            "manifest or source folder", ["--out", "--interface"], ["--json", "--overwrite"], Create, Repeatable: ["--interface"], Utf8: true, Required: ["--out"]),
+        new("pack-inspect", "pack-inspect <file.charpack> [--json]", InspectHelp, "package file", [], ["--json"], Inspect, Utf8: true),
+        new("pack-validate", "pack-validate <file.charpack> [--level structure|content|deep] [--interface <description.json>]... [--json]", ValidateHelp,
+            "package file", ["--level", "--interface"], ["--json"], Validate, Repeatable: ["--interface"], Utf8: true),
+        new("pack-extract", "pack-extract <file.charpack> --out <new-folder> [--json]", ExtractHelp, "package file", ["--out"], ["--json"], Extract, Utf8: true, Required: ["--out"]),
+    ];
+
     // ───────────────────────── pack-inspect ─────────────────────────
 
-    public static int Inspect(string[] args)
+    static int Inspect(CommandArguments a)
     {
-        var a = CommandArguments.Parse(args, [], ["--json", "--help"]);
-        if (a.Has("--help")) { Console.Out.WriteLine(InspectHelp); return ExitCodes.Success; }
-        string path = ExistingFile(a.Input("package file"));
+        string path = Outputs.ExistingFile(a.Input, "package file");
         bool json = a.Has("--json");
         byte[] archive = File.ReadAllBytes(path);
         var opened = CharacterPack.Open(archive);
@@ -176,11 +184,8 @@ static class PackCommands
 
     // ───────────────────────── pack-validate ─────────────────────────
 
-    public static int Validate(string[] args)
+    static int Validate(CommandArguments a)
     {
-        var a = CommandArguments.Parse(args, ["--level", "--interface"], ["--json", "--help"]);
-        if (a.Has("--help")) { Console.Out.WriteLine(ValidateHelp); return ExitCodes.Success; }
-        string path = ExistingFile(a.Input("package file"));
         var level = (a.Value("--level") ?? "deep").ToLowerInvariant() switch
         {
             "structure" => PackValidationLevel.Structure,
@@ -188,6 +193,7 @@ static class PackCommands
             "deep" => PackValidationLevel.Deep,
             var other => throw new UsageException($"Unknown --level \"{other}\": use structure, content or deep."),
         };
+        string path = Outputs.ExistingFile(a.Input, "package file");
         var interfaces = InterfaceTexts(a);
         byte[] archive = File.ReadAllBytes(path);
         var opened = CharacterPack.Open(archive);
@@ -216,31 +222,27 @@ static class PackCommands
 
     // ───────────────────────── pack-create ─────────────────────────
 
-    public static int Create(string[] args)
+    static int Create(CommandArguments a)
     {
-        var a = CommandArguments.Parse(args, ["--out", "--interface"], ["--json", "--overwrite", "--help"]);
-        if (a.Has("--help")) { Console.Out.WriteLine(CreateHelp); return ExitCodes.Success; }
-        string input = a.Input("manifest or source folder");
-        string output = Path.GetFullPath(a.Required("--out", "file.charpack"));
+        string input = a.Input;
+        string output = Outputs.Destination(a.Required("--out", "file.charpack"), "--out", PackageFiles.Extension);
         bool json = a.Has("--json");
-        if (!output.EndsWith(PackageFiles.Extension, StringComparison.OrdinalIgnoreCase)) throw new UsageException("--out must name a .charpack file.");
-        if (ProtectedLocations.Contains(output)) throw new CommandException("protected-directory", $"{output} is inside a protected directory; nothing was written.");
-        if (Directory.Exists(output)) throw new CommandException("output-exists", "A folder has the output's name: " + output);
-        if (File.Exists(output) && !a.Has("--overwrite")) throw new CommandException("output-exists", $"The output exists: {output}. Pass --overwrite to replace it (it is replaced only after a successful build).");
+        if (Directory.Exists(output)) throw new CommandException(ErrorCodes.OutputExists, "A folder has the output's name: " + output);
+        if (File.Exists(output) && !a.Has("--overwrite")) throw new CommandException(ErrorCodes.OutputExists, $"The output exists: {output}. Pass --overwrite to replace it (it is replaced only after a successful build).");
         var interfaces = InterfaceTexts(a);
 
         var source = PackageSources.Load(input);
-        if (!source.Succeeded) return BuildRefused(json, source.ManifestPath, output, source.Diagnostics, source.Derived, "The package source is invalid: nothing was written.");
+        if (!source.Succeeded) return BuildRefused(json, source.ManifestPath, output, source.Diagnostics, source.Derived, "The package source is invalid: nothing was written.", source.Content);
         var built = PackageFiles.Build(source.Content!, output, source.SourceFiles, interfaces);
         if (!built.Succeeded)
         {
-            if (built.Report is null && !built.Diagnostics.Any(d => d.IsError)) throw new CommandException("io-error", built.Failure ?? "The package cannot be written.");
-            return BuildRefused(json, source.ManifestPath, output, [.. source.Diagnostics, .. built.Diagnostics], source.Derived, built.Failure);
+            if (built.Report is null && !built.Diagnostics.Any(d => d.IsError)) throw new CommandException(ErrorCodes.IoError, built.Failure ?? "The package cannot be written.");
+            return BuildRefused(json, source.ManifestPath, output, [.. source.Diagnostics, .. built.Diagnostics], source.Derived, built.Failure, source.Content);
         }
         byte[] written = File.ReadAllBytes(output);
         using var pack = CharacterPack.Open(written).Pack!;
         var entries = pack.Characters.Cast<PackEntry>().Concat(pack.Scripts).Concat(pack.Resources).Select(e => new { path = e.Path, size = e.Size, sha256 = e.Sha256 }).ToArray();
-        var diagnostics = source.Diagnostics.Concat(built.Diagnostics).Select(d => Row(d, null)).ToArray();
+        var diagnostics = source.Diagnostics.Concat(built.Diagnostics).Select(d => RowIn(d, source.Content)).ToArray();
         if (json)
             CommandOutput.WriteJson(new
             {
@@ -258,9 +260,9 @@ static class PackCommands
         return ExitCodes.Success;
     }
 
-    static int BuildRefused(bool json, string manifest, string output, IEnumerable<PackageDiagnostic> diagnostics, IReadOnlyList<string> derived, string? failure)
+    static int BuildRefused(bool json, string manifest, string output, IEnumerable<PackageDiagnostic> diagnostics, IReadOnlyList<string> derived, string? failure, PackageContent? content)
     {
-        var rows = diagnostics.Select(d => Row(d, null)).ToArray();
+        var rows = diagnostics.Select(d => RowIn(d, content)).ToArray();
         if (json)
             CommandOutput.WriteJson(new
             {
@@ -276,20 +278,16 @@ static class PackCommands
 
     // ───────────────────────── pack-extract ─────────────────────────
 
-    public static int Extract(string[] args)
+    static int Extract(CommandArguments a)
     {
-        var a = CommandArguments.Parse(args, ["--out"], ["--json", "--help"]);
-        if (a.Has("--help")) { Console.Out.WriteLine(ExtractHelp); return ExitCodes.Success; }
-        string output = Path.GetFullPath(a.Required("--out", "new-folder"));
-        string path = ExistingFile(a.Input("package file"));
-        if (ProtectedLocations.Contains(output)) throw new CommandException("protected-directory", $"{output} is inside a protected directory; nothing was written.");
-        if (File.Exists(output)) throw new CommandException("output-exists", "A file has the destination's name: " + output);
-        if (Directory.Exists(output) && Directory.EnumerateFileSystemEntries(output).Any()) throw new CommandException("destination-not-empty", $"The destination folder is not empty: {output}. Extraction never overwrites files.");
-        using var cancel = new CancellationTokenSource();
-        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancel.Cancel(); };
+        string path = Outputs.ExistingFile(a.Input, "package file");
+        string output = Outputs.Destination(a.Required("--out", "new-folder"), "--out", inputFiles: [path]);
+        if (File.Exists(output)) throw new CommandException(ErrorCodes.OutputExists, "A file has the destination's name: " + output);
+        if (Directory.Exists(output) && Directory.EnumerateFileSystemEntries(output).Any()) throw new CommandException(ErrorCodes.DestinationNotEmpty, $"The destination folder is not empty: {output}. Extraction never overwrites files.");
+        using var cancel = new ConsoleCancellation();
         var result = PackageExtraction.Extract(path, output, cancel.Token);
-        if (!result.Succeeded && !result.Invalid) throw new CommandException("io-error", result.Failure ?? "The package cannot be extracted.");
-        var rows = result.Diagnostics.Select(d => Row(d, null)).ToArray();
+        if (!result.Succeeded && !result.Invalid) throw new CommandException(ErrorCodes.IoError, result.Failure ?? "The package cannot be extracted.");
+        var rows = result.Diagnostics.Select(d => Row(d, (PackageItem?)null)).ToArray();
         if (a.Has("--json"))
             CommandOutput.WriteJson(new
             {
@@ -307,12 +305,6 @@ static class PackCommands
 
     // ───────────────────────── shared ─────────────────────────
 
-    static string ExistingFile(string path)
-    {
-        string full = Path.GetFullPath(path);
-        return File.Exists(full) ? full : throw new FileNotFoundException("The file does not exist: " + full, full);
-    }
-
     static IReadOnlyList<string>? InterfaceTexts(CommandArguments a)
         => a.All("--interface") is { Count: > 0 } files ? [.. files.Select(f => File.ReadAllText(Path.GetFullPath(f)))] : null;
 
@@ -327,10 +319,15 @@ static class PackCommands
         public string Text(string file) => $"{file}{(Path.Length > 0 ? " " + Path : "")}{(Line > 0 ? $":{Line}:{Column}" : "")}: {Severity} {Code}{(Detail is null ? "" : " (" + Detail + ")")}: {Message}";
     }
 
+    /// <summary>A diagnostic whose item is looked up in <paramref name="content"/> by its key (pack-create: the source content).</summary>
+    static DiagnosticRow RowIn(PackageDiagnostic d, PackageContent? content) => Row(d, d.Item is { } key ? content?.Find(key) : null);
+
+    /// <summary>The item is <c>{kind, id, path, language}</c>; when the item is not in the content but the diagnostic names one, kind and id
+    /// come from the diagnostic (path and language null); null when the diagnostic concerns no item.</summary>
     static DiagnosticRow Row(PackageDiagnostic d, PackageItem? item) => new(d.Code, d.IsError ? "error" : "warning", Kebab(d.Source), d.Location, d.Message, d.Detail,
-        d.Line, d.Column, item is null ? null : new
+        d.Line, d.Column, item is not null ? new
         {
-            kind = item.Kind, id = item.Id, path = item.Path,
+            kind = item.Kind, id = (string?)item.Id, path = item.Path,
             language = item switch { PackageScript s => s.Language, PackageResource r => r.Language, _ => null },
-        });
+        } : d.ItemKind is null ? null : new { kind = d.ItemKind, id = d.ItemId, path = (string?)null, language = (string?)null });
 }

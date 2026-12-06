@@ -1,0 +1,7 @@
+{
+  "interface": "CodeEditor",
+  "members": [
+    { "name": "LineCount", "kind": "function", "parameters": [], "returns": "Long" }
+  ],
+  "events": []
+}

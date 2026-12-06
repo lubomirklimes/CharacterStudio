@@ -170,7 +170,7 @@ public sealed partial class CharacterEditorViewModel : IDataErrorInfo
             await QuiesceStructureReadersAsync();
             if(!ReferenceEquals(document,doc)||disposed)return;
             var edit=redo?history.Redo():history.Undo();if(edit==null)return;
-            IsDirty=history.IsDirty;structural=edit.StructureChanged;
+            IsDirty=history.IsDirty;structural=edit.StructureChanged;AssetEditStatus="";   // the last asset action's text no longer describes the project
             if(structural)
             {
                 await RefreshStructureAsync((redo?edit.AfterSelection:edit.BeforeSelection)??CurrentStructureSelection());

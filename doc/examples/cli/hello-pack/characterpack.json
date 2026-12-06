@@ -1,0 +1,17 @@
+{
+  "characterpack": "1.0",
+  "id": "org.example.hello-panda-cli",
+  "version": "1.0.0",
+  "name": { "en": "Hello Panda", "cs": "Ahoj, pando" },
+  "description": { "en": "A package built from the command line.", "cs": "Balíček sestavený z příkazové řádky." },
+  "languages": [ "en", "cs" ],
+  "defaultCharacter": "panda",
+  "defaultScript": "hello",
+  "characters": [
+    { "id": "panda", "path": "characters/panda.acs" }
+  ],
+  "scripts": [
+    { "id": "hello", "language": "en", "path": "scripts/en/hello.charscript", "title": "Hello" },
+    { "id": "hello", "language": "cs", "path": "scripts/cs/hello.charscript", "title": "Pozdrav" }
+  ]
+}

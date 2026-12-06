@@ -40,6 +40,8 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     int validationGeneration;
     PackageValidation? lastValidation;
     int lastValidationRevision = -1;
+    /// <summary>What produced <see cref="lastValidation"/>: "validated", "saved", "built" or "checked by Save/Build" (a refused write).</summary>
+    string lastValidationLabel = "validated";
     WindowsAudioSink? audio;
 
     /// <param name="scripts">The Script editor, created and shown when a package script is opened or navigated to.</param>
@@ -81,9 +83,10 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         OpenCharacterCommand = new(() => OpenCharacterInWorkspace(SelectedItem as PackageCharacter), () => SelectedItem is PackageCharacter);
         AddVariantCommand = new(() => AddVariant(SelectedItem), () => CanEdit() && SelectedItem is PackageResource or PackageScript);
         AddLanguageCommand = new(l => AddLanguage(l), l => CanEdit() && !string.IsNullOrWhiteSpace(l));
-        RemoveLanguageCommand = new(l => RemoveLanguage(l), l => CanEdit() && !string.IsNullOrWhiteSpace(l));
-        MoveLanguageUpCommand = new(l => MoveLanguage(l, -1), l => CanEdit() && !string.IsNullOrWhiteSpace(l));
-        PlayAudioCommand = new(PlayAudio, () => SelectedItem is PackageResource r && PackageAssets.IsAudio(r.Type));
+        RemoveLanguageCommand = new(l => _ = RemoveLanguageAsync(l), l => CanEdit() && !string.IsNullOrWhiteSpace(l));
+        MoveLanguageEarlierCommand = new(l => MoveLanguage(l, -1), l => CanEdit() && CanMoveLanguage(l, -1));
+        MoveLanguageLaterCommand = new(l => MoveLanguage(l, +1), l => CanEdit() && CanMoveLanguage(l, +1));
+        PlayAudioCommand = new(PlayAudio, () => SelectedItem is PackageResource r && CanPlay(r));
         StopAudioCommand = new(() => audio?.Stop());
         UseAcsGuidCommand = new(() => (editor as PackageCharacterEditor)?.UseAcsGuid(), () => CanEdit() && editor is PackageCharacterEditor { Info: not null });
         UseEstimatedDurationCommand = new(() => (editor as PackageResourceEditor)?.UseEstimatedDuration(), () => CanEdit() && editor is PackageResourceEditor { IsMpeg: true });
@@ -138,7 +141,10 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     public RelayCommand AddVariantCommand { get; }
     public RelayCommand<string> AddLanguageCommand { get; }
     public RelayCommand<string> RemoveLanguageCommand { get; }
-    public RelayCommand<string> MoveLanguageUpCommand { get; }
+    /// <summary>Moves the language (the parameter) one place earlier in the preference order.</summary>
+    public RelayCommand<string> MoveLanguageEarlierCommand { get; }
+    /// <summary>Moves the language (the parameter) one place later in the preference order.</summary>
+    public RelayCommand<string> MoveLanguageLaterCommand { get; }
     public RelayCommand PlayAudioCommand { get; }
     public RelayCommand StopAudioCommand { get; }
     public RelayCommand UseAcsGuidCommand { get; }
@@ -204,6 +210,9 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     }
 
     /// <summary>The language a package run and the localization preview prefer (the host's preference, CP §9).</summary>
+    /// <summary>The tag typed next to Add language; cleared once the language is added.</summary>
+    public string NewLanguageText { get => newLanguageText; set => Set(ref newLanguageText, value ?? ""); }
+    string newLanguageText = "";
     public string PreviewLanguage { get => previewLanguage; set { if (Set(ref previewLanguage, value ?? "")) RefreshLocalization(); } }
     public IReadOnlyList<string> PackageLanguages => document?.Content.Metadata.EffectiveLanguages ?? [];
     /// <summary>The preferred languages of a run of a language-neutral script: only the preview language when one is chosen (otherwise the
@@ -322,7 +331,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         PackageWriteResult result;
         try { result = await Task.Run(() => PackageFiles.Save(content, path, sources)); }
         finally { IsBusy = false; }
-        ShowWrite(result, "Saved");
+        ShowWrite(result, "Saved", PackValidationLevel.Structure, revision);
         if (!result.Succeeded) return false;
         if (document.Revision == revision) document.MarkSaved(result.Path!);
         settings.RememberPackage(result.Path!); Changed(nameof(RecentPackages)); DocumentUsed?.Invoke(result.Path!);
@@ -346,17 +355,27 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             if (Confirm?.Invoke("The output is the package file itself, which has unsaved changes. Building writes the current state to it. Continue?", "Build CharacterPack") != true) return null;
         }
         var content = document.Content;
+        int revision = document.Revision;
         var sources = document.SourceFiles.ToArray();
         IsBusy = true; Status = "Building " + Path.GetFileName(output) + " (validating structure, content and deep)…";
         BuildLog = $"Building {output}…";
         PackageWriteResult result;
         try { result = await Task.Run(() => PackageFiles.Build(content, output, sources)); }
         finally { IsBusy = false; }
-        ShowWrite(result, "Built");
+        ShowWrite(result, "Built", PackValidationLevel.Deep, revision);
+        // a build into the package document's own file wrote exactly the current revision: the document is saved
+        if (result.Succeeded && document is { } d && d.FilePath is { } own2 && string.Equals(result.Path, own2, StringComparison.OrdinalIgnoreCase) && d.Revision == revision)
+        {
+            if (d.IsModified) { d.MarkSaved(own2); Status += " — the package document is saved"; }
+            RefreshLinks();
+        }
         return result;
     }
 
-    void ShowWrite(PackageWriteResult result, string verb)
+    /// <summary>The Output log, status and Diagnostics of a Save or Build. Its validation (the SDK's report of the written file, at
+    /// <paramref name="level"/>) replaces the shown diagnostics with a summary that names the write, and becomes the result that later
+    /// edits mark outdated.</summary>
+    void ShowWrite(PackageWriteResult result, string verb, PackValidationLevel level, int revision)
     {
         var lines = new List<string>();
         if (result.Succeeded)
@@ -374,9 +393,21 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         }
         lines.AddRange(result.Diagnostics.Select(d => $"  {(d.IsError ? "error" : "warning")} {d.Code} [{d.Source}] {(d.ItemId is { } i ? d.ItemKind + " " + i + ": " : "")}{d.Message}"));
         BuildLog = string.Join(Environment.NewLine, lines);
-        if (result.Report is not null || result.Diagnostics.Count > 0)
-            ShowDiagnostics(result.Diagnostics, result.Report is null ? null : PackValidationLevel.Deep, stale: false);
+        if (document is null || (result.Report is null && result.Diagnostics.Count == 0)) return;   // nothing was validated (for example a file error)
+        string checks = level == PackValidationLevel.Structure ? "structure check of the written file" : "structure, content and deep checks";
+        int errors = result.Diagnostics.Count(d => d.IsError), warnings = result.Diagnostics.Count(d => !d.IsError);
+        string summary = (result.Succeeded ? $"{verb} ({checks})" : $"Not {verb.ToLowerInvariant()} ({(result.Report is null ? "authoring checks" : checks)}; nothing was written)")
+            + $": {Verdict(result.Report?.Result)} · {Count(errors, "error")}, {Count(warnings, "warning")}";
+        lastValidation = new PackageValidation(level, result.Report?.Result, result.Diagnostics, Math.Max(result.Diagnostics.Count, result.Report?.TotalDiagnostics ?? 0), result.Digest, result.Size);
+        lastValidationRevision = revision; lastValidationLabel = result.Succeeded ? verb.ToLowerInvariant() : $"checked by {(verb == "Saved" ? "Save" : "Build")}";
+        validationGeneration++;   // a validation started before the write does not replace its result
+        if (document.Revision != revision) ShowDiagnostics(result.Diagnostics, null, stale: true);
+        else ShowDiagnostics(result.Diagnostics, summary, stale: false);
     }
+
+    static string Verdict(PackValidationResult? result) => result is { } r
+        ? r switch { PackValidationResult.Valid => "valid", PackValidationResult.ValidUnchecked => "valid, partly unchecked", _ => "not valid" }
+        : "not checked (authoring errors)";
 
     string SuggestedFileName(bool release = false)
     {
@@ -398,52 +429,126 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
 
     // ─────────────────────────── editing ───────────────────────────
 
-    /// <summary>One edit of the package: replaces the authoring state; validation results become outdated.</summary>
-    public void Edit(Func<PackageContent, PackageContent> change, string description)
+    /// <summary>
+    /// One edit of the package: replaces the authoring state; validation results become outdated. An edit that would introduce an identity
+    /// problem (a duplicate character id or script/resource variant, mixed media types of one resource id: <see cref="PackageIdentity.Problems"/>)
+    /// is refused as a whole: nothing changes, <see cref="Status"/> says why and the result is false.
+    /// </summary>
+    public bool Edit(Func<PackageContent, PackageContent> change, string description)
     {
-        if (document is null || document.IsReadOnly) return;
-        var next = change(document.Content);
-        if (ReferenceEquals(next, document.Content)) return;
+        if (document is null || document.IsReadOnly) return false;
+        var before = document.Content;
+        var next = change(before);
+        if (ReferenceEquals(next, before)) return true;
+        if (PackageIdentity.IntroducedProblems(before, next) is { Count: > 0 } problems)
+        {
+            Status = "Not changed: " + string.Join("; ", problems) + ".";
+            return false;
+        }
         document.Update(next);
         Status = description;
+        return true;
     }
 
     void OnContentChanged(object? sender, EventArgs e)
     {
         if (document is null) return;
         RefreshTree();
-        foreach (var link in links.Values) link.RaiseChanged();
+        RefreshLinks();
         Changed(nameof(Title)); Changed(nameof(PackageLanguages)); Changed(nameof(HostSummary));
         // results of an older revision stay visible but are marked outdated; structure is validated again shortly
-        if (lastValidation is not null && lastValidationRevision != document.Revision) ShowDiagnostics(lastValidation.Diagnostics, lastValidation.Level, stale: true);
+        if (lastValidation is not null && lastValidationRevision != document.Revision) ShowDiagnostics(lastValidation.Diagnostics, null, stale: true);
         if (Centre == PackageCentreKind.Localization) RefreshLocalization();
         validationTimer.Stop(); validationTimer.Start();
         RefreshCommands();
     }
 
-    /// <summary>A rename of a character id: scripts that load it are listed and the author confirms (script text is never rewritten).</summary>
-    internal bool ConfirmCharacterRename(PackageCharacter character, string newId)
+    /// <summary>
+    /// Applies the edit of one item from its property editor (<paramref name="next"/> replaces <paramref name="current"/>, same key) when its
+    /// id or language may have changed. The identity rules (CP §5.3–§5.5, §6.2; <see cref="PackageIdentity"/>):
+    /// <list type="bullet">
+    /// <item>A changed language moves only this variant; it is refused when the id already has a variant in that language.</item>
+    /// <item>A renamed character, or a script or resource id with one variant, is renamed with every manifest member that names it
+    /// (<c>defaultCharacter</c>, <c>defaultScript</c>, <c>preview</c>, <c>icon</c>, <c>licenseText</c>, a character's preview and icon).</item>
+    /// <item>A renamed script or resource id with several language variants asks: all variants (the logical id is renamed, its references
+    /// follow) or only this variant (it becomes a variant of the new id; the other variants and the references keep the old id).</item>
+    /// <item>A rename onto an id that already has a variant in the same language, or onto a resource id of another media type, is refused.</item>
+    /// <item>Script text is never rewritten: scripts that use the old id are listed and the author confirms; deep validation then reports
+    /// them (<c>script-reference</c>).</item>
+    /// </list>
+    /// Refused or cancelled: nothing changes and the result is false (the editor restores its drafts).
+    /// </summary>
+    internal bool ApplyItemEdit(PackageItem current, PackageItem next, string description)
     {
-        if (document is null) return false;
-        var users = PackageScripts.ReferencingCharacter(document.Content, character.Id);
-        if (users.Count == 0) return true;
-        return Confirm?.Invoke($"{string.Join(", ", users.Select(s => s.Id).Distinct())} load{(users.Count == 1 ? "s" : "")} the character with LoadCharacter(\"{character.Id}\"). Scripts are not changed: after the rename they no longer find it until you edit them.\n\nRename \"{character.Id}\" to \"{newId}\"?", "Rename character") ?? false;
-    }
+        if (document is null || document.IsReadOnly) return false;
+        var content = document.Content;
+        if (next.Id == current.Id)
+        {
+            string? language = PackageIdentity.LanguageOf(next);
+            if (!PackageIdentity.SameLanguage(language, PackageIdentity.LanguageOf(current))
+                && PackageIdentity.Occupant(content, next, next.Id, language, next.Key) is not null)
+            {
+                Status = $"Not changed: {next.Kind} \"{next.Id}\" already has a {PackageIdentity.DescribeLanguage(language)} variant. Choose another language, or remove that variant first.";
+                return false;
+            }
+            return Edit(c => c.With(next), description);
+        }
 
-    internal bool ConfirmResourceRename(PackageResource resource, string newId)
-    {
-        if (document is null) return false;
-        var users = PackageScripts.ReferencingResource(document.Content, resource.Id);
-        bool otherVariants = document.Content.Resources.Count(r => r.Id == resource.Id) > 1;
-        if (users.Count == 0 && !otherVariants) return true;
-        string message = (users.Count > 0 ? $"{string.Join(", ", users.Select(s => s.Id).Distinct())} use{(users.Count == 1 ? "s" : "")} the resource \"{resource.Id}\" and {(users.Count == 1 ? "is" : "are")} not changed. " : "")
-            + (otherVariants ? "Only this language variant is renamed; the other variants keep the id. " : "") + $"\n\nRename to \"{newId}\"?";
-        return Confirm?.Invoke(message, "Rename resource") ?? false;
-    }
+        var kind = PackageIdentity.KindOf(current);
+        var variants = PackageIdentity.Variants(content, current);
+        bool all = true;
+        if (variants.Count > 1)
+        {
+            string languages = PackageIdentity.DescribeVariants(variants);
+            var answer = Ask?.Invoke($"The {current.Kind} id \"{current.Id}\" has {variants.Count} language variants ({languages}).\n\n"
+                + $"Yes: rename all of them to \"{next.Id}\" (manifest members that name \"{current.Id}\" follow).\n"
+                + $"No: rename only the {PackageIdentity.DescribeLanguage(PackageIdentity.LanguageOf(current))} variant; it becomes a variant of \"{next.Id}\" and the other variants keep \"{current.Id}\".\n"
+                + "Cancel: no change.", $"Rename {current.Kind}");
+            if (answer is null) { Status = "Rename cancelled."; return false; }
+            all = answer.Value;
+        }
+        HashSet<Guid> renamed = all ? [.. variants.Select(v => v.Key)] : [current.Key];
+        PackageItem Renamed(PackageItem item) => item.Key == next.Key ? next : item switch
+        {
+            PackageScript s => s with { Id = next.Id, Path = null },
+            PackageResource r => r with { Id = next.Id, Path = null },
+            _ => item,
+        };
+        var candidate = content;
+        foreach (var item in PackageIdentity.SameKind(content, current).Where(i => renamed.Contains(i.Key))) candidate = candidate.With(Renamed(item));
+        // the id disappears when every variant is renamed: the manifest members naming it follow
+        bool idGone = !PackageIdentity.SameKind(candidate, current).Any(i => i.Id == current.Id);
+        IReadOnlyList<PackageIdentity.Reference> references = idGone ? PackageIdentity.ReferencesTo(content, kind, current.Id) : [];
+        if (idGone) candidate = PackageIdentity.RetargetReferences(candidate, kind, current.Id, next.Id);
+        if (PackageIdentity.IntroducedProblems(content, candidate) is { Count: > 0 } problems)
+        {
+            Status = $"Not renamed: {string.Join("; ", problems)}. Choose another id.";
+            return false;
+        }
 
-    /// <summary>Package members that name a renamed character follow it (<c>defaultCharacter</c>); scripts are not changed.</summary>
-    internal PackageContent RenameReferences(PackageContent content, PackageCharacter before, PackageCharacter after)
-        => before.Id != after.Id && content.Metadata.DefaultCharacter == before.Id ? content with { Metadata = content.Metadata with { DefaultCharacter = after.Id } } : content;
+        // scripts are never rewritten: the ones that use the old id are listed first
+        IReadOnlyList<PackageScript> users = !idGone ? [] : kind switch
+        {
+            PackageKind.Character => PackageScripts.ReferencingCharacter(content, current.Id),
+            PackageKind.Resource => PackageScripts.ReferencingResource(content, current.Id),
+            _ => [],
+        };
+        if (users.Count > 0)
+        {
+            string names = string.Join(", ", users.Select(s => s.Id + (s.Language is { } l ? $" ({l})" : "")).Distinct());
+            string call = kind == PackageKind.Character ? $"LoadCharacter(\"{current.Id}\")" : $"LoadResource/LoadResString(\"{current.Id}\")";
+            if (Confirm?.Invoke($"{names} use{(users.Count == 1 ? "s" : "")} {call}. Scripts are not changed: after the rename they no longer find \"{current.Id}\" until you edit them (Deep validation lists every place).\n\nRename \"{current.Id}\" to \"{next.Id}\"?", $"Rename {current.Kind}") != true)
+            { Status = "Rename cancelled."; return false; }
+        }
+        if (!Edit(_ => candidate, description)) return false;
+        var notes = new List<string>();
+        if (all && variants.Count > 1) notes.Add($"all {variants.Count} variants renamed");
+        else if (!all) notes.Add($"only the {PackageIdentity.DescribeLanguage(PackageIdentity.LanguageOf(current))} variant; \"{current.Id}\" keeps its other variants");
+        if (references.Count > 0) notes.Add($"{string.Join(", ", references.Select(r => r.Member))} follow{(references.Count == 1 ? "s" : "")}");
+        if (users.Count > 0) notes.Add($"{Count(users.Count, "script")} still use{(users.Count == 1 ? "s" : "")} \"{current.Id}\": run Deep validation to find them");
+        Status = $"Renamed {current.Kind} \"{current.Id}\" to \"{next.Id}\"" + (notes.Count > 0 ? " (" + string.Join("; ", notes) + ")" : "") + ".";
+        return true;
+    }
 
     // ─────────────────────────── characters ───────────────────────────
 
@@ -484,7 +589,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             Name = info.Name.Length > 0 ? PackageText.Plain(info.Name) : null,
         };
         characterInfo[item.Key] = (item.Bytes, info, null);
-        Edit(c => c.With(item) is var n && n.Metadata.DefaultCharacter is null ? n with { Metadata = n.Metadata with { DefaultCharacter = id } } : c.With(item), $"Added character {id} ({info.Name})");
+        if (!Edit(c => c.With(item) is var n && n.Metadata.DefaultCharacter is null ? n with { Metadata = n.Metadata with { DefaultCharacter = id } } : c.With(item), $"Added character {id} ({info.Name})")) return null;
         Select(item.Key);
         return item;
     }
@@ -561,15 +666,16 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     public PackageScript? AddScriptBytes(byte[] bytes, string name, PackageItemOrigin origin, string? sourcePath)
     {
         if (document is null || !CanEdit()) return null;
-        string id = UniqueId(Sanitize(name, "script"), document.Content.Scripts.Where(s => s.Language is null).Select(s => s.Id));
+        // a new script is a new logical id: unique among the ids of every variant (it never joins another id's variants)
+        string id = UniqueId(Sanitize(name, "script"), document.Content.Scripts.Select(s => s.Id));
         var item = new PackageScript { Id = id, Bytes = bytes, Origin = origin, SourcePath = sourcePath, DeriveDeclarations = true };
-        Edit(c =>
+        if (!Edit(c =>
         {
             var n = c.With(item);
             if (n.Metadata.DefaultScript is null) n = n with { Metadata = n.Metadata with { DefaultScript = id } };
             if (n.Metadata.RequiredScriptVersion is null) n = n with { Metadata = n.Metadata with { RequiredScriptVersion = PackageScripts.SupportedVersionText } };
             return n;
-        }, $"Added script {id}" + (PackageScripts.Declarations(bytes) is { } d ? $" (entries: {string.Join(", ", d.Entries)})" : " (it has syntax errors)"));
+        }, $"Added script {id}" + (PackageScripts.Declarations(bytes) is { } d ? $" (entries: {string.Join(", ", d.Entries)})" : " (it has syntax errors)"))) return null;
         Select(item.Key);
         return item;
     }
@@ -592,7 +698,14 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         ShowSelection();
     }
 
-    void RefreshLinks() { foreach (var link in links.Values) link.RaiseChanged(); }
+    /// <summary>The package scripts open in the Script editor follow the package: their context, and their titles (a renamed script id or a
+    /// changed language shows at once, also on documents that are not active).</summary>
+    void RefreshLinks()
+    {
+        foreach (var link in links.Values) link.RaiseChanged();
+        if (links.Count > 0 && openScripts() is { } open)
+            foreach (var d in open.PackageDocuments(l => l is PackageScriptLink p && links.ContainsValue(p))) d.RefreshEmbeddedTitle();
+    }
 
     // ─────────────────────────── resources ───────────────────────────
 
@@ -611,13 +724,19 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         try { bytes = File.ReadAllBytes(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Status = $"Cannot read {Path.GetFileName(path)}: {ex.Message}"; return null; }
         var info = PackageAssets.DescribeResource(type, bytes);
-        string id = UniqueId(Sanitize(Path.GetFileNameWithoutExtension(path), "resource"), document.Content.Resources.Where(r => r.Language == language).Select(r => r.Id));
+        if (language is not null && !document.Content.Metadata.EffectiveLanguages.Any(l => PackageIdentity.SameLanguage(l, language)))
+        { Status = $"Not added: {language} is not a package language (add it in Localization first)."; return null; }
+        // without a language the file is a new logical id (unique among the ids of every variant); with a language it joins the id of
+        // its name as that language's variant when the id has no variant in that language and has the same media type (CP §5.5)
+        var resources = document.Content.Resources;
+        string id = UniqueId(Sanitize(Path.GetFileNameWithoutExtension(path), "resource"),
+            language is null ? resources.Select(r => r.Id) : resources.Where(r => PackageIdentity.SameLanguage(r.Language, language) || r.Type != type).Select(r => r.Id));
         var item = new PackageResource
         {
             Id = id, Type = type, Language = language, Bytes = bytes, Origin = PackageItemOrigin.File, SourcePath = Path.GetFullPath(path),
             DurationMs = type == "audio/mpeg" ? PackageAssets.SuggestMp3Duration(bytes) : null,
         };
-        Edit(c => c.With(item), $"Added resource {id} ({type}{(info.Problem is { } p ? "; " + p : "")}{(item.DurationMs is int d ? $"; durationMs {d} from the MP3 frames — check it" : "")})");
+        if (!Edit(c => c.With(item), $"Added resource {id} ({type}{(info.Problem is { } p ? "; " + p : "")}{(item.DurationMs is int d ? $"; durationMs {d} from the MP3 frames — check it" : "")})")) return null;
         Select(item.Key);
         return item;
     }
@@ -625,9 +744,9 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
     void NewTextResource()
     {
         if (document is null) return;
-        string id = UniqueId("text", document.Content.Resources.Where(r => r.Language is null).Select(r => r.Id));
+        string id = UniqueId("text", document.Content.Resources.Select(r => r.Id));
         var item = new PackageResource { Id = id, Type = "text/plain", Bytes = PackageAssets.EncodeText(""), Origin = PackageItemOrigin.Editor };
-        Edit(c => c.With(item), $"Added text resource {id}");
+        if (!Edit(c => c.With(item), $"Added text resource {id}")) return;
         Select(item.Key);
     }
 
@@ -650,7 +769,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             PackageScript s => s with { Key = Guid.NewGuid(), Language = language, Path = null, Origin = PackageItemOrigin.Editor, SourcePath = null },
             _ => throw new InvalidOperationException(),
         };
-        Edit(c => c.With(variant), $"Added the {language} variant of {item.Kind} {item.Id} (a copy to translate)");
+        if (!Edit(c => c.With(variant), $"Added the {language} variant of {item.Kind} {item.Id} (a copy to translate)")) return;
         Select(variant.Key);
     }
 
@@ -663,13 +782,19 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             : document.Content.Resources.FirstOrDefault(r => r.Id == row.Id && r.Language is null) ?? document.Content.Resources.FirstOrDefault(r => r.Id == row.Id);
         if (source is null) return;
         string? lang = language.Length == 0 ? null : language;
+        if (PackageIdentity.Occupant(document.Content, source, source.Id, lang, Guid.Empty) is { } existing)
+        {
+            Status = $"{source.Kind} \"{source.Id}\" already has a {PackageIdentity.DescribeLanguage(lang)} variant.";
+            Select(existing.Key);
+            return;
+        }
         PackageItem variant = source switch
         {
             PackageResource r => r with { Key = Guid.NewGuid(), Language = lang, Path = null, Origin = PackageItemOrigin.Editor, SourcePath = null },
             PackageScript s => s with { Key = Guid.NewGuid(), Language = lang, Path = null, Origin = PackageItemOrigin.Editor, SourcePath = null },
             _ => throw new InvalidOperationException(),
         };
-        Edit(c => c.With(variant), $"Added the {(lang ?? "language-neutral")} variant of {source.Kind} {source.Id}");
+        if (!Edit(c => c.With(variant), $"Added the {(lang ?? "language-neutral")} variant of {source.Kind} {source.Id}")) return;
         Select(variant.Key);
     }
 
@@ -685,32 +810,90 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         var current = document.Content.Metadata.Languages ?? [];
         if (current.Any(l => LanguageMatches(l, tag))) { Status = $"The package already lists {tag}."; return; }
         // a package without a languages member defaults to ["und"]: the first added language replaces that default
-        Edit(c => c with { Metadata = c.Metadata with { Languages = [.. current, tag] } }, $"Added language {tag}");
+        if (!Edit(c => c with { Metadata = c.Metadata with { Languages = [.. current, tag] } }, $"Added language {tag}")) return;
+        NewLanguageText = "";
         if (PreviewLanguage.Length == 0 || LanguageMatches(PreviewLanguage, "und")) PreviewLanguage = tag;
     }
 
-    public void RemoveLanguage(string? tag)
+    /// <summary>
+    /// Removes a package language with everything in it, as one edit: the script and resource variants in that language (their documents
+    /// open in the Script editor are closed first), the translations in that language of every localized text (a text left with no
+    /// translation becomes one string for every language), and the manifest members that named an id whose last variant is removed.
+    /// When anything besides the tag itself is removed the author confirms a list of it; cancelling changes nothing. False when nothing
+    /// was removed.
+    /// </summary>
+    public async Task<bool> RemoveLanguageAsync(string? tag)
     {
-        if (document is null || tag is null) return;
-        var c0 = document.Content;
-        int used = c0.Scripts.Count(s => s.Language is { } l && LanguageMatches(l, tag)) + c0.Resources.Count(r => r.Language is { } l && LanguageMatches(l, tag));
-        if (used > 0 && Confirm?.Invoke($"{Count(used, "variant")} {(used == 1 ? "is" : "are")} in {tag}. Remove the language and {(used == 1 ? "that variant" : "those variants")}?", "Remove language") != true) return;
-        Edit(c => c with
+        if (document is null || document.IsReadOnly || tag is null) return false;
+        var before = document.Content;
+        if (before.Metadata.Languages?.Any(l => LanguageMatches(l, tag)) != true) { Status = $"The package does not list {tag}."; return false; }
+        var removedVariants = before.Items.Where(i => PackageIdentity.LanguageOf(i) is { } l && LanguageMatches(l, tag)).ToArray();
+        var gone = removedVariants.Select(i => i.Key).ToHashSet();
+        var next = before with
         {
-            Metadata = c.Metadata with { Languages = c.Metadata.Languages?.Where(l => !LanguageMatches(l, tag)).ToArray() is { Length: > 0 } rest ? rest : null },
-            Scripts = [.. c.Scripts.Where(s => s.Language is not { } l || !LanguageMatches(l, tag))],
-            Resources = [.. c.Resources.Where(r => r.Language is not { } l || !LanguageMatches(l, tag))],
-        }, $"Removed language {tag}" + (used > 0 ? $" and {Count(used, "variant")}" : ""));
+            Metadata = before.Metadata with { Languages = before.Metadata.Languages?.Where(l => !LanguageMatches(l, tag)).ToArray() is { Length: > 0 } rest ? rest : null },
+            Scripts = [.. before.Scripts.Where(s => !gone.Contains(s.Key))],
+            Resources = [.. before.Resources.Where(r => !gone.Contains(r.Key))],
+        };
+        next = PackageIdentity.WithoutTranslations(next, tag, out var translations, out var collapsed);
+        next = PackageIdentity.ClearDanglingReferences(before, next, out var cleared);
+        string first = next.Metadata.EffectiveLanguages[0];
+        IReadOnlyList<string> missing = LanguageMatches(first, "und") ? [] : PackageIdentity.MissingTranslation(next, first);
+
+        var notes = new List<string>();
+        if (removedVariants.Length > 0)
+            notes.Add($"{Count(removedVariants.Length, "variant")} in {tag} {(removedVariants.Length == 1 ? "is" : "are")} removed: {string.Join(", ", removedVariants.Select(i => $"{i.Kind} {i.Id}"))}.");
+        if (translations.Count > 0)
+            notes.Add($"The {tag} translation is removed from: {string.Join(", ", translations)}." + (collapsed.Count > 0 ? $" {Capital(string.Join(", ", collapsed))} had no other translation and become{(collapsed.Count == 1 ? "s" : "")} one text for every language." : ""));
+        if (cleared.Count > 0)
+            notes.Add($"The manifest member{(cleared.Count == 1 ? "" : "s")} {string.Join(", ", cleared)} named an id that no longer exists and {(cleared.Count == 1 ? "is" : "are")} cleared.");
+        var orphanedUsers = removedVariants.Where(i => i is PackageResource && !next.Resources.Any(r => r.Id == i.Id))
+            .SelectMany(i => PackageScripts.ReferencingResource(next, i.Id)).Select(s => s.Id).Distinct().ToArray();
+        if (orphanedUsers.Length > 0) notes.Add($"{string.Join(", ", orphanedUsers)} use{(orphanedUsers.Length == 1 ? "s" : "")} resources that are removed (scripts are not changed).");
+        if (missing.Count > 0)
+            notes.Add($"Warning: {first} becomes the first language, but {string.Join(", ", missing)} {(missing.Count == 1 ? "has" : "have")} no {first} translation; the package is not valid until you add {(missing.Count == 1 ? "it" : "them")} (a localized text must contain the first language).");
+        if (notes.Count > 0 && Confirm?.Invoke($"Remove the language {tag}?\n\n{string.Join("\n\n", notes)}", "Remove language") != true)
+        { Status = $"The language {tag} was not removed."; return false; }
+
+        // documents of removed script variants open in the Script editor are closed (asked when modified); cancel keeps everything
+        var removedLinks = links.Where(p => gone.Contains(p.Key)).ToArray();
+        if (removedLinks.Length > 0 && openScripts() is { } open && !await open.ClosePackageDocumentsAsync(l => removedLinks.Any(p => ReferenceEquals(p.Value, l))))
+        { Status = $"The language {tag} was not removed."; return false; }
+        if (document is null || !ReferenceEquals(document.Content, before)) { Status = $"The package changed; the language {tag} was not removed."; return false; }
+        if (!Edit(_ => next, $"Removed language {tag}" + (removedVariants.Length > 0 ? $" and {Count(removedVariants.Length, "variant")}" : "")
+                + (translations.Count > 0 ? $", {Count(translations.Count, "translation")}" : ""))) return false;
+        foreach (var (key, link) in removedLinks) { link.Close(); links.Remove(key); }
         if (LanguageMatches(PreviewLanguage, tag)) PreviewLanguage = PackageLanguages.FirstOrDefault() ?? "";
+        return true;
     }
 
-    void MoveLanguage(string? tag, int delta)
+    bool CanMoveLanguage(string? tag, int delta)
     {
-        if (document?.Content.Metadata.Languages is not { } list || tag is null) return;
+        if (tag is null || document?.Content.Metadata.Languages is not { } list) return false;
         int i = list.ToList().FindIndex(l => LanguageMatches(l, tag));
-        if (i < 0 || i + delta < 0 || i + delta >= list.Count) return;
-        var copy = list.ToList(); (copy[i], copy[i + delta]) = (copy[i + delta], copy[i]);
-        Edit(c => c with { Metadata = c.Metadata with { Languages = copy } }, $"{tag} is now {(i + delta == 0 ? "the first (default) language" : "earlier in the preference order")}");
+        return i >= 0 && i + delta >= 0 && i + delta < list.Count;
+    }
+
+    static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+
+    /// <summary>Moves a package language one place earlier (<paramref name="delta"/> −1) or later (+1) in the preference order (CP §9: the
+    /// first language is the default and the last fallback step). When the first language changes and localized texts have no translation
+    /// in the new first language, the author confirms (such texts are not valid until translated, CP §5.1).</summary>
+    public bool MoveLanguage(string? tag, int delta)
+    {
+        if (document?.Content.Metadata.Languages is not { } list || tag is null || document.IsReadOnly) return false;
+        int i = list.ToList().FindIndex(l => LanguageMatches(l, tag));
+        if (i < 0) return false;
+        int to = i + delta;
+        if (to < 0) { Status = $"{list[i]} is already the first (default) language."; return false; }
+        if (to >= list.Count) { Status = $"{list[i]} is already the last language."; return false; }
+        var copy = list.ToList(); (copy[i], copy[to]) = (copy[to], copy[i]);
+        if (!LanguageMatches(copy[0], list[0]) && PackageIdentity.MissingTranslation(document.Content, copy[0]) is { Count: > 0 } missing
+            && Confirm?.Invoke($"{copy[0]} becomes the first (default) language, but {string.Join(", ", missing)} {(missing.Count == 1 ? "has" : "have")} no {copy[0]} translation. "
+                + $"A localized text must contain the first language, so the package is not valid until you add {(missing.Count == 1 ? "it" : "them")}.\n\nMove {copy[0]} to the first place?", "Language order") != true)
+        { Status = "The language order was not changed."; return false; }
+        string where = to == 0 ? "the first (default) language" : to == copy.Count - 1 ? "the last language" : $"language {to + 1} of {copy.Count}";
+        return Edit(c => c with { Metadata = c.Metadata with { Languages = copy } }, $"{list[i]} is now {where} (preference order: {string.Join(", ", copy)})");
     }
 
     // ─────────────────────────── remove and replace ───────────────────────────
@@ -724,38 +907,23 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             notes.Add($"{string.Join(", ", users.Select(s => s.Id).Distinct())} load{(users.Count == 1 ? "s" : "")} it with LoadCharacter(\"{c.Id}\") and will no longer find it (scripts are not changed).");
         if (item is PackageResource r && content.Resources.Count(x => x.Id == r.Id) == 1 && PackageScripts.ReferencingResource(content, r.Id) is { Count: > 0 } rusers)
             notes.Add($"{string.Join(", ", rusers.Select(s => s.Id).Distinct())} use{(rusers.Count == 1 ? "s" : "")} it and will no longer find it (scripts are not changed).");
-        var m = content.Metadata;
-        string[] members = [.. new[] { ("defaultCharacter", m.DefaultCharacter, item is PackageCharacter), ("defaultScript", m.DefaultScript, item is PackageScript),
-            ("preview", m.Preview, item is PackageResource), ("icon", m.Icon, item is PackageResource), ("licenseText", m.LicenseText, item is PackageResource) }
-            .Where(x => x.Item3 && x.Item2 == item.Id && OnlyVariant(content, item)).Select(x => x.Item1)];
-        if (members.Length > 0) notes.Add($"The package member{(members.Length == 1 ? "" : "s")} {string.Join(", ", members)} name{(members.Length == 1 ? "s" : "")} it and will be cleared.");
-        if (notes.Count > 0 && Confirm?.Invoke($"Remove {item.Kind} \"{item.Id}\"?\n\n{string.Join("\n", notes)}", "Remove") != true) return;
+        var other = PackageIdentity.Variants(content, item).Where(v => v.Key != item.Key).ToArray();
+        if (other.Length > 0) notes.Add($"Only the {PackageIdentity.DescribeLanguage(PackageIdentity.LanguageOf(item))} variant is removed; \"{item.Id}\" keeps its {PackageIdentity.DescribeVariants(other)} variant{(other.Length == 1 ? "" : "s")}.");
+        // the manifest members that name the id are cleared when its last variant goes (package and character members alike)
+        var next = PackageIdentity.ClearDanglingReferences(content, content.Without(item.Key), out var cleared);
+        if (cleared.Count > 0) notes.Add($"The manifest member{(cleared.Count == 1 ? "" : "s")} {string.Join(", ", cleared)} name{(cleared.Count == 1 ? "s" : "")} it and will be cleared.");
+        bool asks = notes.Count > (other.Length > 0 ? 1 : 0);   // removing one variant of several, with nothing else affected, needs no question
+        if (asks && Confirm?.Invoke($"Remove {item.Kind} \"{item.Id}\"{(item is PackageCharacter ? "" : $" ({PackageIdentity.DescribeLanguage(PackageIdentity.LanguageOf(item))})")}?\n\n{string.Join("\n", notes)}", "Remove") != true)
+        { Status = $"{Capital(item.Kind)} {item.Id} was not removed."; return; }
         if (item is PackageScript && links.TryGetValue(item.Key, out var link))
         {
-            if (openScripts() is { } open && !await open.ClosePackageDocumentsAsync(l => ReferenceEquals(l, link))) return;
-            link.Close(); links.Remove(item.Key);
+            if (openScripts() is { } open && !await open.ClosePackageDocumentsAsync(l => ReferenceEquals(l, link))) { Status = $"Script {item.Id} was not removed."; return; }
         }
-        Edit(c0 =>
-        {
-            var n = c0.Without(item.Key);
-            var md = n.Metadata;
-            foreach (string member in members)
-                md = member switch
-                {
-                    "defaultCharacter" => md with { DefaultCharacter = null }, "defaultScript" => md with { DefaultScript = null },
-                    "preview" => md with { Preview = null }, "icon" => md with { Icon = null }, _ => md with { LicenseText = null },
-                };
-            return n with { Metadata = md };
-        }, $"Removed {item.Kind} {item.Id}");
+        if (document is null || !ReferenceEquals(document.Content, content)) { Status = $"The package changed; {item.Kind} {item.Id} was not removed."; return; }
+        if (!Edit(_ => next, $"Removed {item.Kind} {item.Id}" + (other.Length > 0 ? $" ({PackageIdentity.DescribeLanguage(PackageIdentity.LanguageOf(item))})" : "") + (cleared.Count > 0 ? $"; cleared {string.Join(", ", cleared)}" : ""))) return;
+        if (links.Remove(item.Key, out var removed)) removed.Close();
         RebuildTree(select: item switch { PackageCharacter => PackageNodeKind.Characters, PackageScript => PackageNodeKind.Scripts, _ => PackageNodeKind.Resources });
     }
-
-    static bool OnlyVariant(PackageContent content, PackageItem item) => item switch
-    {
-        PackageScript s => content.Scripts.Count(x => x.Id == s.Id) == 1,
-        PackageResource r => content.Resources.Count(x => x.Id == r.Id) == 1,
-        _ => true,
-    };
 
     void ReplaceSelected()
     {
@@ -811,9 +979,13 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
 
     // ─────────────────────────── audio ───────────────────────────
 
+    /// <summary>Audio that can be played: WAV, or MP3 with a declared <c>durationMs</c> (the duration the runtime plays, CP §8.1).</summary>
+    static bool CanPlay(PackageResource r) => r.Type == "audio/wav" || (r.Type == "audio/mpeg" && r.DurationMs is >= 1);
+
     void PlayAudio()
     {
         if (SelectedItem is not PackageResource r) return;
+        if (!CanPlay(r)) { Status = r.Type == "audio/mpeg" ? "Set durationMs first (the declared duration is what the runtime plays); Estimate fills it in." : $"{r.Type} is not audio."; return; }
         audio ??= new WindowsAudioSink(s => dispatcher.BeginInvoke(() => Status = s));
         try
         {
@@ -840,20 +1012,21 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         try { result = await Task.Run(() => PackageFiles.Validate(content, level)); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { Status = "Validation failed: " + ex.Message; return null; }
         if (disposed || document is null || generation != validationGeneration || document.Revision != revision) return result;   // superseded or outdated
-        lastValidation = result; lastValidationRevision = revision;
-        ShowDiagnostics(result.Diagnostics, level, stale: false);
-        string verdict = result.Result is { } r ? r switch { PackValidationResult.Valid => "valid", PackValidationResult.ValidUnchecked => "valid, partly unchecked", _ => "not valid" } : "not checked (authoring errors)";
-        ValidationSummary = $"{level}: {verdict} · {Count(result.Errors, "error")}, {Count(result.Warnings, "warning")}" + (result.TotalDiagnostics > result.Diagnostics.Count ? $" (showing {result.Diagnostics.Count} of {result.TotalDiagnostics})" : "");
+        lastValidation = result; lastValidationRevision = revision; lastValidationLabel = "validated";
+        ShowDiagnostics(result.Diagnostics, $"{level}: {Verdict(result.Result)} · {Count(result.Errors, "error")}, {Count(result.Warnings, "warning")}"
+            + (result.TotalDiagnostics > result.Diagnostics.Count ? $" (showing {result.Diagnostics.Count} of {result.TotalDiagnostics})" : ""), stale: false);
         if (!automatic) Status = ValidationSummary;
         return result;
     }
 
-    void ShowDiagnostics(IReadOnlyList<PackageDiagnostic> diagnostics, PackValidationLevel? level, bool stale)
+    /// <summary>Shows diagnostics with their summary (null: the error and warning counts); outdated ones (<paramref name="stale"/>) say what
+    /// produced them.</summary>
+    void ShowDiagnostics(IReadOnlyList<PackageDiagnostic> diagnostics, string? summary, bool stale)
     {
         Diagnostics.Clear();
         foreach (var d in diagnostics) Diagnostics.Add(new PackageDiagnosticRow(d, stale));
-        if (stale) ValidationSummary = "Outdated: the package changed since it was validated";
-        else if (level is null) ValidationSummary = $"{Count(diagnostics.Count(d => d.IsError), "error")}, {Count(diagnostics.Count(d => !d.IsError), "warning")}";
+        if (stale) ValidationSummary = $"Outdated: the package changed since it was {lastValidationLabel} ({Count(diagnostics.Count(d => d.IsError), "error")}, {Count(diagnostics.Count(d => !d.IsError), "warning")} then)";
+        else ValidationSummary = summary ?? $"{Count(diagnostics.Count(d => d.IsError), "error")}, {Count(diagnostics.Count(d => !d.IsError), "warning")}";
         // badges on the tree
         var worst = diagnostics.Where(d => d.Item is not null).GroupBy(d => d.Item!.Value).ToDictionary(g => g.Key, g => g.Any(d => d.IsError) ? PackSeverity.Error : PackSeverity.Warning);
         foreach (var node in AllNodes())
@@ -910,8 +1083,13 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
         root.Children[2].Title = $"Resources ({c.Resources.Count})";
         root.Children[3].Title = $"Localization ({string.Join(", ", c.Metadata.EffectiveLanguages)})";
         if (selectedNode is { Item: { } key } && c.Find(key) is null) SelectedNode = root;
-        // the open editor follows external changes of its item (replace, variant, rename elsewhere) but not its own edits
-        if (editor is PackageItemEditor ed && c.Find(ed.Key) is { } item && item.Id != ed.Id && !ReferenceEquals(item, null) && FocusIsOutside?.Invoke() != false) ShowSelection();
+        // the open editor follows external changes of its item (replace, variant, rename elsewhere) but not its own edits; otherwise
+        // its read-only details (declared entries, variants, users, path) follow every change and its drafts are kept
+        if (editor is PackageItemEditor ed && c.Find(ed.Key) is { } item)
+        {
+            if (item.Id != ed.Id && FocusIsOutside?.Invoke() != false) ShowSelection();
+            else ed.RefreshDetails(c);
+        }
     }
 
     /// <summary>True when the keyboard focus is not in the properties panel (the view sets it).</summary>
@@ -1032,7 +1210,7 @@ public sealed class PackageWorkspaceViewModel : ScriptObservable, IDisposable
             AddResourceFileCommand, NewTextResourceCommand, RemoveCommand, ReplaceCommand, OpenScriptCommand, OpenCharacterCommand, AddVariantCommand, PlayAudioCommand,
             UseAcsGuidCommand, UseEstimatedDurationCommand, SyncDeclarationsCommand })
             command.Refresh();
-        AddLanguageCommand.Refresh(); RemoveLanguageCommand.Refresh(); MoveLanguageUpCommand.Refresh(); OpenRecentCommand.Refresh();
+        AddLanguageCommand.Refresh(); RemoveLanguageCommand.Refresh(); MoveLanguageEarlierCommand.Refresh(); MoveLanguageLaterCommand.Refresh(); OpenRecentCommand.Refresh();
     }
 
     public void SavePanelSizes(double tree, double properties, double bottom)
@@ -1060,4 +1238,6 @@ public sealed class PackageLocalizationRow(string id, bool isScript, string type
     public string Type { get; } = type;
     public Dictionary<string, PackageLocalizationCell> Cells { get; } = new(StringComparer.OrdinalIgnoreCase);
     public PackageLocalizationCell? this[string language] => Cells.GetValueOrDefault(language);
+    /// <summary>The row as a screen reader announces it: "greeting, resource text/plain".</summary>
+    public override string ToString() => $"{Id}, {(IsScript ? "script" : "resource " + Type)}";
 }

@@ -22,6 +22,26 @@ public sealed class RecentDocumentsTests
     }
 
     [Fact]
+    public void ARecentEntryIsAnnouncedByItsTitleNotItsTypeName()
+    {
+        using var kit = new ShellTestKit();
+        string file = kit.Write("Guide.charscript", "x");
+        var item = new RecentDocumentItem(new RecentDocument(file, DocumentKind.Script, "", DateTime.UtcNow), DateTime.Now);
+        Assert.Equal(item.AutomationName, item.ToString());
+        Assert.StartsWith(item.Title + ",", item.ToString());
+        Assert.DoesNotContain(nameof(RecentDocumentItem), item.ToString());
+    }
+
+    [Fact]
+    public void ADiagnosticsFindingIsAnnouncedByItsTextNotItsTypeName()
+    {
+        var issue = new CharacterStudio.Core.DiagnosticIssue("edge-halo", "Edge halo", "Explanation", CharacterStudio.Core.IssueSeverity.Warning,
+            CharacterStudio.Core.IssueConfidence.Deterministic, default, new CharacterStudio.Core.DiagnosticLocation(0, 1) { AnimationName = "Wave" }, [], null, []);
+        var row = new FindingRow(issue);
+        Assert.Equal($"{row.Line1}: Edge halo", row.ToString());
+    }
+
+    [Fact]
     public void EquivalentWindowsPathsAreOneEntryAndTheLatestUseWins()
     {
         using var kit = new ShellTestKit();

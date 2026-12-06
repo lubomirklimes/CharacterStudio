@@ -7,7 +7,8 @@ namespace CharacterStudio.App;
 /// the recently used script files and the recently used packages. Nothing about a run (values, events, breakpoints) is stored.</summary>
 public sealed record ScriptSettings
 {
-    public const double DefaultFontSize = 13, MinFontSize = 8, MaxFontSize = 32;
+    /// <summary>The persisted font size range is the editor's zoom range, so every size the editor allows is kept across restarts.</summary>
+    public const double DefaultFontSize = 13, MinFontSize = ScriptEditor.MinimumFontSize, MaxFontSize = ScriptEditor.MaximumFontSize;
     public double FontSize { get; init; } = DefaultFontSize;
     public int TabWidth { get; init; } = 4;
     public double LeftPanelWidth { get; init; } = 270;

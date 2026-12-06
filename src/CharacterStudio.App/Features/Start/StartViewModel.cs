@@ -17,6 +17,8 @@ public sealed class RecentDocumentItem(RecentDocument document, DateTime nowLoca
     public bool Exists { get; } = document.Exists;
     public string ToolTip => Exists ? Document.Path : "This document no longer exists or cannot be accessed:\n" + Document.Path;
     public string AutomationName => $"{Title}, {KindLabel}, {WhenText}{(Exists ? "" : ", missing")}";
+    /// <summary>UI Automation names an items-control entry by its item's text; without this a screen reader announces the type name.</summary>
+    public override string ToString() => AutomationName;
 }
 
 /// <summary>

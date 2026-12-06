@@ -29,7 +29,7 @@ public partial class PackageWorkspaceView : UserControl
     /// <summary>True while the properties column is shown.</summary>
     internal bool PropertiesVisible => PropertiesSurface.Visibility == Visibility.Visible;
 
-    void Commit() => (model?.Editor as PackageEditorBase)?.Commit();
+    void Commit() => (model?.Editor as PackageEditorBase)?.CommitOnce();
 
     void Attach(PackageWorkspaceViewModel? next)
     {

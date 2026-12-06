@@ -4,10 +4,13 @@ using CharacterStudio.Core.Packaging;
 namespace CharacterStudio.App;
 
 /// <summary>One translation of localized text.</summary>
-public sealed class LocalizedTextEntry(string language, string text) : ScriptObservable
+public sealed class LocalizedTextEntry(string language, string text, string label = "Text") : ScriptObservable
 {
     string text = text;
     public string Language { get; } = language;
+    /// <summary>The name a screen reader announces for the field ("Package name (cs)").</summary>
+    public string AutomationName { get; } = $"{label} ({language})";
+    public override string ToString() => AutomationName;
     public string Text { get => text; set => Set(ref text, value ?? ""); }
 }
 
@@ -22,17 +25,21 @@ public sealed class LocalizedTextEditor : ScriptObservable
     bool localized;
     string plain;
 
-    public LocalizedTextEditor(PackageText? value, IReadOnlyList<string> languages, bool optional, Action changed)
+    public LocalizedTextEditor(PackageText? value, IReadOnlyList<string> languages, bool optional, Action changed, string label = "Text")
     {
-        this.optional = optional; this.changed = changed;
+        this.optional = optional; this.changed = changed; Label = label;
         localized = value is { IsLocalized: true };
         plain = value?.Text ?? value?.Display ?? "";
         foreach (string language in languages.Where(l => !string.Equals(l, "und", StringComparison.OrdinalIgnoreCase)))
-            Entries.Add(new(language, value?.For(language) ?? ""));
+            Entries.Add(new(language, value?.For(language) ?? "", label));
         // translations of languages the package does not list are kept (validation reports them)
         foreach (var (language, text) in value?.Translations ?? [])
-            if (!Entries.Any(e => string.Equals(e.Language, language, StringComparison.OrdinalIgnoreCase))) Entries.Add(new(language, text));
+            if (!Entries.Any(e => string.Equals(e.Language, language, StringComparison.OrdinalIgnoreCase))) Entries.Add(new(language, text, label));
     }
+
+    /// <summary>What the text is ("Package name"): the accessible name of its fields.</summary>
+    public string Label { get; }
+    public override string ToString() => Label;
 
     /// <summary>The object form (one text per language) instead of one string.</summary>
     public bool IsLocalized
@@ -78,6 +85,16 @@ public abstract class PackageEditorBase(PackageWorkspaceViewModel workspace) : S
     public bool IsReadOnly => Workspace.Document?.IsReadOnly ?? true;
     /// <summary>Writes the drafts into the package (no change: nothing happens).</summary>
     public abstract void Commit();
+    bool committing;
+    /// <summary>The view's commit (Enter, focus loss): a commit that asks a question (a rename with several variants) shows a message box,
+    /// which takes the focus from the field; that focus loss must not commit the same draft again and ask twice.</summary>
+    public void CommitOnce()
+    {
+        if (committing) return;
+        committing = true;
+        try { Commit(); }
+        finally { committing = false; }
+    }
     protected static string? Trimmed(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     protected static IReadOnlyList<string> List(string text) => [.. text.Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     /// <summary>Choices of an optional id reference: "" (none) and the ids.</summary>
@@ -114,8 +131,8 @@ public sealed class PackageMetadataEditor : PackageEditorBase
         id = m.Id; version = m.Version; copyright = m.Copyright ?? ""; license = m.License ?? ""; required = m.RequiredScriptVersion ?? "";
         licenseText = m.LicenseText ?? ""; preview = m.Preview ?? ""; icon = m.Icon ?? ""; defaultCharacter = m.DefaultCharacter ?? ""; defaultScript = m.DefaultScript ?? "";
         FormatVersion = m.FormatVersion;
-        Name = new LocalizedTextEditor(m.Name, m.EffectiveLanguages, optional: false, Commit);
-        Description = new LocalizedTextEditor(m.Description, m.EffectiveLanguages, optional: true, Commit);
+        Name = new LocalizedTextEditor(m.Name, m.EffectiveLanguages, optional: false, Commit, "Package name");
+        Description = new LocalizedTextEditor(m.Description, m.EffectiveLanguages, optional: true, Commit, "Package description");
         foreach (var a in m.Authors ?? []) Authors.Add(new PackageAuthorRow(a));
         HadAuthors = m.Authors is not null;
         baseline = m;
@@ -186,7 +203,19 @@ public abstract class PackageItemEditor : PackageEditorBase
     protected PackageItem? Current => Workspace.Document?.Content.Find(Key);
     protected string IdValue => idDraft.Trim();
     /// <summary>Restores the id draft (a rename the author cancelled).</summary>
-    protected void RevertId(string id) { idDraft = id; Changed(nameof(Id)); Changed(nameof(IdHint)); }
+    protected void RevertId(string id) { idDraft = id; Changed(nameof(Id)); Changed(nameof(IdHint)); ChangedAfterBinding(nameof(Id)); }
+    /// <summary>
+    /// A refused edit is reverted while WPF is still inside the control's own selection change. A notification raised now would move the
+    /// combo box's SelectedItem back without re-selecting the item, and a later one would then find SelectedItem unchanged: the control
+    /// would keep showing the refused value. So the notification is raised once, after the control has finished (immediately when no
+    /// dispatcher runs, as in non-UI callers).
+    /// </summary>
+    protected void ChangedAfterBinding(string property)
+    {
+        if (System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread) is { } dispatcher)
+            dispatcher.BeginInvoke(() => Changed(property), System.Windows.Threading.DispatcherPriority.DataBind);
+        else Changed(property);
+    }
     public string Path => Current?.Path ?? "(derived when the package is built)";
     public string Origin => Current switch
     {
@@ -196,6 +225,10 @@ public abstract class PackageItemEditor : PackageEditorBase
         _ => "Created in CharacterStudio",
     };
     public string Size => Current is { } i ? PackageAssets.FormatSize(i.Bytes.Length) : "";
+
+    /// <summary>Updates the read-only details derived from the package (declared entries, variants, users, path) after a change of the
+    /// package from anywhere (the workspace calls it on every content change); the author's drafts are kept.</summary>
+    internal virtual void RefreshDetails(PackageContent content) { Changed(nameof(Path)); Changed(nameof(Origin)); Changed(nameof(Size)); }
 }
 
 /// <summary>Properties of a character entry (CP §5.3).</summary>
@@ -208,8 +241,8 @@ public sealed class PackageCharacterEditor : PackageItemEditor
     {
         Info = info; Problem = problem;
         var langs = content.Metadata.EffectiveLanguages;
-        Name = new LocalizedTextEditor(item.Name, langs, optional: true, Commit);
-        Description = new LocalizedTextEditor(item.Description, langs, optional: true, Commit);
+        Name = new LocalizedTextEditor(item.Name, langs, optional: true, Commit, "Character display name");
+        Description = new LocalizedTextEditor(item.Description, langs, optional: true, Commit, "Character description");
         languages = string.Join(", ", item.Languages ?? []);
         preview = item.Preview ?? ""; icon = item.Icon ?? "";
         declareGuid = item.Guid is not null; ManifestGuid = item.Guid;
@@ -231,13 +264,19 @@ public sealed class PackageCharacterEditor : PackageItemEditor
     public string AcsGuid => Info?.Guid ?? "";
     public bool GuidMismatch => ManifestGuid is { } g && Info is { } i && g != i.Guid;
     public string AcsName => Info?.Name ?? "";
-    public string ReferencedBy { get; }
+    public string ReferencedBy { get; private set; }
     public string Summary => Info is { } i ? $"{i.Format}, {i.Width} × {i.Height}, {i.Animations.Count} animations, {i.States.Count} states" : Problem ?? "";
+
+    internal override void RefreshDetails(PackageContent content)
+    {
+        base.RefreshDetails(content);
+        if (Current is not PackageCharacter c) return;
+        ReferencedBy = string.Join(", ", PackageScripts.ReferencingCharacter(content, c.Id).Select(s => s.Id).Distinct()); Changed(nameof(ReferencedBy));
+    }
 
     public override void Commit()
     {
         if (IsReadOnly || Current is not PackageCharacter c) return;
-        if (IdValue != c.Id && IdValue != Baseline.Id && !Workspace.ConfirmCharacterRename(c, IdValue)) { RevertId(c.Id); return; }
         // a declared GUID is kept as written (a mismatching one too: validation reports it); "Use ACS GUID" replaces it
         string? guid = !declareGuid ? null : c.Guid ?? Info?.Guid;
         var next = c with
@@ -248,10 +287,15 @@ public sealed class PackageCharacterEditor : PackageItemEditor
         };
         next = Merge(next, (PackageCharacter)Baseline, c);
         if (next.Id == c.Id) next = next with { Path = c.Path };
+        if (next == c) { Baseline = next; return; }
+        // a rename keeps defaultCharacter naming the character; a refused or cancelled rename restores the id (the other drafts still apply)
+        if (!Workspace.ApplyItemEdit(c, next, $"Character {next.Id} changed"))
+        {
+            if (next.Id != c.Id) { RevertId(c.Id); Commit(); }
+            return;
+        }
         Baseline = next;
-        if (next == c) return;
-        ManifestGuid = guid; Changed(nameof(ManifestGuid)); Changed(nameof(GuidMismatch));
-        Workspace.Edit(content => Workspace.RenameReferences(content.With(next), c, next), $"Character {next.Id} changed");
+        ManifestGuid = next.Guid; Changed(nameof(ManifestGuid)); Changed(nameof(GuidMismatch));
     }
 
     /// <summary>Declares the ACS GUID (replacing a different declared value).</summary>
@@ -275,16 +319,27 @@ public sealed class PackageScriptEditor : PackageItemEditor
         language = item.Language ?? "";
         Languages = ["", .. content.Metadata.EffectiveLanguages.Where(l => !string.Equals(l, "und", StringComparison.OrdinalIgnoreCase))];
         if (item.Language is { } own && !Languages.Contains(own)) Languages = [.. Languages, own];
-        Title = new LocalizedTextEditor(item.Title, content.Metadata.EffectiveLanguages, optional: true, Commit);
+        Title = new LocalizedTextEditor(item.Title, content.Metadata.EffectiveLanguages, optional: true, Commit, "Script title");
         derive = item.DeriveDeclarations;
         entries = string.Join(", ", item.Entries);
         hostCharacters = string.Join(", ", item.HostCharacters);
         hostObjects = string.Join(", ", item.HostObjects.Select(h => h.Name + ":" + h.Interface));
         Declarations = PackageScripts.Declarations(item.Bytes.Span);
+        declaredFrom = item.Bytes;
     }
 
+    ReadOnlyMemory<byte> declaredFrom;
     /// <summary>What the SDK reads from the script text (null when it has syntax errors).</summary>
-    public PackageScriptDeclarations? Declarations { get; }
+    public PackageScriptDeclarations? Declarations { get; private set; }
+
+    /// <summary>The declarations follow the script text (applied from the Script editor, replaced, …).</summary>
+    internal override void RefreshDetails(PackageContent content)
+    {
+        base.RefreshDetails(content);
+        if (Current is not PackageScript s || s.Bytes.Equals(declaredFrom)) return;
+        Declarations = PackageScripts.Declarations(s.Bytes.Span); declaredFrom = s.Bytes;
+        Changed(nameof(Declarations)); Changed(nameof(DeclaredEntries)); Changed(nameof(DeclaredHostRequirements)); Changed(nameof(References));
+    }
     public string DeclaredEntries => Declarations is { } d ? string.Join(", ", d.Entries) : "(the script has syntax errors)";
     public string DeclaredHostRequirements => Declarations is { } d
         ? string.Join(", ", d.HostCharacters.Select(h => "HostCharacter " + h).Concat(d.HostObjects.Select(h => $"HostObject {h.Name} ({h.Interface})"))) is { Length: > 0 } t ? t : "none"
@@ -315,9 +370,21 @@ public sealed class PackageScriptEditor : PackageItemEditor
         };
         next = Merge(next, (PackageScript)Baseline, s);
         if (next.Id == s.Id && next.Language == s.Language) next = next with { Path = s.Path };
+        if (next == s) { Baseline = next; return; }
+        // id and language are checked (one variant per language; a rename asks whether all variants follow, defaultScript follows the
+        // logical id); a refused or cancelled change restores them and the other drafts still apply
+        if (!Workspace.ApplyItemEdit(s, next, $"Script {next.Id} changed"))
+        {
+            if (next.Id != s.Id || next.Language != s.Language) { RevertIdentity(s.Id, s.Language); Commit(); }
+            return;
+        }
         Baseline = next;
-        if (next == s) return;
-        Workspace.Edit(c => c.With(next), $"Script {next.Id} changed");
+    }
+
+    void RevertIdentity(string id, string? lang)
+    {
+        RevertId(id);
+        language = lang ?? ""; ChangedAfterBinding(nameof(Language));
     }
 }
 
@@ -335,7 +402,7 @@ public sealed class PackageResourceEditor : PackageItemEditor
         Languages = ["", .. content.Metadata.EffectiveLanguages.Where(l => !string.Equals(l, "und", StringComparison.OrdinalIgnoreCase))];
         if (item.Language is { } own && !Languages.Contains(own)) Languages = [.. Languages, own];
         duration = item.DurationMs?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
-        Description = new LocalizedTextEditor(item.Description, content.Metadata.EffectiveLanguages, optional: true, Commit);
+        Description = new LocalizedTextEditor(item.Description, content.Metadata.EffectiveLanguages, optional: true, Commit, "Resource description");
         Info = PackageAssets.DescribeResource(item.Type, item.Bytes.Span);
         textResource = PackageAssets.IsText(item.Type);
         text = textResource ? PackageAssets.DecodeText(item.Bytes.Span) : "";
@@ -354,8 +421,17 @@ public sealed class PackageResourceEditor : PackageItemEditor
     public string DurationMs { get => duration; set { if (Set(ref duration, value ?? "")) Changed(nameof(DurationHint)); } }
     public string DurationHint => !IsMpeg ? "" : int.TryParse(duration, out int d) && d is >= 1 and <= 600_000 ? "" : "Required for audio/mpeg: the logical duration in milliseconds, 1–600,000.";
     public LocalizedTextEditor Description { get; }
-    public string ReferencedBy { get; }
-    public string Variants { get; }
+    public string ReferencedBy { get; private set; }
+    public string Variants { get; private set; }
+
+    /// <summary>The variants and users follow renames and language changes of this or another variant.</summary>
+    internal override void RefreshDetails(PackageContent content)
+    {
+        base.RefreshDetails(content);
+        if (Current is not PackageResource r) return;
+        ReferencedBy = string.Join(", ", PackageScripts.ReferencingResource(content, r.Id).Select(s => s.Id).Distinct()); Changed(nameof(ReferencedBy));
+        Variants = string.Join(", ", content.Resources.Where(v => v.Id == r.Id).Select(v => v.Language ?? "neutral")); Changed(nameof(Variants));
+    }
     /// <summary>The text of a text resource (edited in the centre panel; committed when it loses focus).</summary>
     public string Text { get => text; set => Set(ref text, value ?? ""); }
 
@@ -382,8 +458,19 @@ public sealed class PackageResourceEditor : PackageItemEditor
         next = Merge(next, (PackageResource)Baseline, r);
         if (next.Id == r.Id && next.Language == r.Language) next = next with { Path = r.Path };
         if (next == r) { Baseline = next; return; }
-        if (next.Id != r.Id && !Workspace.ConfirmResourceRename(r, IdValue)) { RevertId(r.Id); return; }
+        // id and language are checked (one variant per language, one media type per id; a rename asks whether all variants follow and
+        // preview, icon and licenseText follow the logical id); a refused or cancelled change restores them and the other drafts still apply
+        if (!Workspace.ApplyItemEdit(r, next, $"Resource {next.Id} changed"))
+        {
+            if (next.Id != r.Id || next.Language != r.Language) { RevertIdentity(r.Id, r.Language); Commit(); }
+            return;
+        }
         Baseline = next;
-        Workspace.Edit(c => c.With(next), $"Resource {next.Id} changed");
+    }
+
+    void RevertIdentity(string id, string? lang)
+    {
+        RevertId(id);
+        language = lang ?? ""; ChangedAfterBinding(nameof(Language));
     }
 }

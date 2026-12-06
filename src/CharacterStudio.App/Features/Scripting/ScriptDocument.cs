@@ -107,7 +107,7 @@ public sealed class ScriptDocument : ScriptObservable
     void Write(string path)
     {
         if (ProtectedLocations.Contains(path))
-            throw new InvalidOperationException($"{path} is inside a protected directory (Open ▾ › Settings…); choose another folder.");
+            throw new InvalidOperationException($"{path} is inside a protected directory (☰ › Settings…); choose another folder.");
         string temp = path + ".tmp";
         File.WriteAllText(temp, text, HasByteOrderMark ? Utf8Bom : Utf8);
         File.Move(temp, path, overwrite: true);

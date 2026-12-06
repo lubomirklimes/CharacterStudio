@@ -91,7 +91,69 @@ public sealed partial class ScriptEditor : UserControl
         Editor.TextArea.TextView.MouseHover += OnMouseHover;
         Editor.TextArea.TextView.MouseHoverStopped += (_, _) => CloseHoverToolTip();
         Editor.TextArea.TextView.MouseLeave += (_, _) => CloseHoverToolTip();
+        Editor.TextArea.TextView.PreviewMouseRightButtonDown += OnTextRightButtonDown;
+        Editor.ContextMenu = CreateContextMenu();
         ShowEmpty();
+    }
+
+    // ───────────────────────────── context menu ─────────────────────────────
+
+    readonly List<RelayCommand> menuCommands = [];
+
+    /// <summary>The code's context menu: the editor's existing commands with their shortcuts (no command exists only here).</summary>
+    ContextMenu CreateContextMenu()
+    {
+        var menu = new ContextMenu { Name = "ScriptEditorContextMenu" };
+        AutomationPropertiesName(menu, "Code commands");
+        MenuItem Routed(RoutedUICommand command, string header) =>
+            new() { Header = header, Command = command, CommandTarget = Editor.TextArea };   // the gesture text comes from the routed command
+        MenuItem Item(string header, string gesture, Action action, Func<bool> enabled)
+        {
+            var command = new RelayCommand(action, enabled);
+            menuCommands.Add(command);
+            return new MenuItem { Header = header, InputGestureText = gesture, Command = command };
+        }
+        bool HasText() => current is not null;
+        bool CanEdit() => current is not null && !Editor.IsReadOnly;
+
+        menu.Items.Add(Routed(ApplicationCommands.Cut, "Cu_t"));
+        menu.Items.Add(Routed(ApplicationCommands.Copy, "_Copy"));
+        menu.Items.Add(Routed(ApplicationCommands.Paste, "_Paste"));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("_Find…", "Ctrl+F", ShowFind, HasText));
+        menu.Items.Add(Item("_Replace…", "Ctrl+H", ShowReplace, CanEdit));
+        menu.Items.Add(Item("Go to _Line…", "Ctrl+G", ShowGoToLine, HasText));
+        menu.Items.Add(Item("Go to _Definition", "F12", () => GoToDefinition(), HasText));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Complete _Word", "Ctrl+Space", () => ShowCompletion(explicitRequest: true), CanEdit));
+        menu.Items.Add(Item("Parameter _Info", "Ctrl+Shift+Space", () => ShowParameterInfo(), HasText));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Toggle Co_mment", "Ctrl+/", ToggleComment, CanEdit));
+        menu.Items.Add(Item("Comment _Selection", "Ctrl+K, Ctrl+C", CommentSelection, CanEdit));
+        menu.Items.Add(Item("_Uncomment Selection", "Ctrl+K, Ctrl+U", UncommentSelection, CanEdit));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Toggle _Breakpoint", "F9", ToggleBreakpointAtCaret, HasText));
+        menu.Items.Add(Item("Zoom In", "Ctrl+Plus", () => Zoom(+1), () => true));
+        menu.Items.Add(Item("Zoom Out", "Ctrl+Minus", () => Zoom(-1), () => true));
+        menu.Opened += (_, _) => { foreach (var c in menuCommands) c.Refresh(); };
+        return menu;
+
+        static void AutomationPropertiesName(DependencyObject d, string name) => System.Windows.Automation.AutomationProperties.SetName(d, name);
+    }
+
+    /// <summary>The code's context menu (its items run the editor's existing commands).</summary>
+    public ContextMenu CodeContextMenu => Editor.ContextMenu;
+
+    /// <summary>A right click outside the selection moves the caret there first, so Go to Definition, Parameter Info and Toggle Breakpoint
+    /// of the context menu act on the clicked position.</summary>
+    void OnTextRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (current is null || Editor.GetPositionFromPoint(e.GetPosition(Editor)) is not { } position) return;
+        int offset = current.Text.GetOffset(position.Location);
+        var selection = Editor.TextArea.Selection;
+        if (!selection.IsEmpty && selection.SurroundingSegment.Offset <= offset && offset <= selection.SurroundingSegment.EndOffset) return;
+        Editor.TextArea.ClearSelection();
+        Editor.TextArea.Caret.Position = position;
     }
 
     /// <summary>The AvalonEdit control (exposed for focus and advanced hosting; edit text through <see cref="Document"/>).</summary>
@@ -430,6 +492,7 @@ public sealed partial class ScriptEditor : UserControl
         e.Handled = true;
     }
 
+    /// <summary>The zoom range; <see cref="ScriptSettings"/> keeps the same range for the persisted size.</summary>
     public const double MinimumFontSize = 6, MaximumFontSize = 48;
 
     /// <summary>Changes the font size by <paramref name="steps"/> points (clamped) and raises <see cref="FontSizeChanged"/>.</summary>

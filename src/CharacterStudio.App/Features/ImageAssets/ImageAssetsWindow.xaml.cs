@@ -29,6 +29,8 @@ public partial class ImageAssetsWindow : Window
         Width=Math.Min(Width,Math.Max(MinWidth,SystemParameters.WorkArea.Width-24));
         Height=Math.Min(Height,Math.Max(MinHeight,SystemParameters.WorkArea.Height-24));
         if(mouthShape is {} shape){UseForMouthButton.Visibility=Visibility.Visible;UseForMouthButton.Content=$"Use for {shape}";Title=$"Image assets · {shape} mouth";}
+        var (blankWidth,blankHeight)=model.BlankImageDefaultSize(mouthShape!=null?preferredId:null);
+        WidthText.Text=blankWidth.ToString(CultureInfo.InvariantCulture);HeightText.Text=blankHeight.ToString(CultureInfo.InvariantCulture);
         ready=true;RefreshAssets(preferredId??model.LayerRows.ElementAtOrDefault(model.SelectedLayerIndex)?.ImageId);
         StatusText.Text=mouthShape!=null?$"Choose or import an image, then Use for {mouthShape} to put it in that shape's draft.":"New assets leave existing references unchanged. Use on layer is an explicit separate edit.";
     }

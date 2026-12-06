@@ -10,6 +10,7 @@ namespace CharacterStudio.App;
 public sealed record MouthTargetRow(MouthOverlayTargetReview Review,bool SourceFrame)
 {
     public string FrameText=>(Review.Frame+1).ToString(CultureInfo.InvariantCulture)+(SourceFrame?" (source)":"");
+    public override string ToString()=>"Frame "+FrameText;
     public string LayersText=>Review.LayerCount.ToString(CultureInfo.InvariantCulture);
     public string GeometryText=>!Review.Editable?"—":SourceFrame||Review.SameGeometry?"Same layers and offsets":"Different layers/offsets";
     public string ExistingText=>Review.ExistingShapes==0?"None":Review.ExistingDiffers?$"{Review.ExistingShapes} shape(s), will change":$"{Review.ExistingShapes} shape(s), unchanged";

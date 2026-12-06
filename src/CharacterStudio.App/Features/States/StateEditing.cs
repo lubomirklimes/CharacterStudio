@@ -4,10 +4,12 @@ namespace CharacterStudio.App;
 public sealed record StateMappingRow(int Index, string Name, bool Plays, bool Missing)
 {
     public int Number => Index + 1;
+    /// <summary>Screen-reader name of the row (list items otherwise announce the record).</summary>
+    public override string ToString() => Note.Length == 0 ? $"{Number}. {Name}" : $"{Number}. {Name}, {Note}";
     public string Note => Missing ? "missing" : Plays ? "plays" : "";
-    public string ToolTip => Missing ? $"No animation named '{Name}' exists; the scheduler skips it."
-        : Plays ? $"{Name} is the first usable mapping, so Play state and the request scheduler use it."
-        : $"{Name} is mapped but not used while an earlier mapping is usable (first-usable policy).";
+    public string ToolTip => Missing ? $"No animation named '{Name}' exists; the runtime skips it."
+        : Plays ? $"{Name} is the first usable mapping: Play state previews it. At run time the character picks one of the usable mappings at random."
+        : $"{Name} is a usable mapping: at run time the character may pick it at random. Play state previews only the first usable mapping.";
 }
 
 // States tab. Selection is shared with Play state (the playback StateCatalog); editing reuses the existing project

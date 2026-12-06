@@ -329,7 +329,7 @@ public sealed class CliPackageCommandTests : IDisposable
         Assert.True(notFound.ExitCode == 1, notFound.ToString());
         Assert.Equal("not-found", notFound.Error.GetProperty("error").GetString());
         Assert.Equal("", notFound.Stdout);
-        // the global usage lists the new commands; the ACS commands are unchanged
+        // without a command: a usage error with the command list on stderr (see CliContractTests for the whole contract)
         var usage = Run();
         Assert.Equal(64, usage.ExitCode);
         Assert.Contains("pack-extract <file.charpack> --out <new-folder>", usage.Stderr);

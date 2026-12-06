@@ -57,7 +57,7 @@ public partial class CharacterEditorWindow : Window
         model.ConfirmPrompt = text => Task.FromResult(MessageBox.Show(this, text, "CharacterStudio", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
         model.NamePrompt = (title, initial) =>
         {
-            var dialog = new AnimationNameDialog(new(title, initial, "Save", name => string.IsNullOrWhiteSpace(name) ? "Enter a name." : name.Trim().Length > 80 ? "Use at most 80 characters." : null)) { Owner = this };
+            var dialog = new AnimationNameDialog(new(title, initial, "Save", name => string.IsNullOrWhiteSpace(name) ? "Enter a name." : name.Trim().Length > 80 ? "Use at most 80 characters." : null, "Region name")) { Owner = this };
             return Task.FromResult(dialog.ShowDialog() == true ? dialog.AcceptedName : null);
         };
         model.SaveAsPathPrompt=()=>Task.FromResult(PickNewProjectDirectory(Path.GetFileName(model.ProjectDirectory??"character")+"-edited"));
@@ -80,19 +80,18 @@ public partial class CharacterEditorWindow : Window
         var menu=BuildOpenMenu();menu.PlacementTarget=e.OriginalSource as UIElement??Toolbar.OpenButton;menu.Placement=PlacementMode.Bottom;menu.IsOpen=true;
     }
     void OnFitToViewport(object sender,ExecutedRoutedEventArgs e)=>CanvasView.FitZoom();
-    /// <summary>Builds the Open dropdown: Open File…, then recent characters and projects (missing ones disabled), then list maintenance.</summary>
+    /// <summary>Builds the Open dropdown (the editor's file menu): New Character…, Open File…, Export ACD…, then recent characters and projects
+    /// (missing ones disabled), then list maintenance. Settings is not repeated here: it is in the application menu (☰) shared by every editor.</summary>
     public ContextMenu BuildOpenMenu()
     {
         var menu=new ContextMenu{Name="OpenMenu"};AutomationProperties.SetName(menu,"Open menu");
         menu.Items.Add(new MenuItem{Header="_New Character…",InputGestureText="Ctrl+N",Command=model.NewCharacterCommand});
         menu.Items.Add(new MenuItem{Header="_Open File…",InputGestureText="Ctrl+O",Command=model.OpenCommand});
-        // File › Export › ACD…: the only export of the whole character definition; per-animation exports stay on the toolbar.
-        var export=new MenuItem{Header="_Export"};
-        export.Items.Add(new MenuItem{Header="_ACD…",Command=model.ExportAcdCommand,ToolTip="The current project (applied edits) as a Microsoft Agent Character Description in a NEW folder; items that are not represented losslessly are listed in export-report.json."});
-        AutomationProperties.SetName(export,"Export");menu.Items.Add(export);
-        // the application's shared Settings (the same command as the application menu of every editor)
-        var settings=new MenuItem{Header="_Settings…",Command=AppCommands.Settings,CommandTarget=this,ToolTip="Protected directories that save, compile and export never write into."};
-        AutomationProperties.SetName(settings,"Settings");menu.Items.Add(settings);
+        menu.Items.Add(new Separator());
+        // The only export of the whole character definition, one click deep (per-animation exports Sheet and GIF stay on the toolbar).
+        var export=new MenuItem{Header="_Export ACD…",Command=model.ExportAcdCommand,
+            ToolTip="Export the current project (applied edits) as a Microsoft Agent Character Description (.acd) in a NEW folder; items that are not represented losslessly are listed in export-report.json. Requires an editable project."};
+        ToolTipService.SetShowOnDisabled(export,true);AutomationProperties.SetName(export,"Export ACD");menu.Items.Add(export);
         menu.Items.Add(new Separator());
         var items=RecentItems;
         if(items.Count==0)menu.Items.Add(new MenuItem{Header="No recent documents",IsEnabled=false});
@@ -132,7 +131,15 @@ public partial class CharacterEditorWindow : Window
             DefaultExt=".acs",AddExtension=true,CheckPathExists=true,OverwritePrompt=false,
             FileName=Path.GetFileName(model.ProjectDirectory??"character")+"-compiled.acs" };
         dialog.InitialDirectory=DialogFolders.ForOutput(DialogFolders.Parent(model.ProjectDirectory));
-        if(dialog.ShowDialog(this)==true)await model.CompileAsync(dialog.FileName);
+        // Never overwrite: an existing destination is refused in the dialog loop, before compilation starts, and the dialog is shown again
+        // with a free name next to it.
+        while(dialog.ShowDialog(this)==true)
+        {
+            if(CharacterEditorViewModel.CompileDestinationProblem(dialog.FileName) is not {} problem){await model.CompileAsync(dialog.FileName);return;}
+            MessageBox.Show(this,problem,"Compile ACS",MessageBoxButton.OK,MessageBoxImage.Information);
+            string free=CharacterEditorViewModel.SuggestFreeCompileName(dialog.FileName);
+            dialog.InitialDirectory=Path.GetDirectoryName(free);dialog.FileName=Path.GetFileName(free);
+        }
     }
     /// <summary>File › Export › ACD…: a new folder for the character description, its images and sounds.</summary>
     async void ExportAcd()

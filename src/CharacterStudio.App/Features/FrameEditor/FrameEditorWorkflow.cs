@@ -11,6 +11,7 @@ namespace CharacterStudio.App;
 public sealed record MouthShapeOption(MouthShape Shape, bool Defined, bool Selected)
 {
     public string ToolTip => Defined ? $"{Shape} is defined on this frame." : $"No {Shape} overlay on this frame yet.";
+    public override string ToString() => Defined ? $"{Shape}, defined" : $"{Shape}, not defined";
 }
 
 // Frame Editor workflows layered on the existing drafts and commands: the compact header, adding a layer with a chosen
@@ -66,6 +67,10 @@ public sealed partial class CharacterEditorViewModel
     public RelayCommand PreviewFrameSoundCommand { get; private set; } = null!;
     public RelayCommand ClearFrameSoundCommand { get; private set; } = null!;
     public string PreviewSoundHint => !HasFrameSound ? "No sound is assigned to this frame." : $"Play {SelectedFrameSound!.Id} once (independent of the Sound toggle)";
+    /// <summary>Frame Editor › Sound › +: import a WAV as a new sound and assign it to this frame (one Undo step).</summary>
+    public bool CanAddFrameSound => CanManageSounds && CanEditFrameControls;
+    public string AddFrameSoundHint => !CanEditFrameControls ? "Original ACS files are read-only. Decompile to add sounds." : !CanManageSounds ? SoundAuthoringHint
+        : $"Add sound… — import a WAV file ({ProjectDocument.SoundImportFormats}) as a new sound and play it on this frame (one Undo step)";
     public string ClearSoundHint => !CanEditFrameControls ? "Original ACS files are read-only." : !HasFrameSound ? "No sound is assigned." : "Remove the sound from this frame (one Undo step)";
 
     // ---- Transitions ----

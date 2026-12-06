@@ -1,0 +1,14 @@
+Version 1.0
+
+' Greets the user in English and waves twice.
+Dim Panda As Character
+
+Public Sub Main()
+    Set Panda = LoadCharacter("panda")
+    Panda.Scale = 0.6
+    Panda.Show
+    Panda.Speak "Hello! I am Panda."
+    Panda.Play "Wave"
+    Panda.Play "Wave"
+    Panda.Hide
+End Sub

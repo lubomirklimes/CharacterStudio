@@ -42,7 +42,7 @@
         <!-- Run and debug: entry, Run, Debug/Continue, Pause, Stop, Restart | Step Into/Over/Out, Toggle breakpoint -->
         <StackPanel x:Name="RunCommands" Orientation="Horizontal" AutomationProperties.Name="Run and debug commands">
             <ComboBox x:Name="EntrySelector" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" MinWidth="72" MaxWidth="160" Margin="2,0,2,0" VerticalAlignment="Center"
-                      AutomationProperties.Name="Entry procedure" ToolTip="Entry procedure (Public Sub) that Run and Debug start"/>
+                      AutomationProperties.Name="Entry procedure" ToolTip="{Binding EntryTip}"/>
             <Button x:Name="RunScriptButton" Tag="{StaticResource PlayIcon}" Content="_Run" Command="{Binding RunCommand}" AutomationProperties.Name="Run"
                     ToolTip="{Binding RunBlockedReason, Converter={x:Static local:ScriptToolbarView.RunTip}}"/>
             <Button x:Name="DebugScriptButton" Command="{Binding DebugCommand}" AutomationProperties.Name="Start debugging or continue">
@@ -77,8 +77,9 @@
             </Button>
             <Button x:Name="StopScriptButton" Tag="{StaticResource StopIcon}" Command="{Binding Session.StopCommand}" AutomationProperties.Name="Stop script"
                     ToolTip="Stop: cancel the run and end its instance (Shift+F5)"/>
-            <Button x:Name="RestartScriptButton" Tag="{StaticResource RestartIcon}" Command="{Binding Session.RestartCommand}" AutomationProperties.Name="Restart script"
-                    ToolTip="Restart the same snapshot and entry (Ctrl+Shift+F5)"/>
+            <Button x:Name="RestartScriptButton" Tag="{StaticResource RestartIcon}" Command="{Binding Session.RestartCommand}" AutomationProperties.Name="Restart script (same snapshot)"
+                    AutomationProperties.HelpText="Runs the last Run or Debug again from its snapshot; use Run or Debug to run the current text"
+                    ToolTip="Restart (same snapshot) — stop and run the last Run or Debug again: the same text, entry and, for a package script, the same package snapshot (Ctrl+Shift+F5). After editing the script or the package, use Run (Ctrl+F5) or Debug (F5)."/>
             <Separator Style="{StaticResource GroupSeparator}"/>
             <Button x:Name="StepIntoButton" Tag="{StaticResource StepIntoIcon}" Command="{Binding Session.StepIntoCommand}" AutomationProperties.Name="Step Into" ToolTip="Step Into (F11)"/>
             <Button x:Name="StepOverButton" Tag="{StaticResource StepOverIcon}" Command="{Binding Session.StepOverCommand}" AutomationProperties.Name="Step Over" ToolTip="Step Over (F10)"/>

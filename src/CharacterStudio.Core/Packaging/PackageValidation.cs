@@ -112,12 +112,22 @@ public sealed record PackageValidation(PackValidationLevel Level, PackValidation
                     _ => index < written.Resources.Count ? written.Resources[index] : null,
                 };
             else if (byPath.TryGetValue(d.Path, out var found)) item = found;
-            var source = SourceOf(d.Code, level);
+            var source = SourceOf(d, level);
             yield return new PackageDiagnostic(source, d.Severity, d.Code, d.Message, d.Path, item?.Key, item?.Kind, item?.Id, d.Line, d.Column, d.Detail);
         }
     }
 
-    /// <summary>The level a code belongs to (CP §12.1): open checks are structure, entry reads and parsing content, the rest deep.</summary>
+    /// <summary>The level a diagnostic belongs to (CP §12.1): open checks are structure, entry reads and parsing content, the rest deep.
+    /// A CharacterScript warning that validation passes through (its <see cref="PackDiagnostic.Code"/> is the CharacterScript code and
+    /// <see cref="PackDiagnostic.Detail"/> repeats it) comes from the script check of the validated level: content, or deep with the
+    /// package's characters, resources and interfaces.</summary>
+    internal static PackageDiagnosticSource SourceOf(PackDiagnostic d, PackValidationLevel level) =>
+        IsPassedThroughScriptWarning(d) ? (level == PackValidationLevel.Deep ? PackageDiagnosticSource.Deep : PackageDiagnosticSource.Content)
+        : SourceOf(d.Code, level);
+
+    static bool IsPassedThroughScriptWarning(PackDiagnostic d) =>
+        d.Severity == PackSeverity.Warning && d.Detail is { Length: > 0 } detail && string.Equals(detail, d.Code, StringComparison.Ordinal);
+
     static PackageDiagnosticSource SourceOf(string code, PackValidationLevel level) => code switch
     {
         PackCodes.Decompression or PackCodes.Integrity or PackCodes.ContentTypeMismatch or PackCodes.CharacterInvalid or PackCodes.CharacterMismatch

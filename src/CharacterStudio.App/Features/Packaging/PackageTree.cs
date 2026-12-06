@@ -43,4 +43,6 @@ public sealed record PackageDiagnosticRow(PackageDiagnostic Diagnostic, bool IsS
     public string Item => Diagnostic.ItemKind is { } k ? $"{k} {Diagnostic.ItemId}" : "package";
     public string Location => Diagnostic.HasSourcePosition ? $"{Diagnostic.Location} {Diagnostic.Line}:{Diagnostic.Column}" : Diagnostic.Location;
     public string Message => Diagnostic.Message;
+    /// <summary>The row as a screen reader announces it (not the record's member dump).</summary>
+    public override string ToString() => $"{Severity} {Code}, {Item}: {Message}" + (IsStale ? " (outdated)" : "");
 }

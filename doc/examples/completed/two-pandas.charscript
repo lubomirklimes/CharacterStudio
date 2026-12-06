@@ -1,0 +1,28 @@
+Version 1.0
+
+Dim Panda As Character
+Dim Buddy As Character
+
+Public Sub Main()
+    Set Panda = LoadCharacter("panda")
+    Set Buddy = LoadCharacter("buddy")
+    Panda.Scale = 0.4
+    Buddy.Scale = 0.4
+    Buddy.Left = 170
+
+    Parallel
+    Branch
+        Panda.Show
+        Panda.Play "Wave"
+    Branch
+        Buddy.Show
+        Buddy.Speak "Hi, Panda!"
+    End Parallel
+
+    Parallel
+    Branch
+        Panda.Hide
+    Branch
+        Buddy.Hide
+    End Parallel
+End Sub

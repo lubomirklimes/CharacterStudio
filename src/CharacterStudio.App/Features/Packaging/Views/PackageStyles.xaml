@@ -42,9 +42,9 @@
     <DataTemplate x:Key="LocalizedText" DataType="{x:Type local:LocalizedTextEditor}">
         <StackPanel>
             <DockPanel>
-                <CheckBox DockPanel.Dock="Right" Content="Per language" IsChecked="{Binding IsLocalized}" IsEnabled="{Binding CanLocalize}" Margin="6,0,0,0" VerticalAlignment="Center"
+                <CheckBox DockPanel.Dock="Right" Content="Per language" IsChecked="{Binding IsLocalized}" AutomationProperties.Name="{Binding Label, StringFormat='{}{0}: per language'}" IsEnabled="{Binding CanLocalize}" Margin="6,0,0,0" VerticalAlignment="Center"
                           ToolTip="One text per package language (the object form; it must include the first language)"/>
-                <TextBox Text="{Binding Plain, UpdateSourceTrigger=PropertyChanged}" Tag="commit">
+                <TextBox Text="{Binding Plain, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="{Binding Label}">
                     <TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Style.Triggers>
                         <DataTrigger Binding="{Binding IsLocalized}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBox.Style>
                 </TextBox>
@@ -52,7 +52,7 @@
             <ItemsControl ItemsSource="{Binding Entries}" Visibility="{Binding IsLocalized, Converter={StaticResource BoolToVisibility}}" Focusable="False">
                 <ItemsControl.ItemTemplate><DataTemplate>
                     <DockPanel Margin="0,1"><TextBlock DockPanel.Dock="Left" Text="{Binding Language}" Width="44" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                        <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="{Binding Language}"/></DockPanel>
+                        <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="{Binding AutomationName}"/></DockPanel>
                 </DataTemplate></ItemsControl.ItemTemplate>
             </ItemsControl>
         </StackPanel>

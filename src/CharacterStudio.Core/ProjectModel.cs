@@ -182,6 +182,10 @@ public sealed class ProjectImage
 public sealed class ProjectSound
 {
     public string Id { get; set; } = "";
+    /// <summary>True for a sound imported in CharacterStudio (Add sound): its bytes are a validated WAV of the import contract and carry no
+    /// source provenance (offset and checksum 0). Omitted when false, so imported and replaced source sounds are written unchanged.</summary>
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsAuthored { get; set; }
     public uint Checksum { get; set; }
     public uint SourceOffset { get; set; }
     public ProjectBlob Original { get; set; } = new();

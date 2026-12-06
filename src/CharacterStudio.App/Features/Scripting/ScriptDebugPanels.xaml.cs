@@ -20,22 +20,34 @@ public partial class ScriptDebugPanelsView : UserControl
     public ScriptDebugPanelsView()
     {
         InitializeComponent();
-        // The event list follows new events while it shows the newest one (scrolling up to read older events stops following).
+        // The event list follows new events while it shows the newest one (scrolling up to read older events stops following). A new run
+        // always brings the list back to the newest events, and so does showing the Events page or changing a filter while following.
         ((INotifyCollectionChanged)EventGrid.Items).CollectionChanged += (_, e) =>
         {
-            if (e.Action != NotifyCollectionChangedAction.Add || EventGrid.Items.Count == 0 || !followEvents) return;
-            EventGrid.ScrollIntoView(EventGrid.Items[EventGrid.Items.Count - 1]);
+            if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems?.OfType<ScriptEventItem>().Any(i => i.IsRunStart) == true) followEvents = true;
+            if (e.Action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)) return;
+            ScrollEventsToLatest();
         };
         EventGrid.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) =>
         {
-            if (e.ExtentHeightChange == 0) followEvents = e.VerticalOffset + e.ViewportHeight >= e.ExtentHeight - 1;
+            if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0) followEvents = e.VerticalOffset + e.ViewportHeight >= e.ExtentHeight - 1;
         }));
+        EventGrid.IsVisibleChanged += (_, _) => { if (EventGrid.IsVisible) ScrollEventsToLatest(); };
         DataContextChanged += (_, _) =>
         {
             if (observed is not null) observed.Suspended -= OnSuspended;
             observed = DataContext as ScriptDebugSession;
             if (observed is not null) observed.Suspended += OnSuspended;
         };
+    }
+
+    /// <summary>The Events list follows the newest events (false after the user scrolled up to older ones, until the next run starts).</summary>
+    public bool FollowsLatestEvents => followEvents;
+
+    void ScrollEventsToLatest()
+    {
+        if (!followEvents || EventGrid.Items.Count == 0) return;
+        EventGrid.ScrollIntoView(EventGrid.Items[EventGrid.Items.Count - 1]);
     }
 
     /// <summary>The workspace whose diagnostics the Diagnostics page lists (null: the page is empty).</summary>

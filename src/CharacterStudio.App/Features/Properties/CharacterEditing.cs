@@ -12,6 +12,7 @@ public sealed record DiagnosticRow(ProjectDiagnostic Diagnostic)
     public string Glyph => Diagnostic.Severity switch { DiagnosticSeverity.Error => "", DiagnosticSeverity.Warning => "", _ => "" };
     public string Color => Diagnostic.Severity switch { DiagnosticSeverity.Error => "#A33A28", DiagnosticSeverity.Warning => "#9A6A00", _ => "#3A5F8F" };
     public string Message => Diagnostic.Message;
+    public override string ToString() => $"{SeverityText}: {Message}";
     public string ToolTip => (Diagnostic.Severity switch
     {
         DiagnosticSeverity.Error => "Blocks Compile ACS.",

@@ -49,8 +49,9 @@ public sealed class PropertiesViewModel : INotifyPropertyChanged, IDisposable
             return states.Length == 0 ? "Not used by any state" : string.Join(", ", states);
         }
     }
-    public string ImagesText => C == null ? "" : $"{C.Images.Length} images";
-    public string SoundsText => C == null ? "" : $"{C.Sounds.Length} sounds";
+    public string ImagesText => C == null ? "" : Count(C.Images.Length, "image");
+    public string SoundsText => C == null ? "" : Count(C.Sounds.Length, "sound");
+    static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
     public string AnimationsText => C == null ? "" : $"{C.Animations.Length} animations · {C.States.Count} states";
 
     // Retained summaries (also used by tests and diagnostics).
@@ -85,6 +86,9 @@ public sealed class PropertiesViewModel : INotifyPropertyChanged, IDisposable
             case nameof(CharacterEditorViewModel.DiagnosticsSummary): Raise(nameof(DiagnosticsHeader)); break;
             case nameof(IDocumentInspectionSession.DocumentPath): Raise(nameof(DocumentPath)); break;
             case nameof(IDocumentInspectionSession.Features): Raise(nameof(PreviewFeatures)); break;
+            // Adding or removing a sound or image replaces the loaded character's asset tables without a new document.
+            case nameof(CharacterEditorViewModel.AssetSoundIds) or nameof(CharacterEditorViewModel.ImageAssetIds):
+                Raise(nameof(SoundsText)); Raise(nameof(ImagesText)); Raise(nameof(AssetSummary)); break;
             case nameof(IDocumentInspectionSession.SelectedAnimationIndex) or "StateNames":
                 Raise(nameof(AnimationName)); Raise(nameof(AnimationFacts)); Raise(nameof(AnimationStates)); Raise(nameof(AnimationsText)); break;
             case nameof(IDocumentInspectionSession.FrameRows) or nameof(IDocumentInspectionSession.SelectedFrameIndex):

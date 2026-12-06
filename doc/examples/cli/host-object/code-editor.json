@@ -1,0 +1,9 @@
+{
+  "interface": "CodeEditor",
+  "members": [
+    { "name": "HighlightLine", "kind": "sub", "parameters": [ { "name": "Line", "type": "Long" } ] },
+    { "name": "ShowHint", "kind": "sub", "parameters": [ { "name": "Message", "type": "String" } ] },
+    { "name": "LineCount", "kind": "function", "parameters": [], "returns": "Long" }
+  ],
+  "events": []
+}

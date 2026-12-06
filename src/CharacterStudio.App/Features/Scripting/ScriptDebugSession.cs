@@ -51,7 +51,7 @@ public sealed class ScriptDebugSession : ScriptObservable, IDisposable
     ScriptSourceMap? map;
     ScriptBreakpointSet? sessionBreakpoints, breakpoints;
     string? entry, pauseReason, lastRefusal, failureText;
-    bool debug, entryStarted, suspensionShown, stoppedByUser, keepsListening, disposed, finishing;
+    bool debug, entryStarted, suspensionShown, stoppedByUser, keepsListening, disposed, finishing, restarting;
     ScriptSessionState? finalState;
     ScriptExecutionError? finalError;
     IReadOnlyList<ScriptDebugVariable>? moduleData;
@@ -329,9 +329,10 @@ public sealed class ScriptDebugSession : ScriptObservable, IDisposable
         }
         entryExecution = started.Execution;
         LastRefusal = null;
-        Events.AddNote(host.LogicalTimeMs, ScriptEventCategory.Lifecycle, "session-started",
-            (debug ? "Debugging " : "Running ") + entry + " of " + (snapshot.Document.Title) + Invariant($" (execution #{entryExecution.Id})")
-            + (package is not null ? " from the package snapshot " + package.Description : ""), executionId: entryExecution.Id);
+        int number = Events.BeginRun();
+        Events.AddRunStart(host.LogicalTimeMs, "session-started",
+            Invariant($"Run {number}: ") + (restarting ? "Restart (same snapshot) — " : "") + (debug ? "Debugging " : "Running ") + entry + " of " + (snapshot.Document.Title)
+            + Invariant($" (execution #{entryExecution.Id})") + (package is not null ? " from the package snapshot " + package.Description : ""), executionId: entryExecution.Id);
         Refresh();
         return true;
 
@@ -399,13 +400,37 @@ public sealed class ScriptDebugSession : ScriptObservable, IDisposable
     }
 
     /// <summary>Stops the run and starts the same snapshot and entry again (with the current breakpoints).</summary>
-    public bool Restart()
+    public bool Restart() => Restart(out _);
+
+    /// <summary>
+    /// Stops the run and starts the immutable snapshot of the last run again: the same analyzed text, entry and mode (Run or Debug, with the
+    /// current breakpoints) and, for a package script, the same package snapshot (later package edits are not part of it). The restart is
+    /// refused, with the reason, when the script text changed since that run (it would not be the text in the editor): a fresh Run or
+    /// Debug runs the current text. <see cref="RestartAttempted"/> reports the outcome.
+    /// </summary>
+    public bool Restart(out string? refusal)
     {
-        if (snapshot is not { } s || entry is not { } e) return false;
+        if (snapshot is not { } s || entry is not { } e) { refusal = "Nothing to restart: Run or Debug the script first."; RestartAttempted?.Invoke(this, refusal); return false; }
+        if (s.Version != s.Document.Version)
+        {
+            refusal = "the script text changed since the last run, and Restart repeats that run's snapshot. Use Run (Ctrl+F5) or Debug (F5) to run the current text.";
+            LastRefusal = "Restart refused: " + refusal;
+            Events.AddNote(host.LogicalTimeMs, ScriptEventCategory.Lifecycle, "session-refused", LastRefusal, isError: true);
+            RestartAttempted?.Invoke(this, refusal);
+            return false;
+        }
         var b = sessionBreakpoints; bool d = debug;
         Stop();
-        return Start(s, e, b, d, out _, packageRun);
+        restarting = true;
+        bool started;
+        try { started = Start(s, e, b, d, out refusal, packageRun); }
+        finally { restarting = false; }
+        RestartAttempted?.Invoke(this, started ? null : refusal);
+        return started;
     }
+
+    /// <summary>A Restart was attempted: null when the snapshot runs again, else the reason it was refused.</summary>
+    public event EventHandler<string?>? RestartAttempted;
 
     /// <summary>Applies the breakpoints of <paramref name="set"/> (bound to the session's snapshot) to the running instance.</summary>
     public void UpdateBreakpoints(ScriptBreakpointSet set)

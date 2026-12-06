@@ -163,12 +163,21 @@
                     <CheckBox Content="Debugger" IsChecked="{Binding ShowDebugger}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <CheckBox Content="Host calls" IsChecked="{Binding ShowHostCalls}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <CheckBox Content="Runtime" IsChecked="{Binding ShowRuntime}" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="Agent events (frames, mouth shapes, words, positions and balloon reveal are not listed)"/>
+                    <CheckBox x:Name="LatestRunOnlyBox" Content="Latest run only" IsChecked="{Binding ShowLatestRunOnly}" Margin="0,0,8,0" VerticalAlignment="Center"
+                              ToolTip="Show only the events of the latest run (the earlier runs stay in the log)"/>
                     <Button x:Name="ClearEventsButton" Style="{StaticResource SmallAction}" Content="Clear" Command="{Binding ClearCommand}" AutomationProperties.Name="Clear events"/>
                     <TextBlock Text="{Binding Summary}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                 </WrapPanel>
                 <DataGrid x:Name="EventGrid" Style="{StaticResource PanelGrid}" ItemsSource="{Binding Items}" MouseDoubleClick="EventDoubleClick" AutomationProperties.Name="Event list"
-                          EnableRowVirtualization="True" ToolTip="Double-click an event with a line to show it">
+                          EnableRowVirtualization="True" ToolTip="Double-click an event with a line to show it. Each run starts with a highlighted “Run N” row; the list follows the latest events.">
                     <DataGrid.RowStyle><Style TargetType="DataGridRow"><Style.Triggers>
+                        <!-- the first row of each run separates it from the previous runs -->
+                        <DataTrigger Binding="{Binding IsRunStart}" Value="True">
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource AccentSoftBorderBrush}"/>
+                            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+                        </DataTrigger>
                         <DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{StaticResource ErrorBrush}"/></DataTrigger>
                     </Style.Triggers></Style></DataGrid.RowStyle>
                     <DataGrid.Columns>

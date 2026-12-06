@@ -1,0 +1,14 @@
+Version 1.0
+
+' Pozdraví česky a dvakrát zamává.
+Dim Panda As Character
+
+Public Sub Main()
+    Set Panda = LoadCharacter("panda")
+    Panda.Scale = 0.6
+    Panda.Show
+    Panda.Speak "Ahoj! Já jsem panda."
+    Panda.Play "Wave"
+    Panda.Play "Wave"
+    Panda.Hide
+End Sub

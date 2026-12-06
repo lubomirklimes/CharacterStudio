@@ -12,6 +12,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        AccessKeyPolicy.Register();
         Shell = CreateShell(() => Shutdown());
         // A damaged protected-directory list is reported, never treated as "nothing protected" without notice.
         if (CharacterStudio.Imaging.ProtectedLocations.SettingsError is { } error)

@@ -312,6 +312,9 @@ public static class BatchImportService
         var existing = project.Model.States.ToDictionary(s => s.Name, s => (IReadOnlyList<string>)s.Animations, StringComparer.OrdinalIgnoreCase);
         var previous = settings.States.ToDictionary(c => (c.State.ToUpperInvariant(), c.Animation.ToUpperInvariant()));
         return StateSuggestions.Suggest(settings.Files.Where(f => f.Include).Select(f => f.Name), existing)
-            .Select(s => previous.TryGetValue((s.State.ToUpperInvariant(), s.Animation.ToUpperInvariant()), out var p) ? p : new BatchStateChoice { State = s.State, Animation = s.Animation, Reason = s.Reason }).ToList();
+            .Select(s => previous.TryGetValue((s.State.ToUpperInvariant(), s.Animation.ToUpperInvariant()), out var p) ? p
+                // a suggestion for a state the character already has names that state as the character spells it (IdlingLevel1)
+                : new BatchStateChoice { State = project.Model.States.FirstOrDefault(x => x.Name.Equals(s.State, StringComparison.OrdinalIgnoreCase))?.Name ?? s.State, Animation = s.Animation, Reason = s.Reason })
+            .ToList();
     }
 }

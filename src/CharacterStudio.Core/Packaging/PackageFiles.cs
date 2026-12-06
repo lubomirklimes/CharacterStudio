@@ -158,7 +158,7 @@ public static class PackageFiles
         try { full = Path.GetFullPath(output); }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return Fail(null, "The output path is not valid: " + ex.Message); }
         if (!full.EndsWith(Extension, StringComparison.OrdinalIgnoreCase)) return Fail(full, $"Choose a {Extension} output file.");
-        if (ProtectedLocations.Contains(full)) return Fail(full, $"{full} is inside a protected directory (Open ▾ › Settings…); choose another folder.");
+        if (ProtectedLocations.Contains(full)) return Fail(full, $"{full} is inside a protected directory (☰ › Settings…); choose another folder.");
         foreach (string source in sourceFiles ?? [])
             if (SamePath(source, full)) return Fail(full, $"{Path.GetFileName(full)} is a source file of this package; choose another output file.");
         if (Directory.Exists(full)) return Fail(full, "A folder has that name.");
@@ -195,7 +195,7 @@ public static class PackageFiles
             {
                 Delete(temporary);
                 return new(false, full, 0, null, 0, 0, 0, report, diagnostics,
-                    opened.Succeeded ? "The package is not valid (see Diagnostics): nothing was written." : "The written archive does not open: " + opened.Error + ". Nothing was written.");
+                    opened.Succeeded ? "The package is not valid (see Diagnostics): nothing was written." : "The written archive does not open: " + opened.Error?.ToString().TrimEnd('.') + ". Nothing was written.");
             }
             cancellation.ThrowIfCancellationRequested();
             File.Move(temporary, full, overwrite: true);

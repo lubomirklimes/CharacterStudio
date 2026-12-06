@@ -63,7 +63,7 @@
             <TextBox Style="{StaticResource IdBox}" Text="{Binding Id, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Script id"/>
             <TextBlock Style="{StaticResource Hint}" Text="{Binding IdHint}"/>
             <TextBlock Style="{StaticResource Label}" Text="Language (empty: language-neutral)"/>
-            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="Script language"/>
+            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" local:SelectorResync.IsEnabled="True" AutomationProperties.Name="Script language"/>
             <TextBlock Style="{StaticResource Label}" Text="Title"/>
             <ContentControl Content="{Binding Title}" ContentTemplate="{StaticResource LocalizedText}" Focusable="False"/>
             <CheckBox Content="Entries and host requirements follow the script" IsChecked="{Binding DeriveDeclarations}" Margin="0,8,0,0"
@@ -100,7 +100,7 @@
             <TextBox Style="{StaticResource IdBox}" Text="{Binding Id, UpdateSourceTrigger=PropertyChanged}" Tag="commit" AutomationProperties.Name="Resource id"/>
             <TextBlock Style="{StaticResource Hint}" Text="{Binding IdHint}"/>
             <TextBlock Style="{StaticResource Label}" Text="Language (empty: language-neutral)"/>
-            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="Resource language"/>
+            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" local:SelectorResync.IsEnabled="True" AutomationProperties.Name="Resource language"/>
             <TextBlock Style="{StaticResource Label}" Text="Media type"/>
             <TextBlock Style="{StaticResource Value}" Text="{Binding Type}"/>
             <StackPanel Visibility="{Binding IsMpeg, Converter={StaticResource BoolToVisibility}}">

@@ -237,11 +237,11 @@ public partial class PixelEditorWindow : Window
     }
     async void ApplyClick(object sender,RoutedEventArgs e)=>await RunAsync(draft.CommitPendingAsync,"Transform applied (unsaved).");
     void CancelClick(object sender,RoutedEventArgs e){if(!Idle)return;draft.CancelPending();pixels=draft.Pixels;DrawImage();RefreshControls();Status("Preview canceled; no edit applied.");}
-    void HelpClick(object sender,RoutedEventArgs e)=>MessageBox.Show(this,"B Pencil · E Eraser · F Fill · L Line\nR Rectangle · Shift+R Filled rectangle · S Select · M Move\nCtrl+A Select all · Ctrl+C/X/V Copy/Cut/Paste · Delete Clear\nCtrl+Z/Y Global Undo/Redo · Enter Apply · Escape Cancel/deselect\nArrow keys move a pending preview by one pixel.\nMiddle-drag pans. Copy/paste stays within this image.\nPaste overwrites all indices, including transparency, and clips at edges.","Pixel editor shortcuts");
+    void HelpClick(object sender,RoutedEventArgs e)=>MessageBox.Show(this,EditingShortcuts.PixelEditorHelp,"Pixel editor shortcuts");
     async void EditorKeyDown(object sender,KeyEventArgs e)
     {
         if(e.OriginalSource is TextBoxBase||busy)return;
-        bool ctrl=(Keyboard.Modifiers&ModifierKeys.Control)!=0,shift=(Keyboard.Modifiers&ModifierKeys.Shift)!=0;
+        bool ctrl=(Keyboard.Modifiers&ModifierKeys.Control)!=0;
         if(e.Key==Key.Escape){e.Handled=true;if(drawing)CancelDrag();else if(draft.HasPending)CancelClick(sender,e);else{draft.Select(null);DrawOverlay();RefreshControls();}return;}
         if(!Idle)return;
         if(draft.HasPending)
@@ -253,24 +253,28 @@ public partial class PixelEditorWindow : Window
             }
             return;
         }
-        e.Handled=true;
-        if(ctrl)switch(e.Key)
+        var modifiers=Keyboard.Modifiers;
+        if(EditingShortcuts.IsUndo(e.Key,modifiers)){e.Handled=true;await RunAsync(()=>draft.NavigateAsync(false),"Global edit undone.");return;}
+        if(EditingShortcuts.IsRedo(e.Key,modifiers)){e.Handled=true;await RunAsync(()=>draft.NavigateAsync(true),"Global edit redone.");return;}
+        if(modifiers==(ModifierKeys.Control|ModifierKeys.Shift)&&e.Key==Key.A){e.Handled=true;draft.Select(null);DrawOverlay();RefreshControls();Status("Selection cleared.");return;}
+        if(ctrl)
         {
-            case Key.A:draft.Select(new(0,0,session.Width,session.Height));DrawOverlay();RefreshControls();break;
-            case Key.C:CopyClick(sender,e);break;
-            case Key.X:await RunAsync(draft.CutAsync,"Selection cut (unsaved).");break;
-            case Key.V:PasteClick(sender,e);break;
-            case Key.Z:await RunAsync(()=>draft.NavigateAsync(false),"Global edit undone.");break;
-            case Key.Y:await RunAsync(()=>draft.NavigateAsync(true),"Global edit redone.");break;
-            default:e.Handled=false;break;
+            if(modifiers!=ModifierKeys.Control)return;
+            e.Handled=true;
+            switch(e.Key)
+            {
+                case Key.A:draft.Select(new(0,0,session.Width,session.Height));DrawOverlay();RefreshControls();break;
+                case Key.C:CopyClick(sender,e);break;
+                case Key.X:await RunAsync(draft.CutAsync,"Selection cut (unsaved).");break;
+                case Key.V:PasteClick(sender,e);break;
+                default:e.Handled=false;break;
+            }
+            return;
         }
-        else switch(e.Key)
-        {
-            case Key.B:SetTool("Pencil");break;case Key.E:SetTool("Eraser");break;case Key.F:SetTool("Fill");break;case Key.L:SetTool("Line");break;
-            case Key.R:SetTool(shift?"Filled":"Rectangle");break;case Key.S:SetTool("Select");break;case Key.M:SetTool("Move");break;
-            case Key.Delete:await RunAsync(draft.ClearAsync,"Selection cleared (unsaved).");break;
-            default:e.Handled=false;break;
-        }
+        if(e.Key==Key.Delete&&modifiers==ModifierKeys.None){e.Handled=true;await RunAsync(draft.ClearAsync,"Selection cleared (unsaved).");return;}
+        // Tool letters (shared with the canvas Edit tools) never steal keys from a focused combo box or Alt access keys.
+        if(e.OriginalSource is ComboBox or ComboBoxItem||Keyboard.FocusedElement is ComboBox or ComboBoxItem)return;
+        if(EditingShortcuts.PixelToolFor(e.Key,modifiers) is {} chosen){e.Handled=true;SetTool(chosen);}
     }
     void PanDown(object sender,MouseButtonEventArgs e)
     {

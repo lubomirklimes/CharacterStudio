@@ -169,7 +169,7 @@
                     <Button x:Name="RuntimeShowButton" Style="{StaticResource LabeledAction}" Content="Show" Command="{Binding RuntimeShowCommand}" AutomationProperties.Name="Show character" ToolTip="Show: plays the Showing state (if any), then the character is visible"/>
                     <Button x:Name="RuntimeHideButton" Style="{StaticResource LabeledAction}" Content="Hide" Command="{Binding RuntimeHideCommand}" AutomationProperties.Name="Hide character" ToolTip="Hide: plays the Hiding state (if any), then the preview shows nothing"/>
                     <CheckBox x:Name="RuntimeIdleBox" Content="Idle" IsChecked="{Binding RuntimeIdleEnabled}" VerticalAlignment="Center" Margin="6,0,10,0" AutomationProperties.Name="Idle animations"
-                              ToolTip="Idle: while visible and quiet, play IdlingLevel1, 2 and 3 animations (CharacterRuntime timing: first after 5 s, then every 3 s)"/>
+                              ToolTip="Idle: while visible and quiet, play IdlingLevel1, 2 and 3 animations (CharacterRuntime timing: the first after 4 s of quiet, then 4 s after each idle animation ends)"/>
                     <CheckBox x:Name="RuntimeBalloonBox" Content="Balloon" IsChecked="{Binding RuntimeBalloonEnabled}" VerticalAlignment="Center" AutomationProperties.Name="Word balloon"
                               ToolTip="Show the word balloon for Speak and Think in this session (default: the character's Style)"/>
                 </WrapPanel>

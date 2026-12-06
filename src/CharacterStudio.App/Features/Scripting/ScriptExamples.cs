@@ -3,21 +3,23 @@ using System.Reflection;
 
 namespace CharacterStudio.App;
 
-/// <summary>A script the Script editor offers under New ▾: the empty template or an embedded example.</summary>
+/// <summary>A script the Script editor offers under New ▾: the empty script or an embedded example.</summary>
 public sealed record ScriptExample(string Title, string FileName, string Text)
 {
     public override string ToString() => Title;
 }
 
 /// <summary>
-/// The template of New Script and the bundled examples: unchanged copies of CharacterRuntime.Conformance <c>examples/script</c> (MIT; the
-/// authoritative CharacterScript examples) that run with character bindings alone. Each example names the character ids it loads; bind
+/// The empty script of New Script and the bundled examples: unchanged copies of CharacterRuntime.Conformance <c>examples/script</c> (MIT;
+/// the authoritative CharacterScript examples) that run with character bindings alone. Each example names the character ids it loads; bind
 /// them in the Bindings panel.
 /// </summary>
 public static class ScriptExamples
 {
+    /// <summary>New ▾ › Empty script (Ctrl+N): only the required version declaration and an empty <c>Main</c> entry, so the script is
+    /// valid and runnable at once; no character and no example code.</summary>
     public static ScriptExample Template { get; } = new("Empty script", "Untitled.charscript",
-        "Version 1.0\r\n\r\nDim Guide As Character\r\n\r\nPublic Sub Main()\r\n    Set Guide = LoadCharacter(\"guide\")\r\n    Guide.Show\r\n    Guide.Speak \"Hello!\"\r\n    Guide.Hide\r\nEnd Sub\r\n");
+        "Version 1.0\r\n\r\nPublic Sub Main()\r\n\r\nEnd Sub\r\n");
 
     static IReadOnlyList<ScriptExample>? bundled;
     /// <summary>The embedded examples in file-name order.</summary>

@@ -24,7 +24,7 @@
             </CheckBox>
             <WrapPanel x:Name="CharacterCommands" Orientation="Horizontal" KeyboardNavigation.TabNavigation="Continue">
                 <Button x:Name="OpenButton" Tag="{StaticResource OpenIcon}" Content="_Open ▾" Command="local:CharacterEditorCommands.ShowOpenMenu" AutomationProperties.Name="Open"
-                        ToolTip="Open a file or a recently used character or project (Ctrl+O opens the file dialog)"/>
+                        ToolTip="New Character, Open File, Export ACD and recently used characters and projects (Ctrl+O opens the file dialog)"/>
                 <Button x:Name="DecompileButton" Tag="{StaticResource DecompileIcon}" Content="_Decompile" Command="{Binding DecompileCommand}" AutomationProperties.Name="Decompile ACS"
                         ToolTip="Decompile ACS — create an editable project in a NEW folder"/>
                 <Separator Style="{StaticResource StripSeparator}"/>
@@ -43,7 +43,7 @@
                 <Button x:Name="UndoButton" Tag="{StaticResource UndoIcon}" Command="{Binding UndoCommand}" AutomationProperties.Name="Undo"
                         ToolTip="Undo — applied project edit (Ctrl+Z outside text fields)"/>
                 <Button x:Name="RedoButton" Tag="{StaticResource RedoIcon}" Command="{Binding RedoCommand}" AutomationProperties.Name="Redo"
-                        ToolTip="Redo — applied project edit (Ctrl+Y outside text fields)"/>
+                        ToolTip="Redo — applied project edit (Ctrl+Y or Ctrl+Shift+Z outside text fields)"/>
             </WrapPanel>
         </DockPanel>
     </Border>

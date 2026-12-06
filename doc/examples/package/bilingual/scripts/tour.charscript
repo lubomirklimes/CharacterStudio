@@ -1,0 +1,25 @@
+Version 1.0
+
+' A second script with two entry procedures.
+Dim Panda As Character
+
+Public Sub Main()
+    ShowPanda
+    Panda.Speak LoadResString("greeting-text"), Audio:=LoadResource("greeting-voice")
+    Panda.Play "Wave"
+    Farewell
+End Sub
+
+Public Sub Farewell()
+    ShowPanda
+    Panda.Speak LoadResString("bye-text"), Audio:=LoadResource("bye")
+    Panda.Hide
+End Sub
+
+Sub ShowPanda()
+    If Panda Is Nothing Then
+        Set Panda = LoadCharacter("panda")
+        Panda.Scale = 0.6
+    End If
+    Panda.Show
+End Sub

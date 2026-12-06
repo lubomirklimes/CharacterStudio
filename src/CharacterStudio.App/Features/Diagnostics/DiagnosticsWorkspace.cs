@@ -26,11 +26,13 @@ public sealed class FindingRow(DiagnosticIssue issue) : INotifyPropertyChanged
     public string ToolTip => $"{Issue.Title} ({Issue.RuleId}, {ConfidenceText})\n{Issue.Explanation}";
     /// <summary>The project changed after the analysis in a way that affects this finding; it is kept, marked, and not trusted until reanalysis.</summary>
     public bool IsStale { get => stale; set { if (stale == value) return; stale = value; PropertyChanged?.Invoke(this, new(nameof(IsStale))); PropertyChanged?.Invoke(this, new(nameof(Line1))); } }
+    /// <summary>The list item's UI Automation name (without it a screen reader announces the type name).</summary>
+    public override string ToString() => $"{Line1}: {Line2}";
 }
 
 public sealed record DiagnosticProfileItem(string Id, string Name, bool IsBuiltIn, string Description)
 {
-    public override string ToString() => IsBuiltIn ? Name : Name + " (custom)";
+    public override string ToString() => IsBuiltIn || Name.EndsWith(" (custom)", StringComparison.Ordinal) ? Name : Name + " (custom)";
 }
 
 /// <summary>

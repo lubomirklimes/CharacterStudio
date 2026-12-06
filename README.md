@@ -5,6 +5,10 @@ previews, edits and compiles characters, edits, runs and debugs CharacterScript 
 builds CharacterPack packages, and includes a command-line tool for inspection, export, compilation, script validation
 and package builds.
 
+## Documentation
+
+User guide with tutorials and reference: [English](doc/en/README.md) | [Čeština](doc/cs/README.md).
+
 ## Platform and format support
 
 - Windows 10 or later, x64.
@@ -88,7 +92,7 @@ dotnet publish src/CharacterStudio.App -c Release -r win-x64 --self-contained tr
 ## Protected directories
 
 Save, compile, export and package builds never write into protected directories or their subfolders. Nothing is protected by default:
-add folders under Open ▾ › Settings… in the Character editor (stored per user in `%LOCALAPPDATA%\CharacterStudio\protected-directories.json`,
+add folders under ☰ › Settings… in any editor (stored per user in `%LOCALAPPDATA%\CharacterStudio\protected-directories.json`,
 also read by the CLI), or list them in `AGENTSTUDIO_PROTECTED_ROOTS` separated by `;`. `AGENTSTUDIO_CORPUS` is always protected.
 
 ## Downloads
@@ -99,20 +103,27 @@ Extract an archive and run `CharacterStudio.App.exe` or `characterstudio.exe`; n
 
 ## Command-line tool
 
-`characterstudio` inspects, scans and decompiles ACS files, exports frames, sprite sheets and mouth overlays,
-compiles and verifies editable projects and exports ACD sources. Run it without arguments to list its commands.
-
-```
-dotnet run --project src/CharacterStudio.Cli -c Release -- inspect <file.acs>
-```
-
-### CharacterScript and CharacterPack commands
+`characterstudio` inspects, scans and decompiles ACS files, exports frames, sprite sheets and mouth overlays, compiles and
+verifies editable projects, exports ACD sources, validates and inspects CharacterScript, and builds, inspects, validates and
+extracts CharacterPack packages. `characterstudio --help` lists every command; `characterstudio <command> --help` describes
+one (both on stdout, exit code 0). From source: `dotnet run --project src/CharacterStudio.Cli -c Release -- <command> ...`.
 
 | Command | Purpose |
 | --- | --- |
+| `inspect <file.acs>` | The character as JSON (ACS 2.x reader model; ACS 1.5 with its loading report). |
+| `scan <directory> --json <report.json> [--recursive] [--overwrite]` | Parses every `*.acs`; writes a report file (`schemaVersion` 2). Here `--json` names the report file (`--out` is a synonym). |
+| `export-frames <file.acs> --animation <name> --out <directory> [--overwrite]` | `frame-NNNN.png`, `contact-sheet.png` and `frames.json` of one animation. |
+| `export-sprite-sheet <file.acs> --animation <name> --out <file.png> [--columns 6] [--overwrite]` | One animation as a PNG sprite sheet. |
+| `export-mouth <file.acs> --animation <name> --frame <index> --shape <shape> --out <file.png> [--overwrite]` | One frame with its mouth overlay; shapes `Closed`, `Wide1`–`Wide4`, `Medium`, `Narrow` (case-insensitive). |
+| `decompile <file.acs> --out <new-directory> [--allow-partial]` | An editable project from an ACS file. |
+| `compile-project <project-directory> --out <new-file.acs>` | An ACS file from an editable project. |
+| `verify-compiled <project-directory> --acs <file.acs> [--reloaded-project <directory>]` / `verify-project <file.acs> --project <directory>` | Compare a compiled file with its project (exit code 2 when different). |
+| `export-acd <project-directory \| file.acs> --out <new-directory> [--name <stem>] [--allow-partial]` | Microsoft Agent Character Editor sources. |
+| `project-inspect <project-directory>` / `project-export-sprite-sheet <project-directory> --animation <name> --out <file.png> [--columns 6] [--overwrite]` | Project summary (its `schemaVersion` is the project format's) and a sprite sheet without compiling. |
+| `mouth-anchors <file.acs \| project-directory>` | Read-only mouth anchor diagnostics. |
 | `script-validate <file.charscript \| file.charpack>` | Syntax and semantic validation with source locations; `--package <file.charpack>` also checks character, resource, animation and state names. |
 | `script-inspect <file.charscript \| file.charpack>` | Version, entry points, procedures and signatures, variables, constants, types, arrays, events, host bindings, static and dynamic references. |
-| `pack-create <characterpack.json \| folder> --out <file.charpack>` | Builds a package from a manifest and the files it names; computes sizes and hashes; validates at all levels before writing. |
+| `pack-create <characterpack.json \| folder> --out <file.charpack> [--overwrite]` | Builds a package from a manifest and the files it names; computes sizes and hashes; validates at all levels before writing. |
 | `pack-inspect <file.charpack>` | Identity, digest, characters, scripts, resources, languages, host requirements and verified entry hashes. |
 | `pack-validate <file.charpack> [--level structure\|content\|deep]` | SDK validation (default deep) with entry paths, items and script line/column. |
 | `pack-extract <file.charpack> --out <new-folder>` | Writes the manifest and the original entries; the folder rebuilds with `pack-create`. |
@@ -120,11 +131,29 @@ dotnet run --project src/CharacterStudio.Cli -c Release -- inspect <file.acs>
 In a package, `--script <id>` chooses the script (default: the package's `defaultScript`) and `--language <tag>` is a preferred
 language from which the variant is selected as CharacterPack §9 does (the tag or a shorter prefix such as `cs` for `cs-CZ`, else the
 language-neutral variant, else the first package language); the output names the selected variant's language.
-`--interface <file.json>` (repeatable) adds a host interface description. Every command accepts `--help`, works
-non-interactively and, with `--json`, prints one JSON document (`schemaVersion` 1) on stdout; errors are JSON on stderr.
-Exit codes: `0` success (valid), `1` operational failure (missing file, existing output, protected directory, I/O),
-`2` invalid script or package (nothing is written), `64` usage error. Outputs are never overwritten without
-`--overwrite` (`pack-create` only); `pack-extract` needs a new or empty folder.
+`--interface <file.json>` (repeatable) adds a host interface description. The script and package commands print text or, with
+`--json`, one JSON document (`schemaVersion` 1); the ACS and project commands always print JSON or a one-line summary.
+
+**Arguments.** Every command takes one input and its options in any order; `--` ends the options. Unknown options, options of
+another command, missing required options, repeated options (except `--interface`), options without a value, invalid values
+(such as `--columns 0` or `--shape 3`) and extra arguments are usage errors, reported before any file is read.
+
+**Exit codes and errors.** `0` success (valid, equal); `1` operational failure; `2` invalid content or failed verification
+(invalid script or package, verification difference, scan with failed files, source changed during `export-frames`; the report is
+on stdout); `3` a damaged ACS 1.5 file would be imported partially by `decompile` or `export-acd` (report on stdout, nothing
+written; rerun with `--allow-partial`); `64` usage error; `130` cancelled with Ctrl+C. Results go to stdout; errors (exit codes 1,
+64 and 130) are one JSON object on stderr, `{"error": <code>, "message": <text>}`, with the codes `usage`, `not-found`,
+`access-denied`, `output-exists`, `destination-not-empty`, `protected-directory`, `invalid-destination`, `invalid-argument`,
+`invalid-json`, `not-supported`, `io-error`, `cancelled`, `internal-error`, or the ACS reader's own code (such as `signature` or
+`animation-limit`).
+
+**Outputs are never overwritten silently.** `export-sprite-sheet`, `export-mouth`, `project-export-sprite-sheet`, `scan` and
+`pack-create` replace an existing file only with `--overwrite`, through a temporary file, so a failed or interrupted command leaves
+it unchanged. `export-frames` writes into a new or empty folder; a folder that is not empty needs `--overwrite`, which replaces only
+the files the command writes (`frame-NNNN.png`, `contact-sheet.png`, `frames.json`), deletes stale `frame-NNNN.png` files and keeps
+every other file and subfolder; the files are staged next to the folder and published when complete, `frames.json` last.
+`compile-project`, `decompile` and `export-acd` never replace anything; `pack-extract` needs a new or empty folder. No command writes
+into a protected directory, through a symbolic link or junction, or onto its input.
 
 Extract, edit, validate and rebuild a package:
 
@@ -141,5 +170,5 @@ a package with the same digest and entry hashes.
 ## Runtime
 
 CharacterStudio uses the public API of [CharacterRuntime.NET](https://github.com/lubomirklimes/CharacterRuntime.NET)
-through its NuGet packages, version 1.0.0: `CharacterRuntime.Acs`, `CharacterRuntime.Core`, `CharacterRuntime.Wpf`,
+through its NuGet packages, version 1.1.0: `CharacterRuntime.Acs`, `CharacterRuntime.Core`, `CharacterRuntime.Wpf`,
 `CharacterRuntime.Script`, `CharacterRuntime.Pack` and `CharacterRuntime.ScriptPack`.

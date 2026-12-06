@@ -12,11 +12,13 @@
                 <TextBlock Text="Languages (preferred first):" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <ComboBox x:Name="LanguageList" ItemsSource="{Binding PackageLanguages}" MinWidth="70" Margin="0,0,4,0" VerticalAlignment="Center" AutomationProperties.Name="Package languages"
                           ToolTip="The package languages; the first is the default"/>
-                <Button Style="{StaticResource Small}" Margin="0,0,4,0" Tag="{StaticResource MoveUpIcon}" Content="First" Command="{Binding MoveLanguageUpCommand}" CommandParameter="{Binding SelectedItem, ElementName=LanguageList}"
-                        AutomationProperties.Name="Move language earlier" ToolTip="Move the selected language earlier: the first language is the default"/>
+                <Button Style="{StaticResource Small}" Margin="0,0,4,0" Tag="{StaticResource MoveUpIcon}" Content="Move earlier" Command="{Binding MoveLanguageEarlierCommand}" CommandParameter="{Binding SelectedItem, ElementName=LanguageList}"
+                        AutomationProperties.Name="Move language earlier" ToolTip="Move the selected language one place earlier in the preference order (the first language is the default)"/>
+                <Button Style="{StaticResource Small}" Margin="0,0,4,0" Tag="{StaticResource MoveDownIcon}" Content="Move later" Command="{Binding MoveLanguageLaterCommand}" CommandParameter="{Binding SelectedItem, ElementName=LanguageList}"
+                        AutomationProperties.Name="Move language later" ToolTip="Move the selected language one place later in the preference order"/>
                 <Button Style="{StaticResource Small}" Margin="0,0,12,0" Tag="{StaticResource DeleteIcon}" Content="Remove" Command="{Binding RemoveLanguageCommand}" CommandParameter="{Binding SelectedItem, ElementName=LanguageList}"
-                        AutomationProperties.Name="Remove language" ToolTip="Remove the selected language from the package languages"/>
-                <TextBox x:Name="NewLanguage" Width="70" Margin="0" VerticalAlignment="Center" AutomationProperties.Name="New language tag" ToolTip="A BCP 47 language tag, for example cs or de-CH"/>
+                        AutomationProperties.Name="Remove language" ToolTip="Remove the selected language with its script and resource variants and its translations (you confirm a list first)"/>
+                <TextBox x:Name="NewLanguage" Text="{Binding NewLanguageText, UpdateSourceTrigger=PropertyChanged}" Width="70" Margin="0" VerticalAlignment="Center" AutomationProperties.Name="New language tag" ToolTip="A BCP 47 language tag, for example cs or de-CH"/>
                 <Button Style="{StaticResource Small}" Margin="4,0,0,0" Tag="{StaticResource PlusIcon}" Content="Add language" Command="{Binding AddLanguageCommand}" CommandParameter="{Binding Text, ElementName=NewLanguage}"
                         ToolTip="Add the typed language tag to the package languages"/>
             </WrapPanel>

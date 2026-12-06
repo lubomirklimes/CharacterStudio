@@ -1,0 +1,21 @@
+Version 1.0
+
+' My first CharacterScript program.
+Dim Panda As Character
+
+Public Sub Main()
+    Set Panda = LoadCharacter("panda")
+    Panda.Scale = 0.6
+    Panda.Show
+    Panda.Speak "Hello! I am Panda."
+    Sleep 500
+    WaveTimes 2
+    Panda.Hide
+End Sub
+
+Sub WaveTimes(ByVal count As Long)
+    Dim i As Long
+    For i = 1 To count
+        Panda.Play "Wave"
+    Next i
+End Sub

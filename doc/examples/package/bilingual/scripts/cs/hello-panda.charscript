@@ -1,0 +1,14 @@
+Version 1.0
+
+' Czech variant: the panda bows instead of waving.
+Dim Panda As Character
+
+Public Sub Main()
+    Set Panda = LoadCharacter("panda")
+    Panda.Scale = 0.6
+    Panda.Show
+    Panda.Speak LoadResString("greeting-text"), Audio:=LoadResource("greeting-voice")
+    Sleep 500
+    Panda.Play "Greet"
+    Panda.Hide
+End Sub

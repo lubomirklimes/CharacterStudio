@@ -151,7 +151,8 @@ public partial class CharacterCanvasView
         }
     }
 
-    /// <summary>Tool shortcuts of the Edit workspace (window-wide, never while typing in a text field): V M P B E I G L U (Shift+U), [ ], Ctrl+A, Ctrl+Shift+A.</summary>
+    /// <summary>Tool shortcuts of the Edit workspace (window-wide, never while typing in a text field or a combo box): V M P B E I G L U (Shift+U)
+    /// W (Shift+W) O, [ ], Ctrl+A, Ctrl+Shift+A, Ctrl+Shift+I. Letters are shared with the pixel editor (<see cref="EditingShortcuts"/>).</summary>
     void WorkspaceKeyDown(KeyEventArgs e)
     {
         if (ActiveEditor is not { EditMode: true } vm || Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or ComboBox || compareDragging) return;
@@ -161,14 +162,8 @@ public partial class CharacterCanvasView
         if (modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.I) { if (vm.InvertSelectionCommand.CanExecute(null)) vm.InvertSelectionCommand.Execute(null); e.Handled = true; return; }
         if (modifiers is not (ModifierKeys.None or ModifierKeys.Shift)) return;
         if (e.Key is Key.OemOpenBrackets or Key.OemCloseBrackets) { vm.StepBrushSize(e.Key == Key.OemCloseBrackets ? 1 : -1); e.Handled = true; DrawCompareOverlay(); return; }
-        CanvasTool? tool = (e.Key, modifiers) switch
-        {
-            (Key.V, ModifierKeys.None) => CanvasTool.MoveLayer, (Key.M, ModifierKeys.None) => CanvasTool.Rectangle, (Key.P, ModifierKeys.None) => CanvasTool.Pencil,
-            (Key.B, ModifierKeys.None) => CanvasTool.Brush, (Key.E, ModifierKeys.None) => CanvasTool.Eraser, (Key.I, ModifierKeys.None) => CanvasTool.Eyedropper,
-            (Key.G, ModifierKeys.None) => CanvasTool.Fill, (Key.L, ModifierKeys.None) => CanvasTool.Line, (Key.U, ModifierKeys.None) => CanvasTool.RectangleShape,
-            (Key.U, ModifierKeys.Shift) => CanvasTool.FilledRectangle, (Key.W, ModifierKeys.None) => CanvasTool.SelectColor, (Key.W, ModifierKeys.Shift) => CanvasTool.MagicWand,
-            (Key.O, ModifierKeys.None) => CanvasTool.Lasso, _ => null,
-        };
+        // The letter table is shared with the indexed pixel editor (EditingShortcuts), so equivalent tools use the same keys.
+        CanvasTool? tool = EditingShortcuts.CanvasToolFor(e.Key, modifiers);
         if (tool is not { } chosen) return;
         // Bitmap tools exist for editable projects only; a read-only ACS keeps its selection tools.
         if (vm.IsInspectionOnly && chosen is not (CanvasTool.Rectangle or CanvasTool.SelectColor or CanvasTool.MagicWand or CanvasTool.Lasso)) return;

@@ -1,0 +1,37 @@
+{
+  "characterpack": "1.0",
+  "id": "org.example.panda-tutorial",
+  "version": "1.1.0",
+  "name": { "en": "Panda Tutorial", "cs": "Výuková panda" },
+  "description": {
+    "en": "A small bilingual CharacterPack from the CharacterStudio tutorials.",
+    "cs": "Malý dvojjazyčný balíček z návodů k CharacterStudiu."
+  },
+  "languages": [ "en", "cs" ],
+  "preview": "panda-preview",
+  "icon": "panda-icon",
+  "defaultCharacter": "panda",
+  "defaultScript": "tour",
+  "characters": [
+    { "id": "panda", "path": "characters/panda.acs", "name": "Panda", "preview": "panda-preview", "icon": "panda-icon" }
+  ],
+  "scripts": [
+    { "id": "hello-panda", "language": "en", "path": "scripts/en/hello-panda.charscript",
+      "title": { "en": "Hello Panda", "cs": "Ahoj, pando" } },
+    { "id": "hello-panda", "language": "cs", "path": "scripts/cs/hello-panda.charscript",
+      "title": { "en": "Hello Panda", "cs": "Ahoj, pando" } },
+    { "id": "tour", "path": "scripts/tour.charscript",
+      "title": { "en": "Panda tour", "cs": "Prohlídka s pandou" } }
+  ],
+  "resources": [
+    { "id": "greeting-text", "language": "en", "type": "text/plain", "path": "docs/en/greeting-text.txt" },
+    { "id": "greeting-text", "language": "cs", "type": "text/plain", "path": "docs/cs/greeting-text.txt" },
+    { "id": "greeting-voice", "language": "en", "type": "audio/mpeg", "path": "audio/en/greeting-voice.mp3" },
+    { "id": "greeting-voice", "language": "cs", "type": "audio/mpeg", "path": "audio/cs/greeting-voice.mp3" },
+    { "id": "bye-text", "language": "en", "type": "text/plain", "path": "docs/en/bye-text.txt" },
+    { "id": "bye-text", "language": "cs", "type": "text/plain", "path": "docs/cs/bye-text.txt" },
+    { "id": "bye", "type": "audio/wav", "path": "audio/bye.wav" },
+    { "id": "panda-preview", "type": "image/jpeg", "path": "images/panda-preview.jpg" },
+    { "id": "panda-icon", "type": "image/png", "path": "images/panda-icon.png" }
+  ]
+}

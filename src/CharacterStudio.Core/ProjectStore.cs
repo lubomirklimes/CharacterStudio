@@ -25,7 +25,7 @@ public static class ProjectStore
             // Editor-only diagnostic metadata: every member is optional; ProjectValidation.Diagnostics checks the content.
             if(typeof(IEditorMetadata).IsAssignableFrom(type.Type)){foreach(var p in type.Properties)p.IsRequired=false;return;}
             foreach(var p in type.Properties)if(p.Set!=null)
-                p.IsRequired=!(p.Name=="isAuthored"&&(type.Type==typeof(CharacterProject)||type.Type==typeof(ProjectImage)||type.Type==typeof(ProjectOpaque))||p.Name=="importSettings"&&type.Type==typeof(CharacterProject)
+                p.IsRequired=!(p.Name=="isAuthored"&&(type.Type==typeof(CharacterProject)||type.Type==typeof(ProjectImage)||type.Type==typeof(ProjectSound)||type.Type==typeof(ProjectOpaque))||p.Name=="importSettings"&&type.Type==typeof(CharacterProject)
                     ||p.Name=="undecodable"&&type.Type==typeof(ProjectImage)||p.Name is "regionPresets" or "diagnostics" or "sourceFormat" or "legacy"&&type.Type==typeof(CharacterProject)
                     ||p.Name is "description" or "rectangle" or "runs"&&type.Type==typeof(ProjectRegionPreset));
         });

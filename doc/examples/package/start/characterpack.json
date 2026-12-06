@@ -1,0 +1,20 @@
+{
+  "characterpack": "1.0",
+  "id": "org.example.panda-tutorial",
+  "version": "1.0.0",
+  "name": "Panda Tutorial",
+  "description": "A small CharacterPack from the CharacterStudio tutorials.",
+  "languages": [ "en", "cs" ],
+  "defaultCharacter": "panda",
+  "defaultScript": "hello-panda",
+  "characters": [
+    { "id": "panda", "path": "characters/panda.acs", "name": "Panda" }
+  ],
+  "scripts": [
+    { "id": "hello-panda", "path": "scripts/hello-panda.charscript", "title": "Hello Panda" }
+  ],
+  "resources": [
+    { "id": "greeting", "type": "text/plain", "path": "docs/greeting.txt" },
+    { "id": "greeting", "language": "cs", "type": "text/plain", "path": "docs/cs/greeting.txt" }
+  ]
+}

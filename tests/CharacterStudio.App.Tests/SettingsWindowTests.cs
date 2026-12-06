@@ -63,10 +63,16 @@ public sealed class SettingsWindowTests : IDisposable
         finally { window.Close(); }
     }
 
-    [UiFact] public void TheOpenMenuOffersSettings()
+    [UiFact] public void SettingsAreInTheApplicationMenuNotRepeatedInTheOpenMenu()
     {
         var window = new CharacterEditorWindow();
-        try { Assert.Contains(window.BuildOpenMenu().Items.OfType<MenuItem>(), i => Equals(i.Header, "_Settings…")); }
+        try
+        {
+            // Settings lives in the application menu (☰) every editor shares; the Open dropdown no longer repeats it.
+            Assert.DoesNotContain(window.BuildOpenMenu().Items.OfType<MenuItem>(), i => ReferenceEquals(i.Command, AppCommands.Settings) || Equals(i.Header, "_Settings…"));
+            var appMenu = Assert.IsType<AppMenuButton>(window.Toolbar.AppMenu);
+            Assert.Contains(appMenu.Menu.Items.OfType<MenuItem>(), i => ReferenceEquals(i.Command, AppCommands.Settings));
+        }
         finally { window.Close(); }
     }
 }

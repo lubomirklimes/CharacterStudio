@@ -12,7 +12,7 @@ namespace CharacterStudio.App;
 /// <summary>One entry of the character palette in the palette selector (index-addressed, so duplicate colors stay distinct).</summary>
 public sealed record PaletteEntry(int Index, Brush Swatch, bool IsTransparent, string ToolTip)
 {
-    public override string ToString() => IsTransparent ? $"{Index} (transparent)" : $"{Index}";
+    public override string ToString() => IsTransparent ? $"Palette index {Index} (transparent)" : $"Palette index {Index}";
 }
 
 /// <summary>
