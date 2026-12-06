@@ -38,7 +38,8 @@
                 <Button x:Name="RestartButton" Tag="{StaticResource RestartIcon}" Command="{Binding RestartCommand}" AutomationProperties.Name="Restart preview" ToolTip="Restart preview"/>
                 <Button x:Name="StepButton" Tag="{StaticResource StepIcon}" Command="{Binding StepCommand}" AutomationProperties.Name="Next source frame" ToolTip="Next source frame"/>
             </StackPanel>
-            <StackPanel x:Name="PreviewToggles" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+            <!-- No margin of its own: at the minimum window size and 100 % scaling the first row has only 318 DIPs (transport buttons 176, toggles 68, presets 70). -->
+            <StackPanel x:Name="PreviewToggles" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <CheckBox Tag="{StaticResource LoopIcon}" IsChecked="{Binding Loop}" AutomationProperties.Name="Loop preview" ToolTip="Loop sequential preview"/>
                 <CheckBox Tag="{StaticResource GridIcon}" IsChecked="{Binding IsCheckerboard}" AutomationProperties.Name="Checkerboard" ToolTip="Show transparency checkerboard"/>
             </StackPanel>

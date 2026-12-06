@@ -9,9 +9,11 @@ defaults:
     shell: pwsh
 
 # Tests that need a local character corpus or external fixtures (AGENTSTUDIO_* variables) skip themselves when those are not
-# configured. The WPF window, canvas and input tests (mouse capture, focus, rendering) need an interactive, unlocked desktop session.
-# GitHub-hosted Windows runners are expected to provide one; a self-hosted runner installed as a service or a disconnected Remote Desktop
-# session does not, and eight canvas tests then fail. Such failures are not skipped: rerun on an interactive desktop to tell them apart.
+# configured. The WPF window, canvas and input tests (mouse capture, focus, rendering) need an interactive, unlocked desktop session; a
+# disconnected Remote Desktop session or a runner installed as a service does not provide one, and canvas rendering tests then fail (they
+# are not skipped). GitHub-hosted runners have a 1024 x 768 desktop at 100 % scaling: UI tests that need a window size lift the desktop's
+# size limit for their window (tests/CharacterStudio.App.Tests/TestDesktop.cs), and AGENTSTUDIO_TEST_DPI_UNAWARE=1 lays the test windows
+# out at 100 % on a scaled desktop to reproduce the runner's layout locally.
 jobs:
   windows:
     runs-on: windows-2025
@@ -24,6 +26,9 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore CharacterStudio.slnx
       - run: dotnet build CharacterStudio.slnx -c Release --no-restore -warnaserror
+      # The desktop the WPF tests run on (resolution, working area, DPI, largest window): UI tests lay out windows at fixed sizes.
+      - name: Show the display environment
+        run: ./.github/scripts/Write-DisplayEnvironment.ps1
       - run: dotnet test CharacterStudio.slnx -c Release --no-build
       - name: Check documentation links
         run: ./.github/scripts/Test-DocumentationLinks.ps1

@@ -164,6 +164,7 @@ public sealed class CanvasNavigationTests
         var bar = (FrameworkElement)h.Window.Named("TimelineToolBar");
         Assert.True(bar.ActualHeight < 44, $"Timeline toolbar height {bar.ActualHeight}");
         h.Window.Width = 1400; h.Layout();
+        Assert.True(Math.Abs(h.Window.ActualWidth - 1400) < 0.5, $"Window width {h.Window.ActualWidth}, requested 1400");
         Assert.Equal(1, ((ToolBar)h.Window.Named("ToolsContextRow")).Band); // wide: both rows
         var modeSwitch = (FrameworkElement)h.Window.Named("ModeSwitch");
         Assert.True(tabs[0].TranslatePoint(new Point(), h.Window).Y < modeSwitch.TranslatePoint(new Point(0, modeSwitch.ActualHeight), h.Window).Y, "Wide canvas: the task tabs sit beside the switch.");
@@ -174,7 +175,8 @@ public sealed class CanvasNavigationTests
     static async Task<Harness> Open(string path, double width = 1100, double height = 800)
     {
         var window = new CharacterEditorWindow { Width = width, Height = height, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
-        window.Show(); var h = new Harness(window); h.Layout();
+        TestDesktop.Show(window); var h = new Harness(window); h.Layout(); // the requested size also on a desktop smaller than the window
+        Assert.True(Math.Abs(window.ActualWidth - width) < 0.5 && Math.Abs(window.ActualHeight - height) < 0.5, $"Window {window.ActualWidth} × {window.ActualHeight}, requested {width} × {height}");
         await h.Vm.OpenPathAsync(path); await h.Vm.SelectionTask; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); h.Layout();
         return h;
     }
@@ -352,7 +354,8 @@ public sealed class CanvasNavigationTests
         Assert.True(vm.IsInspectionOnly); Assert.False(vm.IsDirty);
     }
 
-    [UiTheory] [InlineData(1280, 850)] [InlineData(980, 680)] [InlineData(820, 600)]
+    // 1044 × 788: the largest window on a 1024 × 768 desktop; at 100 % scaling its Fit decision depends on the scroll bars of the current zoom.
+    [UiTheory] [InlineData(1280, 850)] [InlineData(980, 680)] [InlineData(820, 600)] [InlineData(1044, 788)]
     public async Task ZoomToolbarReplacesTheComboBoxAndStaysReachableWhenNarrow(int width, int height)
     {
         using var p = Project(); using var h = await Open(Path.Combine(p.Directory, ProjectStore.ManifestName), width, height); var vm = h.Vm;

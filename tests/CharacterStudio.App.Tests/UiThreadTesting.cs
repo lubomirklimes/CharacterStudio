@@ -62,6 +62,7 @@ public static class UiThread
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
+            if (EmulateStandardDpi) SetThreadDpiAwarenessContext(DpiAwarenessContextUnaware);
             var dispatcher = Dispatcher.CurrentDispatcher;
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
             var frame = new DispatcherFrame();
@@ -78,4 +79,10 @@ public static class UiThread
         thread.Start();
         return completion.Task;
     }
+
+    /// <summary>AGENTSTUDIO_TEST_DPI_UNAWARE=1: the windows of UI tests are DPI-unaware, so WPF lays them out at 96 DPI (100 % display scaling) on any
+    /// display. It reproduces the layout of a 100 % machine (such as a CI runner) on a scaled desktop; normal runs use the desktop's own DPI.</summary>
+    static readonly bool EmulateStandardDpi = Environment.GetEnvironmentVariable("AGENTSTUDIO_TEST_DPI_UNAWARE") == "1";
+    static readonly IntPtr DpiAwarenessContextUnaware = new(-1);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
 }

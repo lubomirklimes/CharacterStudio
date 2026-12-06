@@ -308,10 +308,13 @@ public partial class CharacterCanvasView
         finally { syncingScroll = false; }
     }
 
-    /// <summary>Largest zoom level at which the canvas fits the viewport (side by side: half of it); 44 DIPs are the surface padding and border.</summary>
+    /// <summary>Largest zoom level at which the canvas fits the viewport (side by side: half of it); 44 DIPs are the surface padding and border.
+    /// The whole viewport counts, as when a document opens: at the fitted zoom the canvas needs no scroll bars, so the space that scroll
+    /// bars of the current zoom take (ViewportWidth/Height) is available. Measuring without them chose one level too small whenever the
+    /// scroll bars decided between two levels (for example 50 % instead of 66.7 % in a 1044 × 788 window at 100 % scaling).</summary>
     public void FitZoom()
     {
         if (ActiveEditor is not { LoadedCharacter: not null } vm) return;
-        vm.Zoom = vm.FitZoomFor(PreviewViewport.ViewportWidth - 44, PreviewViewport.ViewportHeight - 44);
+        vm.Zoom = vm.FitZoomFor(PreviewViewport.ActualWidth - 44, PreviewViewport.ActualHeight - 44);
     }
 }

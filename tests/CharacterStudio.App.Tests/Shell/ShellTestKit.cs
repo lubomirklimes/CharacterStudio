@@ -33,7 +33,7 @@ sealed class ShellTestKit : IDisposable
     {
         window.WindowStartupLocation = WindowStartupLocation.Manual;
         window.Left = -4000; window.Top = -4000; window.ShowActivated = false;
-        window.Show();
+        TestDesktop.Show(window); // the window's own size, also on a desktop smaller than it
     }
 
     /// <summary>Closes every window of the shell, discarding unsaved work (the prompts answer Discard).</summary>
